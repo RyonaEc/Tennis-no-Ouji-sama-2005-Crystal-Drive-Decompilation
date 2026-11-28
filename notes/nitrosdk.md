@@ -406,8 +406,10 @@ the ARM ARM's:
 * A flag-setting ALU op keeps its `s`: `movs r4, r0`, `ands r0, r1, #7`; a shift
   is written as a move: `mov r0, r0, lsr #31`, `movs r0, r0, lsr #31` - never
   `lsr r0, r0, #31`.
-* A *predicated halfword* op puts the condition before the size suffix -
-  `streqh r0, [r2]`, `strneh r0, [r2]`, `strhih`, `ldrneh`. `strheq` is rejected.
+* A *predicated* op whose mnemonic carries a size suffix puts the condition
+  before the whole suffix, never between the stem and the size: `streqh`,
+  `strneh`, `strlth`, `streqb`, `strhib`, and `ldrltsh` for a signed halfword
+  load. `strheq`, `strhlt`, `ldrshlt` and `ldrslth` are all rejected.
 * Register aliases: `sp`, `lr`, `pc`, `ip`, `sb` are understood, but `sl` and `fp`
   are not - write `r10` and `r11`, and in a list keep the order
   `{r4, r5, r6, r7, r8, sb, r10, r11, lr}`.
