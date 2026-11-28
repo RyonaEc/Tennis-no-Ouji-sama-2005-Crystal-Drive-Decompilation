@@ -30,26 +30,26 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,122 | 3,806 | **1,684** |
-| Code | 216,436 B | 1,841,700 B | **1,625,264 B** |
+| Functions | 2,125 | 3,806 | **1,681** |
+| Code | 216,856 B | 1,841,700 B | **1,624,844 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,411 | 5,049 | **638** |
+| Complete units | 4,414 | 5,049 | **635** |
 
-**55.75% of functions but 11.75% of code bytes.** The remaining 1,672 functions
+**55.83% of functions but 11.77% of code bytes.** The remaining 1,669 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
 | 64-127 B | 50 | 5,116 |
-| 128-255 B | 147 | 28,036 |
+| 128-255 B | 144 | 27,616 |
 | 256-511 B | 478 | 173,812 |
 | 512-1023 B | 564 | 402,848 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,672** | **1,625,696** |
+| **total** | **1,669** | **1,625,276** |
 
-(The 432-byte difference from the 1,625,264 B in the headline table is delinked
+(The 432-byte difference from the 1,624,844 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -59,12 +59,12 @@ them closes the byte gap.
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
 | OV002 | 8.64% of 715,724 B | 653,904 | 826 | 58,752 B |
-| OV003 | 3.90% of 586,712 B | 563,812 | 380 | 84,412 B |
+| OV003 | 3.93% of 586,712 B | 563,672 | 379 | 84,412 B |
 | ARM9 main | 44.14% of 224,616 B | 125,468 | 210 | 39,828 B |
-| OV005 | 8.07% of 142,964 B | 131,432 | 95 | 46,504 B |
+| OV005 | 8.16% of 142,964 B | 131,292 | 94 | 46,504 B |
 | OV004 | 10.14% of 89,584 B | 80,500 | 85 | 35,580 B |
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
-| OV009 | 19.86% of 24,788 B | 19,864 | 26 | 13,520 B |
+| OV009 | 20.43% of 24,788 B | 19,724 | 25 | 13,520 B |
 | OV001 | 5.41% of 13,904 B | 13,152 | 15 | 11,148 B |
 | OV008 | 37.84% of 10,940 B | 6,800 | 14 | 6,112 B |
 | OV006 | 11.69% of 7,324 B | 6,468 | 10 | 6,468 B |
