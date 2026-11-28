@@ -5035,3 +5035,23 @@ src/arm9/func_02022e28.c:
 src/arm9/func_02020a44.c:
     complete
     .text       start:0x02020a44 end:0x02020af0
+
+src/arm9/func_02032ecc.c:
+    complete
+    .text       start:0x02032ecc end:0x02032f38
+
+src/arm9/func_02033e40.c:
+    complete
+    .text       start:0x02033e40 end:0x02033e98
+
+src/arm9/func_02033e98.c:
+    complete
+    .text       start:0x02033e98 end:0x02033ef4
+
+src/arm9/func_02033ef4.c:
+    complete
+    .text       start:0x02033ef4 end:0x02033f40
+
+src/arm9/func_02033f90.c:
+    complete
+    .text       start:0x02033f90 end:0x02033fd8
