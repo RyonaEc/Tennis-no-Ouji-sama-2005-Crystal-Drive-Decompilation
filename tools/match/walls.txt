@@ -52,7 +52,6 @@ arm9 0x02013eb0 240B func_02013eb0 240B best 236B: base must not be kept in a ca
 arm9 0x0203a2e0 92B func_0203a2e0 96B: guard on the word func_0203b6d0() returns, set bit 0 and return 0x7fffffff/0x80000000 by the sign of the untouched first arg. Retail keeps the arg alive across the call with push {r0,r1,r3,ip,lr} / pop and materialises the clamp as mvn r0,r0,asr #31 + add #0x80000000; the ternary spelling compiles to 76B L11978
 
 
-ov004 0x0205a7b4 104B func_ov004_0205a7b4 104B: 104/104 on the first spelling, only the zero constant's home differs - retail keeps 0 in r0 and the loaded fields in r1, mwcc the other way round (stable across u32-index, struct-field and named-zero variants). Reset + conditional release of the fixed 0x13a8 block. L11984
 
 
 arm9 0x02017db8 200B func_02017db8 200B: 200/200 on the sixth spelling (best-fit free-list scan with the u16 flag extract). Only placement differs: retail materialises base = a0+0x24 in r0 first (add / ldrh [r0,#0x12] / ldr [r0]) then passes that same r0 to func_02017e80, while mwcc folds the offset into both header loads and puts the add just before the call. Base-in-a-local, incremented-parameter and reordered-flag variants all keep the fold. L11990
@@ -69,7 +68,6 @@ ov002 0x020613d8 196B func_ov002_020613d8 196B: entity update; e = B + 0x2e4 + a
 
 ov002 0x02082f38 120B func_ov002_02082f38 120 120/120 on the struct-element spelling (E = {u16 v; u16 pad;} so the index scales by 4 and ldrh reads the halfword at stride 4). Only the scaled-index register differs: retail does lsl r4, r5, #2 then ldrh lr, [r0, r4], mwcc does lsl lr, r5, #2 then ldrh lr, [r0, lr]. Named halfword, named entry pointer, u16->u32 widening of v, and a named byte offset all leave it; the call and the four stack words already match. L12008
 
-ov002 0x02062dbc 124B func_ov002_02062dbc 124 124/124; the whole diff is register naming for the state pointer - retail keeps it in r2 (ldr r2,[pc]; ldr r2,[r2]; ldr lr,[r2,#8]; add ip,r2,#0xc) and mwcc keeps it in lr with the 0x3039 pool constant in r2 (ldr lr,[r2]; ldr r2,[pc]; ldr r3,[lr,#8]). Parked after u8*/u32*-typed state, declare-then-assign, direct g[0xc] indexing and pointer-local spellings. Note the u64-return usage: (u8)(func_0203b2cc(v, a0) >> 32) is what produces 'and r0, r1, #0xff' after the call. L12011
 
 ov004 0x02050b70 152B func_ov004_02050b70 152 152/152; identical instruction count and the same three-way structure (counter increment, overflow branch, %3 dispatch), but mwcc folds the counter field into ldrsh/strh [r4,#0xa4] while retail materialises the field address in r1 and reuses it (add r1,r4,#0xa4; ldrsh r0,[r1]; add r0,r0,#1; strh r0,[r1]). A s16* field-pointer local costs four bytes (156) because it needs its own register, and (*cnt)++/+= variants cost 8. Everything else - the signed %3 sequence from 0x55555556 and both dispatch arms - already matches. L12014
 

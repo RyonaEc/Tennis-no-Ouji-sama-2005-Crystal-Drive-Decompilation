@@ -2160,3 +2160,7 @@ src/ov004/func_ov004_0205312c.c:
 src/ov004/func_ov004_0205a8cc.c:
     complete
     .text       start:0x0205a8cc end:0x0205a9bc
+
+src/ov004/func_ov004_0205a7b4.c:
+    complete
+    .text       start:0x0205a7b4 end:0x0205a81c

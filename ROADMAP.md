@@ -30,26 +30,26 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,079 | 3,806 | **1,727** |
-| Code | 209,520 B | 1,841,700 B | **1,632,180 B** |
+| Functions | 2,081 | 3,806 | **1,725** |
+| Code | 209,748 B | 1,841,700 B | **1,631,952 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,368 | 5,004 | **636** |
+| Complete units | 4,370 | 5,004 | **634** |
 
-**54.62% of functions but 11.38% of code bytes.** The remaining 1,715 functions
+**54.68% of functions but 11.39% of code bytes.** The remaining 1,713 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
-| 64-127 B | 56 | 5,820 |
+| 64-127 B | 54 | 5,592 |
 | 128-255 B | 183 | 33,988 |
 | 256-511 B | 479 | 174,072 |
 | 512-1023 B | 564 | 402,848 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,715** | **1,632,612** |
+| **total** | **1,713** | **1,632,384** |
 
-(The 432-byte difference from the 1,632,180 B in the headline table is delinked
+(The 432-byte difference from the 1,631,952 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -58,11 +58,11 @@ them closes the byte gap.
 
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
-| OV002 | 8.03% of 715,724 B | 658,284 | 853 | 58,752 B |
+| OV002 | 8.04% of 715,724 B | 658,160 | 852 | 58,752 B |
 | OV003 | 3.88% of 586,712 B | 563,960 | 381 | 84,412 B |
 | ARM9 main | 43.89% of 224,616 B | 126,028 | 214 | 39,828 B |
 | OV005 | 7.80% of 142,964 B | 131,812 | 97 | 46,504 B |
-| OV004 | 9.30% of 89,584 B | 81,256 | 90 | 35,580 B |
+| OV004 | 9.41% of 89,584 B | 81,152 | 89 | 35,580 B |
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
 | OV009 | 18.20% of 24,788 B | 20,276 | 28 | 13,520 B |
 | OV001 | 4.60% of 13,904 B | 13,264 | 16 | 11,148 B |
