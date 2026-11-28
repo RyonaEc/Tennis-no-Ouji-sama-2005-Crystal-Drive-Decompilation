@@ -68,9 +68,7 @@ ov002 0x020613d8 196B func_ov002_020613d8 196B: entity update; e = B + 0x2e4 + a
 
 
 
-ov004 0x02060868 156B func_ov004_02060868 156 156/156; the only difference is the order of the two stack-address computations before the call - retail does add r3,sp,#4 (arg4) then add r2,sp,#0 (arg3), mwcc the reverse. Four spellings tried: buf/buf+2, &buf[0]/&buf[2], pointer locals declared in both orders, and two Pair structs passed by member address. Everything else, including both 4-halfword global pairs and both calls, already matches. L12017
 
-ov004 0x0205a4d0 172B func_ov004_0205a4d0 172 172/172; the frame, both 4-halfword global pairs, both calls and the u32 stack word all match. Residue is the same two-instruction swap as 0x02060868: retail emits add r3,sp,#0xc (arg4's address) before add r2,sp,#8 (arg3's), mwcc the reverse - and in the *second* call of this unit retail does r2 first, so it is a scheduler choice, not a convention. Six spellings tried (pair write order, &buf[i], byte-offset casts, u32 and void* parameter types). L12020
 
 ov004 0x0204fc40 176B func_ov004_0204fc40 176 164B best. Two guards (g == 0, then *g == 0) share a return-1 epilogue at the end in retail and reach it with beq; mwcc predicates both (addeq/moveq) in the straight form (164) and drops to 156 if they are merged into one || or a wrapping if/else. The bitfield clamp (clear bits 16..24, reload, or in the low byte) and the tail call to func_02018ee8 with g+0x35d4 already read correctly. L12023
 
