@@ -14,7 +14,6 @@
 #
 # A unit is parked only while src/<module>/<name>.c is absent. wallprobe.py
 
-arm9 0x02036c18 208B func_02036c18 208 digit-count formatter; best shape is 208/208 B with the same registers but mwcc schedules 'add r_, r5, #4' before the loop test where retail schedules it after bge (6 shapes tried incl. pointer-in-loop and for-loop forms) L11866
 
 arm9 0x02036934 740B func_02036934 740 itcm origin, decoded as soft-float `ldexp`: best shape is 740/740 B with the same instruction multiset and 123 slots of register/layout residue (`r5`/`r4` vs `r1`/`r5`, working slot `[sp+0x18]` vs `[sp]`); gates the eleven itcm units L11869
 

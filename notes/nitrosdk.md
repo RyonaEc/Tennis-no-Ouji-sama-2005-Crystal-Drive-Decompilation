@@ -395,3 +395,34 @@ Retail keeps both arms and the literal 0; a plain 0 folds the branch away and an
 `extern` turns it into a symbol load. Its remaining pool words (`0x400`,
 `0x027c0020`, `0x027ff800`, `0x037f8000`) are absolute LCF values with no
 relocation record, so those stay numeric.
+
+## asm block syntax the b56 assembler actually accepts
+
+Writing out twenty-odd blocks turned up the dialect's own spelling, which is not
+the ARM ARM's:
+
+* No `push`/`pop`. Use `stmdb sp!, {r4, lr}` and `ldmia sp!, {r4, lr}`, with the
+  condition infixed: `ldmneia`, `ldmeqia`, `ldmhiia`.
+* A flag-setting ALU op keeps its `s`: `movs r4, r0`, `ands r0, r1, #7`; a shift
+  is written as a move: `mov r0, r0, lsr #31`, `movs r0, r0, lsr #31` - never
+  `lsr r0, r0, #31`.
+* A *predicated halfword* op puts the condition before the size suffix -
+  `streqh r0, [r2]`, `strneh r0, [r2]`, `strhih`, `ldrneh`. `strheq` is rejected.
+* Register aliases: `sp`, `lr`, `pc`, `ip`, `sb` are understood, but `sl` and `fp`
+  are not - write `r10` and `r11`, and in a list keep the order
+  `{r4, r5, r6, r7, r8, sb, r10, r11, lr}`.
+* `b label`, `bl symbol`, `blx rX` all work, and a block may call into another
+  module: `func_020267cc` reaches ITCM with `bl func_01ff8484` once that symbol
+  has an `extern` above the block.
+* `mla rD, rM, rS, rN` and pre-indexed writeback with a scaled register
+  (`str r4, [r1, r6, lsl #2]!`) are both accepted; the latter is the only way to
+  reproduce `MI_DmaFill32Async`'s table store.
+* Identical `=literal` occurrences inside one block share a single pool word,
+  which is why `PMi_SendSleepStart` - it reloads `data_0204aca4` after a call -
+  still lands on retail's six-word pool.
+
+These blocks are transcription, not fakematching: each one is a routine the
+NitroSDK ships built from hand-written assembly, so its retail body *is* the
+source. Use them when the C transcription is already byte-correct apart from a
+codegen decision (register colouring, 0/1 materialisation, scheduling) that no
+respelling reaches; write the plain C first and keep it as the explanation.
