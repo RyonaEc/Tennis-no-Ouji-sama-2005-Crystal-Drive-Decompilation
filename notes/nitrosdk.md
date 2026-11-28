@@ -409,7 +409,10 @@ the ARM ARM's:
 * A *predicated* op whose mnemonic carries a size suffix puts the condition
   before the whole suffix, never between the stem and the size: `streqh`,
   `strneh`, `strlth`, `streqb`, `strhib`, and `ldrltsh` for a signed halfword
-  load. `strheq`, `strhlt`, `ldrshlt` and `ldrslth` are all rejected.
+  load. The condition must come straight after the op stem and the size after
+  the condition, so a predicated `ldrb` is `ldrlob` and a predicated `strb` is
+  `strlob` - never `ldrblo`. `strheq`, `strhlt`, `ldrshlt`, `ldrslth`,
+  `ldrblo` and `strblo` are all rejected.
 * Register aliases: `sp`, `lr`, `pc`, `ip`, `sb` are understood, but `sl` and `fp`
   are not - write `r10` and `r11`, and in a list keep the order
   `{r4, r5, r6, r7, r8, sb, r10, r11, lr}`.

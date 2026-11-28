@@ -30,26 +30,26 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,102 | 3,806 | **1,704** |
-| Code | 212,584 B | 1,841,700 B | **1,629,116 B** |
+| Functions | 2,104 | 3,806 | **1,702** |
+| Code | 212,900 B | 1,841,700 B | **1,628,800 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,391 | 5,027 | **636** |
+| Complete units | 4,393 | 5,027 | **634** |
 
-**55.23% of functions but 11.54% of code bytes.** The remaining 1,692 functions
+**55.28% of functions but 11.56% of code bytes.** The remaining 1,690 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
 | 64-127 B | 50 | 5,116 |
-| 128-255 B | 166 | 31,628 |
+| 128-255 B | 164 | 31,312 |
 | 256-511 B | 479 | 174,072 |
 | 512-1023 B | 564 | 402,848 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,692** | **1,629,548** |
+| **total** | **1,690** | **1,629,232** |
 
-(The 432-byte difference from the 1,629,116 B in the headline table is delinked
+(The 432-byte difference from the 1,628,800 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -58,7 +58,7 @@ them closes the byte gap.
 
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
-| OV002 | 8.32% of 715,724 B | 656,144 | 837 | 58,752 B |
+| OV002 | 8.35% of 715,724 B | 655,996 | 836 | 58,752 B |
 | OV003 | 3.90% of 586,712 B | 563,812 | 380 | 84,412 B |
 | ARM9 main | 44.14% of 224,616 B | 125,468 | 210 | 39,828 B |
 | OV005 | 7.80% of 142,964 B | 131,812 | 97 | 46,504 B |
@@ -66,7 +66,7 @@ them closes the byte gap.
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
 | OV009 | 18.20% of 24,788 B | 20,276 | 28 | 13,520 B |
 | OV001 | 5.41% of 13,904 B | 13,152 | 15 | 11,148 B |
-| OV008 | 36.31% of 10,940 B | 6,968 | 15 | 6,112 B |
+| OV008 | 37.84% of 10,940 B | 6,800 | 14 | 6,112 B |
 | OV006 | 11.69% of 7,324 B | 6,468 | 10 | 6,468 B |
 
 OV002 and OV003 together are 74% of the remaining code. `ov000` and `ov007` are
