@@ -3806,3 +3806,15 @@ src/ov002/func_ov002_020dd680.c:
 src/ov002/func_ov002_02083060.c:
     complete
     .text       start:0x02083060 end:0x020830f4
+
+src/ov002/func_ov002_020bcfe0.c:
+    complete
+    .text       start:0x020bcfe0 end:0x020bd068
+
+src/ov002/func_ov002_020c2ba8.c:
+    complete
+    .text       start:0x020c2ba8 end:0x020c2c30
+
+src/ov002/func_ov002_020f78c0.c:
+    complete
+    .text       start:0x020f78c0 end:0x020f7948
