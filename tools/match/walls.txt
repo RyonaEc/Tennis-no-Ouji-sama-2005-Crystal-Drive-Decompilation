@@ -18,7 +18,6 @@ arm9 0x02036c18 208B func_02036c18 208 digit-count formatter; best shape is 208/
 
 arm9 0x02036934 740B func_02036934 740 itcm origin, decoded as soft-float `ldexp`: best shape is 740/740 B with the same instruction multiset and 123 slots of register/layout residue (`r5`/`r4` vs `r1`/`r5`, working slot `[sp+0x18]` vs `[sp]`); gates the eleven itcm units L11869
 
-arm9 0x020267cc 192B func_020267cc -- DMA table store: best 204/192 B, retail keeps the store address live for `str r4,[r1,r6,lsl #2]!` and passes it as the call's r1 L11889
 
 ov006 0x0204de34 156B func_ov006_0204de34 160 B vs 156: struct-copy loop and body stream match, but mwcc colours the copy source r4 where retail uses ip, adding a 4-byte frame L11897
 
@@ -32,7 +31,6 @@ arm9 0x02022e28 496B func_02022e28 G3i_PerspectiveW_: complete transcription at 
 
 arm9 0x02024498 348B func_02024498 VRAM block copy: full 348B body from the SDK's GX_LoadTex shape reproduces at 348B with one residue - in the second test (`destSlotAddr + szByte < sSzTexBlk1`) retail keeps the global's address in r2 and the sum in r3, mwcc always the reverse. Tied spellings: raw address operand, local szBlk1, local end, pointer local, swapped comparison, blk2 hoisted to a local, symbol names data_02048cc8 - all 348B, same swap. Best candidate build/cand/vramload_02024498.c L11912
 
-arm9 0x020236f4 260B func_020236f4 GX_BeginLoadBGExtPltt: 260B reproduces exactly (switch tree, s32 selector for the bgt/bge predicates, three cases + empty NONE case) except the register naming inside each case body - retail materialises the value in r3 and the offset in r2 before the first store, mwcc uses r2/r1 and schedules the immediate after it. Tried: store swap, per-case locals, braced locals, volatile stores, dropping case 0 (24B short). Candidate build/cand/bgext_020236f4.c L11915
 
 
 
