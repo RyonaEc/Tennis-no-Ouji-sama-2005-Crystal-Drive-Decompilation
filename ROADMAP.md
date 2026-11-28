@@ -23,19 +23,19 @@ What changed in this revision, and why:
   register sub-classes (including two found this week) declared bounded instead
   of queued.
 - **Two arithmetic errors corrected**: the finish line's unit count (4,803 was
-  stale; the tree has 5,076) and the cost of crossing 10% code (9,930 B, not
+  stale; the tree has 5,080) and the cost of crossing 10% code (9,930 B, not
   26 KB).
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,147 | 3,806 | **1,659** |
-| Code | 222,784 B | 1,841,700 B | **1,618,916 B** |
+| Functions | 2,149 | 3,806 | **1,657** |
+| Code | 223,736 B | 1,841,700 B | **1,617,964 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,436 | 5,076 | **640** |
+| Complete units | 4,438 | 5,080 | **642** |
 
-**56.41% of functions but 12.10% of code bytes.** The remaining 1,647 functions
+**56.46% of functions but 12.15% of code bytes.** The remaining 1,645 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
@@ -43,13 +43,13 @@ are not a tail of small leaves:
 | 0-63 B | 7 | 204 |
 | 64-127 B | 47 | 4,828 |
 | 128-255 B | 138 | 26,500 |
-| 256-511 B | 465 | 169,288 |
+| 256-511 B | 463 | 168,336 |
 | 512-1023 B | 564 | 402,848 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,647** | **1,619,348** |
+| **total** | **1,645** | **1,618,396** |
 
-(The 432-byte difference from the 1,618,916 B in the headline table is delinked
+(The 432-byte difference from the 1,617,964 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -59,7 +59,7 @@ them closes the byte gap.
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
 | OV002 | 9.10% of 715,724 B | 650,628 | 814 | 58,752 B |
-| OV003 | 4.22% of 586,712 B | 561,928 | 373 | 84,412 B |
+| OV003 | 4.39% of 586,712 B | 560,976 | 371 | 84,412 B |
 | ARM9 main | 44.14% of 224,616 B | 125,468 | 210 | 39,828 B |
 | OV005 | 8.63% of 142,964 B | 130,620 | 91 | 46,504 B |
 | OV004 | 10.14% of 89,584 B | 80,500 | 85 | 35,580 B |
@@ -286,7 +286,7 @@ All four together:
    `unlinked=0`, `dupes=0`.
 2. `ninja sha1` prints `9eec3248d3569eba8abcb3244adcbdf01a5ea424` and `OK`.
 3. `PROGRESS.md` shows 3,806 / 3,806 functions, 1,841,700 / 1,841,700 code
-   bytes, 801,936 / 801,936 data bytes and 5,076 / 5,076 complete units, with
+   bytes, 801,936 / 801,936 data bytes and 5,080 / 5,080 complete units, with
    `README.md` carrying the same numbers and `matched_*` equal to `complete_*`.
 4. No `src/` file is a stub, an approximation or a generalised asm block.
 
