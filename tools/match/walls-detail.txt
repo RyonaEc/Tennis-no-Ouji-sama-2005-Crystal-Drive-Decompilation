@@ -13094,3 +13094,6 @@ arm9 0x0202e4a4 func_0202e4a4
   for-init `for (p = ..., i = 0, q = ...)`; respell.py over its variants also
   lands on 17 differing slots. Everything else in the unit matches byte for
   byte, so the missing piece is only this scheduling decision.
+
+ov003 0x020589d0 func_ov003_020589d0
+11292 B giant; body carries interleaved data at +0x1004 (257 distinct literal targets, pools at +0x1004 and +0xcc18), so an asm block with =literal loads cannot reproduce the layout - needs inline .word tables with explicit branches over them; twin ov005 0x02051cac

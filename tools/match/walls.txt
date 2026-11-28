@@ -363,6 +363,8 @@ ov003 0x02050e18 276B func_ov003_02050e18 276B 'angle from clock' helper, decode
 
 
 
+ov003 0x020589d0 11292B func_ov003_020589d0 11292 B giant; body carries interleaved data at +0x1004 (257 distinct literal targets, pools at +0x1004 and +0xcc18), so an asm block with =literal loads cannot reproduce the layout - needs inline .word tables with explicit branches over them; twin ov005 0x02051cac L13098
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
