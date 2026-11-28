@@ -30,12 +30,12 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,149 | 3,806 | **1,657** |
-| Code | 223,736 B | 1,841,700 B | **1,617,964 B** |
+| Functions | 2,151 | 3,806 | **1,655** |
+| Code | 226,128 B | 1,841,700 B | **1,615,572 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,438 | 5,080 | **642** |
+| Complete units | 4,440 | 5,080 | **640** |
 
-**56.46% of functions but 12.15% of code bytes.** The remaining 1,645 functions
+**56.52% of functions but 12.28% of code bytes.** The remaining 1,643 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
@@ -45,11 +45,11 @@ are not a tail of small leaves:
 | 128-255 B | 138 | 26,500 |
 | 256-511 B | 463 | 168,336 |
 | 512-1023 B | 564 | 402,848 |
-| 1024-2047 B | 248 | 355,988 |
+| 1024-2047 B | 246 | 353,596 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,645** | **1,618,396** |
+| **total** | **1,643** | **1,616,004** |
 
-(The 432-byte difference from the 1,617,964 B in the headline table is delinked
+(The 432-byte difference from the 1,615,572 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -61,7 +61,7 @@ them closes the byte gap.
 | OV002 | 9.10% of 715,724 B | 650,628 | 814 | 58,752 B |
 | OV003 | 4.39% of 586,712 B | 560,976 | 371 | 84,412 B |
 | ARM9 main | 44.14% of 224,616 B | 125,468 | 210 | 39,828 B |
-| OV005 | 8.63% of 142,964 B | 130,620 | 91 | 46,504 B |
+| OV005 | 10.31% of 142,964 B | 128,228 | 89 | 46,504 B |
 | OV004 | 10.14% of 89,584 B | 80,500 | 85 | 35,580 B |
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
 | OV009 | 21.38% of 24,788 B | 19,488 | 24 | 13,520 B |
