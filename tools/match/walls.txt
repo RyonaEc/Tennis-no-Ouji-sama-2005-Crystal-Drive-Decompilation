@@ -18,11 +18,8 @@
 arm9 0x02036934 740B func_02036934 740 itcm origin, decoded as soft-float `ldexp`: best shape is 740/740 B with the same instruction multiset and 123 slots of register/layout residue (`r5`/`r4` vs `r1`/`r5`, working slot `[sp+0x18]` vs `[sp]`); gates the eleven itcm units L11869
 
 
-ov006 0x0204de34 156B func_ov006_0204de34 160 B vs 156: struct-copy loop and body stream match, but mwcc colours the copy source r4 where retail uses ip, adding a 4-byte frame L11897
 
-ov008 0x0204c810 132B func_ov008_0204c810 132/132 B, only the base/i/stride colouring differs (retail r8/r7/r4, b56 r5/r4/r7) L11900
 
-ov008 0x0204e584 136B func_ov008_0204e584 124 B vs 136: retail reads 0x04000208 before each of its two stores (dead ldrh), which no plain store, &=, bitfield or struct write reproduces L11903
 
 
 

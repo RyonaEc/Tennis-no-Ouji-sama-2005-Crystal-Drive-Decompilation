@@ -23,33 +23,33 @@ What changed in this revision, and why:
   register sub-classes (including two found this week) declared bounded instead
   of queued.
 - **Two arithmetic errors corrected**: the finish line's unit count (4,803 was
-  stale; the tree has 4,997) and the cost of crossing 10% code (9,930 B, not
+  stale; the tree has 4,998) and the cost of crossing 10% code (9,930 B, not
   26 KB).
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,071 | 3,806 | **1,735** |
-| Code | 208,660 B | 1,841,700 B | **1,633,040 B** |
+| Functions | 2,074 | 3,806 | **1,732** |
+| Code | 209,084 B | 1,841,700 B | **1,632,616 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,360 | 4,997 | **637** |
+| Complete units | 4,363 | 4,998 | **635** |
 
-**54.41% of functions but 11.33% of code bytes.** The remaining 1,723 functions
+**54.49% of functions but 11.35% of code bytes.** The remaining 1,720 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
 | 64-127 B | 61 | 6,256 |
-| 128-255 B | 186 | 34,412 |
+| 128-255 B | 183 | 33,988 |
 | 256-511 B | 479 | 174,072 |
 | 512-1023 B | 564 | 402,848 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,723** | **1,633,472** |
+| **total** | **1,720** | **1,633,048** |
 
-(The 432-byte difference from the 1,633,040 B in the headline table is delinked
+(The 432-byte difference from the 1,632,616 B in the headline table is delinked
 pool words that live inside code ranges but are not functions.)
 
 So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
@@ -66,8 +66,8 @@ them closes the byte gap.
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
 | OV009 | 18.20% of 24,788 B | 20,276 | 28 | 13,520 B |
 | OV001 | 4.60% of 13,904 B | 13,264 | 16 | 11,148 B |
-| OV008 | 33.86% of 10,940 B | 7,236 | 17 | 6,112 B |
-| OV006 | 9.56% of 7,324 B | 6,624 | 11 | 6,468 B |
+| OV008 | 36.31% of 10,940 B | 6,968 | 15 | 6,112 B |
+| OV006 | 11.69% of 7,324 B | 6,468 | 10 | 6,468 B |
 
 OV002 and OV003 together are 74% of the remaining code. `ov000` and `ov007` are
 empty overlays (no `.text`); they have no `src/` directory and never will.
@@ -286,7 +286,7 @@ All four together:
    `unlinked=0`, `dupes=0`.
 2. `ninja sha1` prints `9eec3248d3569eba8abcb3244adcbdf01a5ea424` and `OK`.
 3. `PROGRESS.md` shows 3,806 / 3,806 functions, 1,841,700 / 1,841,700 code
-   bytes, 801,936 / 801,936 data bytes and 4,997 / 4,997 complete units, with
+   bytes, 801,936 / 801,936 data bytes and 4,998 / 4,998 complete units, with
    `README.md` carrying the same numbers and `matched_*` equal to `complete_*`.
 4. No `src/` file is a stub, an approximation or a generalised asm block.
 
