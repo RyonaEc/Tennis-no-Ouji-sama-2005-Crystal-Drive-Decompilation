@@ -13,11 +13,11 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 | Metric | Matched | Total | Progress |
 |---|---:|---:|---|
-| Code | 221,808 B | 1,841,700 B | 12.04% `███░░░░░░░░░░░░░░░░░░░░░` |
-| Functions | 2,145 | 3,806 | 56.36% `██████████████░░░░░░░░░░` |
-| Fuzzy match | 12.04% | n/a | `███░░░░░░░░░░░░░░░░░░░░░` |
+| Code | 222,784 B | 1,841,700 B | 12.10% `███░░░░░░░░░░░░░░░░░░░░░` |
+| Functions | 2,147 | 3,806 | 56.41% `██████████████░░░░░░░░░░` |
+| Fuzzy match | 12.10% | n/a | `███░░░░░░░░░░░░░░░░░░░░░` |
 | Data | 630,724 B | 801,936 B | 78.65% `███████████████████░░░░░` |
-| Complete units | 4,434 | 5,073 | 87.40% `█████████████████████░░░` |
+| Complete units | 4,436 | 5,076 | 87.39% `█████████████████████░░░` |
 
 ## By module
 
@@ -25,7 +25,7 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 |---|---:|---:|---:|---:|---:|
 | ARM9 main | 44.14% (99,148 / 224,616 B) | 1,167 / 1,377 (84.7%) | 44.14% | 13.20% (9,224 / 69,856 B) | 1,298 / 1,442 |
 | OV002 | 9.10% (65,096 / 715,724 B) | 546 / 1,360 (40.1%) | 9.10% | 61.19% (20,904 / 34,164 B) | 1,102 / 1,352 |
-| OV003 | 4.06% (23,808 / 586,712 B) | 172 / 547 (31.4%) | 4.06% | 82.87% (53,572 / 64,648 B) | 679 / 778 |
+| OV003 | 4.22% (24,784 / 586,712 B) | 174 / 547 (31.8%) | 4.22% | 82.87% (53,572 / 64,648 B) | 681 / 781 |
 | OV004 | 10.14% (9,084 / 89,584 B) | 85 / 170 (50.0%) | 10.14% | 86.66% (23,748 / 27,404 B) | 698 / 752 |
 | OV005 | 8.63% (12,344 / 142,964 B) | 75 / 166 (45.2%) | 8.63% | 87.59% (323,324 / 369,132 B) | 331 / 374 |
 | OV006 | 11.69% (856 / 7,324 B) | 6 / 16 (37.5%) | 11.69% | 80.25% (136,836 / 170,504 B) | 103 / 115 |
@@ -36,6 +36,6 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 ## Against the whole ROM
 
-2,145 of 3,806 functions (56.36%) and 221,808 of 1,841,700 code bytes (12.04%) are matching C; the rest are still delinked assembly.
+2,147 of 3,806 functions (56.41%) and 222,784 of 1,841,700 code bytes (12.10%) are matching C; the rest are still delinked assembly.
 
 630,724 bytes of `.data` are matching C definitions; the rest of the data sections are still raw bytes in the delinked image.

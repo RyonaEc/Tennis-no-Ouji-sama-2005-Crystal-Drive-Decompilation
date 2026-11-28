@@ -2212,3 +2212,11 @@ src/ov003/func_ov003_02082220.c:
 src/ov003/func_ov003_020c806c.c:
     complete
     .text       start:0x020c806c end:0x020c80cc
+
+src/ov003/func_ov003_020634d8.c:
+    complete
+    .text       start:0x020634d8 end:0x020636c0
+
+src/ov003/func_ov003_020636c0.c:
+    complete
+    .text       start:0x020636c0 end:0x020638a8
