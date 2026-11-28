@@ -225,3 +225,7 @@ src/ov008/func_ov008_0204e584.c:
 src/ov008/func_ov008_0204de18.c:
     complete
     .text       start:0x0204de18 end:0x0204dec0
+
+src/ov008/func_ov008_0204ef88.c:
+    complete
+    .text       start:0x0204ef88 end:0x0204f0a4
