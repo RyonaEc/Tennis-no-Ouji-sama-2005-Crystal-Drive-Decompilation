@@ -4971,3 +4971,43 @@ src/arm9/func_0202e2fc.c:
 src/arm9/func_02024e30.c:
     complete
     .text       start:0x02024e30 end:0x02024f20
+
+src/arm9/func_0202d0b0.c:
+    complete
+    .text       start:0x0202d0b0 end:0x0202d144
+
+src/arm9/func_0202cf10.c:
+    complete
+    .text       start:0x0202cf10 end:0x0202cfa4
+
+src/arm9/func_0202ce70.c:
+    complete
+    .text       start:0x0202ce70 end:0x0202cf10
+
+src/arm9/func_0202a4e4.c:
+    complete
+    .text       start:0x0202a4e4 end:0x0202a570
+
+src/arm9/func_02029838.c:
+    complete
+    .text       start:0x02029838 end:0x020298e4
+
+src/arm9/func_0202a07c.c:
+    complete
+    .text       start:0x0202a07c end:0x0202a19c
+
+src/arm9/func_020199f0.c:
+    complete
+    .text       start:0x020199f0 end:0x02019aa0
+
+src/arm9/func_02025710.c:
+    complete
+    .text       start:0x02025710 end:0x020257e4
+
+src/arm9/func_0202d3f0.c:
+    complete
+    .text       start:0x0202d3f0 end:0x0202d4bc
+
+src/arm9/func_02032d00.c:
+    complete
+    .text       start:0x02032d00 end:0x02032db4

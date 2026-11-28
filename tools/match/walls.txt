@@ -27,7 +27,6 @@ ov008 0x0204c810 132B func_ov008_0204c810 132/132 B, only the base/i/stride colo
 ov008 0x0204e584 136B func_ov008_0204e584 124 B vs 136: retail reads 0x04000208 before each of its two stores (dead ldrh), which no plain store, &=, bitfield or struct write reproduces L11903
 
 
-arm9 0x0202a07c 288B func_0202a07c FS_EndOverlay (libfs.a fs_overlay.o, sdkmap 0.958): ported from the SDK source; build/cand/arm9_2a07c_b.c is 288/288 and byte-identical except one instruction's condition code - retail `moveq r0,#0` where b56 emits `mov r0,#0`. L11906
 
 arm9 0x02022e28 496B func_02022e28 G3i_PerspectiveW_: complete transcription at 496/496 B, byte-identical except sb/sl swapped for the second divider block's base pointer and its 0x1000 constant (ldr sb vs ldr sl, mov sl/#0x1000 vs mov sb). Best candidate in build/cand/persp.c; 6 spellings of the div block tried. L11909
 
@@ -37,28 +36,19 @@ arm9 0x020236f4 260B func_020236f4 GX_BeginLoadBGExtPltt: 260B reproduces exactl
 
 
 
-arm9 0x0202d3f0 204B func_0202d3f0 CARDi_ReadBackupSyncCore: exact 204 B with the SDK source and a volatile retry local, but the prologue comes out as mov/str (retry) then add r8 / mov r7 / mov fp where retail emits the loop-constant setup first and the retry spill last, and retail keeps p+0x20 in a register while mwcc rematerialises it. Four orderings of the const/volatile locals give the same 204 B with a different prologue order. Candidate: build/cand/cardread_0202d3f0.c L11924
 
-arm9 0x02025710 212B func_02025710 OSi_GetDeviceType: the body is exact at 212 B from the SDK's os_emulator.c, but mwcc colours lockId/enabled/ret into r6/r7/r8 where retail uses r8/r6/r7. Declaring ret and enabled inside the loop (as the SDK does), moving lockId after result, and respell.py's 34 variants all keep the same rotation, so it is a register-colouring tie. Candidate: build/cand/devtype_c.c L11927
 
 
 
 arm9 0x02020a44 172B func_02020a44 switch-dispatch shape: 3 sparse cases (4/0x80/0x180) plus a fallthrough; retail emits a binary tree (cmp #0x80 first, range check 0..4) and is 20 B longer than every switch/if spelling tried. Body match (f12 store, f0 = (f0|f12) & ~a0, func_02021538(f0)) is unaffected; only the case-dispatch skeleton differs. Tried: switch with and without fallthrough, duplicated 0x180 store, if/else chains in both orders. L11936
 
-arm9 0x0202d0b0 148B func_0202d0b0 register-allocation tie: byte count (148) and all immediate offsets reproduce, but retail keeps the session block in r5 and the argument in r6, while every spelling tried assigns the argument r5 and the block r7/r5 with the literal loaded after the first call. Tried respell.py (10 variants) plus extern-symbol and declaration-order forms; all differ by 28 slots. Behaviour is modelled: IRQ-mask save, drain f34&4 with func_020251c0, set bit, restore, func_0202d04c, clear f28/f2c, fD0 <- data_02048d3c[2], func_0202d4bc. L11939
 
 
-arm9 0x02032d00 180B func_02032d00 180B best: table-update ternary leaves 20 slots; retail shares one epilogue and stores through it, mwcc duplicates the epilogue on both exits and predicates the byte merge L11945
 
-arm9 0x0202cf10 148B func_0202cf10 148B best 144B: mwcc caches &data_0204aec0.thread (0x3c) in a third callee-saved register where retail recomputes add r0,r4,#0x3c twice; every spelling with a pointer local, direct symbol access or an explicit temp either keeps three registers or rematerialises &data per use L11948
 
-arm9 0x02029838 172B func_02029838 172B best 144B: retail materialises each `(f0c & 1) != 0` and the !=p test into 0/1 (ands/movne/moveq then cmp/beq) where mwcc branches straight off tst; explicit BOOL locals and if/else both collapse, and the loop/flag structure then differs throughout L11951
 
-arm9 0x020199f0 176B func_020199f0 176B best 4 slots: a volatile fill local reproduces retail's str/ldr round-trip for the asm memset args, but mwcc puts data_02046e34 in r6 and the -1 in r7 where retail has them the other way; respell and pointer-local variants move it further off L11954
 
-arm9 0x0202a4e4 140B func_0202a4e4 140B best 144B: mwcc caches the sp+4 buffer address in r4 across the four calls (add r4,sp,#4 / mov r0,r4) which pushes a0 into sl and reorders every callee-saved register; retail rematerialises add r0,sp,#4 each call. All-&buf[0], all-buf, u32[] and inverted-if spellings all cache it L11957
 
-arm9 0x0202ce70 160B func_0202ce70 160B best 164B: single tie - retail loads s->f8 into r1 for the owner compare (ldr r1,[r5,#8]; cmp r1,r7) while mwcc copies the base into r1 and loads into r0 (mov r1,r5 / ldr r0,[r1,#8]); named-value, global-access, s-before/after-call and pointer-block variants all keep the copy L11960
 
 arm9 0x02028ea8 192B func_02028ea8 192B best 6 slots: the suspended-flag path needs a volatile f10 field (plain field reuses r1 from the flag test and loses the argument reload), the second call needs two arguments and both f10 updates go through a pointer local to get retail's add/ldr/str; only the argument setup order differs (retail mov r0,r5 then ldr r1,[r5,#0x10], mwcc hoists the volatile load first) - respell's 284 variants all stay at 6 slots L11963
 
