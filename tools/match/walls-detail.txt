@@ -13111,3 +13111,6 @@ arm9 0x0202a19c func_0202a19c
 
 ov004 0x020525d0 func_ov004_020525d0
 512 B body calls 0x0203a4b8; disassembly shows `bx lr` at 0x0203a4b4 and a fresh body from 0x0203a4b8, but the delink merges both into func_0203a43c (0x0203a43c..0x0203a584, one shared trailing pool), so the inner entry point has no symbol to call. Splitting the symbol means splitting a shared pool - not attempted
+
+ov002 0x0208d624 func_ov002_0208d624
+676 B; the ROM is right (digest and objcheck ok) but objdiff scores 98.8% - two bl sites to func_02029768 and func_ov002_0208efac show as raw offsets on retail's side and the trailing pool differs by two words, so the transcription is not a like-for-like object

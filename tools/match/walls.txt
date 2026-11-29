@@ -378,6 +378,8 @@ arm9 0x0202a19c 380B func_0202a19c 380 B; retail carries two separate pool words
 
 ov004 0x020525d0 512B func_ov004_020525d0 calls an inner entry point of the merged func_0203a43c symbol L13112
 
+ov002 0x0208d624 676B func_ov002_0208d624 676 B; the ROM is right (digest and objcheck ok) but objdiff scores 98.8% - two bl sites to func_02029768 and func_ov002_0208efac show as raw offsets on retail's side and the trailing pool differs by two words, so the transcription is not a like-for-like object L13115
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 

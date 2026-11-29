@@ -5227,9 +5227,6 @@ src/ov002/func_ov002_02080460.c:
     complete
     .text       start:0x02080460 end:0x0208070c
 
-src/ov002/func_ov002_0208d624.c:
-    complete
-    .text       start:0x0208d624 end:0x0208d8d0
 
 src/ov002/func_ov002_02093b58.c:
     complete
