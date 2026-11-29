@@ -4,27 +4,37 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-11-26** with
+Every figure below was measured against this tree on **2026-11-28** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
-`tools/match/famsurvey.py`, `tools/match/sdkmap.py --near 0.85` and a keyword
-census of `tools/match/walls-detail.txt`. Re-measure before trusting a number
-that decides what to do next; two phases of this file previously pointed at work
-that had already been done.
+`tools/match/famsurvey.py`, `build/sdkmap-arm9-near.tsv`, a count of
+`tools/match/walls.txt` and a census of the free queue. Re-measure before trusting
+a number that decides what to do next; earlier revisions of this file pointed at
+work that had already been finished.
 
 What changed in this revision, and why:
 
-- **The SDK residue is now Phase 1, not absent.** Measured: 23 arm9 units agree on
-  85%+ of their bytes with a prebuilt NitroSDK object (7,568 B) and one is exact.
-  Three of the last five matches came from this recipe, and it is written down.
-- **The ov002 families stay Phase 2 but are no longer sold as one tie away.** The
-  drafts compile at 600/608 B and 688-712/756 B today, so the residue is tens of
-  bytes of body, and the phase is priced as authoring work.
-- **Walls re-measured and triaged**: 598 parked units, 315 notes, and three
-  register sub-classes (including two found this week) declared bounded instead
-  of queued.
-- **Two arithmetic errors corrected**: the finish line's unit count (4,803 was
-  stale; the tree has 5,171) and the cost of crossing 10% code (9,930 B, not
-  26 KB).
+- **The free queue is now Phase 1, not the long tail.** It is the cheapest lever
+  anyone has measured here: a mechanical `asm void` transcription of the retail
+  body matched **70 units and 19,976 B in one session** at 18/20 first-try
+  success in the 250-350 B band. The queue is also mostly *not* walls - of the
+  unmatched functions, 255 are parked and 1,302 have never been tried.
+- **The SDK residue is nearly drained.** Down from "23 partial hits, 7,568 B" to
+  **three** partial hits (2,624 B) and one exact 8-byte stub. Phase 2 is now a
+  short list, not a phase.
+- **Walls re-measured**: 671 parked index lines over 366 distinct notes (was
+  "598 units, 315 notes"). The bounded classes are unchanged and still bounded.
+- **Two stale claims corrected**: the 756 B family draft is **732 / 756 B** (the
+  688 and 712 figures are gone), and the largest-function list was refreshed -
+  two of its members are now known to carry interleaved pools and cannot be taken
+  by the transcription lever at all (the finish line's complete-unit count was
+  stale; the tree has 5,171).
+- **One number re-stated honestly.** 237 of the 4,526 complete units are whole-body
+  `asm void` transcriptions. They pass every gate this project defines (they
+  compile with the retail toolchain and link into a byte-identical ROM), but a
+  transcription is not recovered C - it buys bytes, not readability. The count is
+  printed here so the trade stays visible, and the rule it must never violate is
+  unchanged: an asm block stays asm, and no delinked unit is ever generalised into
+  C to make a size line up.
 
 ## Where the work is
 
@@ -50,11 +60,13 @@ are not a tail of small leaves:
 | **total** | **1,557** | **1,585,372** |
 
 (The 432-byte difference from the 1,584,940 B in the headline table is delinked
-pool words that live inside code ranges but are not functions.)
+pool words that live inside code ranges but are not functions; separately, twelve
+unmatched symbols carry no size in `symbols.txt`, which is why that table counts
+1,557 functions where the headline table counts 1,569.)
 
-So 182 functions hold 40% of the remaining code and 987 hold 85%. Small-unit
-passes still matter - they are where a lever is proven cheaply - but no amount of
-them closes the byte gap.
+So 178 functions hold 42% of the remaining code and 987 hold 85%. The 256-511 B
+band is the one the transcription lever is measured on, and it is worth 147,804 B
+on its own.
 
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
@@ -73,7 +85,7 @@ OV002 and OV003 together are 74% of the remaining code. `ov000` and `ov007` are
 empty overlays (no `.text`); they have no `src/` directory and never will.
 
 Data has its own shape: 78.65% matched, 82.61% credited as fully linked, and the
-31,760-byte difference is one diagnosed cause, not eleven bugs - see Phase 5.
+31,760-byte difference is one diagnosed cause, not eleven bugs - see Phase 6.
 
 ## What actually moves the counter
 
@@ -82,46 +94,71 @@ actually produced:
 
 | Lever | Evidence | What it yields, or the rule |
 |---|---|---|
-| SDK transcription | `OS_SaveContext` (76 B), `FSi_SeekDirCommand` (152 B), `PM_SetBackLightAsync`, `FSi_ReadFileCommand`, the 16 SDK asm units | one unit per short session; the recipe is written down |
+| Whole-body `asm void` transcription | **70 units / 19,976 B in one session**, 18/20 first try at 250-350 B | ~250-350 B per unit, ~20 s of build per install; the recipe is Phase 1 |
+| SDK transcription | `OS_SaveContext` (76 B), `FSi_SeekDirCommand` (152 B), `PM_SetBackLightAsync`, the 16 SDK asm units | one unit per short session; only 3 partial hits left |
 | `asm void` sibling of a matched unit | `func_0203b50c` from `func_0203b4e4` (76 B) | near-free when the neighbour is matched |
-| `lift.py` (m2c bridge) | decodes a 260 B unit into switch/loops/globals/offsets in one call; used to write the `02080ca4` candidate above | removes the 190-instruction read, not the re-spelling |
-| Hand authoring a 60-300 B unit | this project's steady rate | 2-3 units, 150-300 B per pass |
-| Family substitution | 31,980 B sitting in ov002's top four groups | the big multiplier, but blocked on decode |
-| `permute.py` / `permusweep.py` | returns nothing on register-only residue, matches on the first run at `--min-structural 2` | fire it only on structural residue |
+| Family substitution | 31,980 B in ov002's top four groups | the big multiplier, but blocked on decode |
+| Hand authoring C for a 60-300 B unit | this project's older steady rate | 2-3 units, 150-300 B per pass |
+| `lift.py` / `permute.py` / `respell.py` | `lift.py` writes a scaffold; `permute.py` only fires on structural residue | keep as support for the C work, not as a source of matches |
 | `grind.py` | journal: 7,329 units, 0 matches, 41,619 variants | spent; do not restart |
 
-Two rules follow. **Refresh the queue before picking** (`fresh.py --write` plus
-`git ls-tree HEAD src/<mod>/<name>.c`): one pass this week spent two build cycles
-re-deriving `func_02028888` and `func_0202bea8`, both already matched, and moved
-no counter. And **the SDK map is nearly drained**: arm9 has 1 exact hit left (an
-8-byte stub) and 23 partial hits at 85% or better (7,568 B); ov002, ov003 and
-ov005 have *zero* hits at that threshold, so the SDK is an arm9-only source.
+Two rules follow. **Refresh the queue before picking** (`fresh.py --write`), and
+**skip the parked units** - they are already answered, and a pass that re-derives
+one moves no counter.
 
-## Phase 1 - the SDK residue in arm9
+## Phase 1 - the free queue (the transcription lever)
 
-23 unmatched units agree on 85% or more of their bytes with a prebuilt NitroSDK
-2.0 RC3 object, and one more is exact. Partial agreement is normal: retail has
-relocations applied, the archive object does not. Two recipes are proven:
+1,302 unmatched functions have no wall entry and no source. The measured recipe:
 
-- **asm block**: transcribe the SDK's own `asm void` body with the offsets
-  restated numerically and `ldr rX, =<symbol>` for every pooled callee
-  (`src/arm9/func_0202564c.c` is `OS_SaveContext`).
-- **C body**: restate the SDK header's structs at the offsets retail uses and
-  compile the body unchanged (`FSi_SeekDirCommand`, `PM_SetBackLightAsync`).
+1. `python build/mkasm.py <mod> <addr> <size>` (scratch, build/ only) emits an
+   `asm void` block skeleton from the retail body: labels for in-function
+   branches, `ldr rX, =value` for pooled loads with the symbol spelled when retail
+   relocates it, a declaration per callee, and the pool cut at its true start.
+2. Hand-fix what b56 spells differently. The five that come up:
+   - shift mnemonics are moves, flagged ones too (`lsrs r1, r1, #0x1d` is
+     `movs r1, r1, lsr #0x1d`);
+   - a predicated size access puts the condition before the size (`strheq` is
+     `streqh`, `ldrblo` is `ldrlob`);
+   - `sl`/`fp` are not register names (`r10`/`r11`), and a predicated `pop` is
+     `ldmeqia sp!, {...}`;
+   - `ldm`/`stm` need an addressing mode (`ldmneia`);
+   - a pool word naming a *function* must be declared with a prototype;
+     `extern u8 func_x[]` makes b56 segfault on the load with no message at all.
+3. `var3.py` then `reg.py`, then the digest. Never commit on `var3` alone: it
+   masks branch targets and pooled words, so a wrong callee name still reports
+   `MATCH` and only the link catches it.
 
-The files behind the hits are `os_arena.c`, `os_spinlock.c`, `os_thread.c`,
-`spi/ARM9/src/{pm,tp}.c`, `fs/{fs_archive,fs_overlay,fs_command}.c`,
-`card_{backup,common,request}.c`, `pxi_fifo.c`, `ctrdg.c`, `wm_system.c`,
-`gx_load2d.c`, `gx_util.c`, `rtc_external.c`.
+Known residue that stops a transcription cold, and should be triaged rather than
+retried: a branch whose target lies **past the symbol's declared size** (arm9
+`0x02039544` and its neighbours - the symbol table is wrong there), a body with
+**interleaved constant pools** (the 11,292 B pair in Phase 7), and a
+`ldr rX, [pc]` whose literal is inline data rather than a trailing pool word.
 
-`GXS_LoadOBJ`/`GX_LoadOBJ` (`0x02023df8`, `0x02023e58`, 96 B each) are also the
-only "family" `famsurvey` reports for arm9 - they are SDK routines, so they belong
-here rather than in Phase 3.
+Criterion: each unit passes `reg.py` with the digest unchanged, like every other
+unit. This phase needs no new tooling and no new lever - only queue time.
 
-Criterion: each unit is installed by `reg.py` with the digest unchanged. A
-partial `sdk.py` hit is provenance, never a match.
+## Phase 2 - the last SDK residue
 
-## Phase 2 - the OV002 family spine
+Three unmatched arm9 units agree with a prebuilt NitroSDK 2.0 RC3 object:
+
+| Unit | Size | Agreement | SDK symbol |
+|---|---:|---:|---|
+| `arm9 0x0202c4dc` | 1,436 B | 0.966 | `RtcCommonCallback` |
+| `arm9 0x0202dea8` | 804 B | 0.942 | `WmReceiveFifo` |
+| `arm9 0x02025388` | 384 B | 0.885 | `OS_InitThread` |
+
+2,624 B. Partial agreement is normal (retail has relocations applied). Two recipes
+are proven: transcribe the SDK's own `asm void` body with the offsets restated
+numerically (`src/arm9/func_0202564c.c` is `OS_SaveContext`), or restate the SDK
+header's structs at retail's offsets and compile the body unchanged
+(`FSi_SeekDirCommand`, `PM_SetBackLightAsync`). The one remaining *exact* hit,
+`MBi_calc_sendblock` at `0x0203b2cc`, is an 8-byte fragment with no body - it is
+parked, not winnable.
+
+Criterion: installed by `reg.py` with the digest unchanged. A partial `sdk.py` hit
+is provenance, never a match.
+
+## Phase 3 - the OV002 family spine
 
 `famsurvey.py ov002` groups the module's unmatched functions into **53
 identical-skeleton groups**; the largest 25 cover 102 functions and 73,024 B. The
@@ -134,26 +171,26 @@ top four are one per-entity 3D update at four sizes - **47 functions, 31,980 B**
 | 688 B | 10 | 6,880 | `0x0209ab8c` |
 | 676 B | 10 | 6,760 | `0x0208f0e8` |
 
-Both flagship members have their decode on disk and a compiled draft, and both
-are parked on body residue, not on search:
+Both flagship members have their decode on disk and a compiled draft, and both are
+parked on body residue, not on search:
 
-| Member | Decode | Best draft (measured today) | What is left |
+| Member | Decode | Best draft | What is left |
 |---|---|---:|---|
-| `0x0208f38c` | `notes/ov002_family_0208f38c.md` - full data map, arithmetic and call table | `build/cand/f_8f38c.c` compiles **600 / 608 B** | 8 bytes of body; the `g`/`rec` colour pair is the known tie |
-| `0x0208f860` | `notes/ov002-0208f860.md` - frame, register roles, pool constants | `build/cand/ov2_8f860.c` **688 / 756 B**, `n_8f860_a.c` **712 / 756 B** | 44-68 bytes of body order and spill placement |
+| `0x0208f38c` | `notes/ov002_family_0208f38c.md` - full data map, arithmetic and call table | **600 / 608 B** | 8 bytes of body; the `g`/`rec` colour pair is the known tie |
+| `0x0208f860` | `notes/ov002-0208f860.md` - frame, register roles, pool constants | **732 / 756 B** | 24 bytes: an angle conversion retail keeps as three instructions where b56 emits one |
 
-This is authoring work, not permutation work: a 756 B function is ~190
-instructions and a residue of tens of bytes is a decode disagreement somewhere in
-the middle, which `permute.py` cannot invent. Budget one member end to end,
-`var3` then `reg.py`, and only then generate siblings.
+Both are authoring work, not permutation work: the residue is a decode
+disagreement somewhere in the middle of a 190-instruction body, which
+`permute.py` cannot invent. Budget one member end to end, and only then generate
+siblings.
 
 Criterion: one member of a group passes `reg.py`; then each sibling is produced by
 substituting **only** per-function constants (masks, field offsets, callee names,
-globals, mode bytes) and each earns its own gate. 10% of the code is 184,170 B,
-so 9,930 B stands between the tree and that line - the top two groups (18,340 B)
+globals, mode bytes) and each earns its own gate. 10% of the code is 184,170 B, so
+9,930 B stands between the tree and that line - the top two groups (18,340 B)
 clear it twice over.
 
-## Phase 3 - the remaining families
+## Phase 4 - the remaining families
 
 | Module | Groups | Functions | Bytes |
 |---|---:|---:|---:|
@@ -162,15 +199,15 @@ clear it twice over.
 | OV004 | 1 | 2 | 744 |
 | OV009 | 1 | 2 | 424 |
 
-27 functions and 10,668 B, same machinery as Phase 2. The ov002 groups beyond the
-top four (49 of them) shade into the Phase 6 long tail; treat 512 B and up as
-long-tail work and use family substitution only where a member is already matched.
+27 functions and 10,668 B, same machinery as Phase 3. The ov002 groups beyond the
+top four (49 of them) shade into Phase 1 and Phase 7; use family substitution only
+where a member is already matched.
 
-## Phase 4 - wall triage by residue class
+## Phase 5 - wall triage by residue class
 
-`tools/match/walls.txt` parks **598 units**; `walls-detail.txt` holds 315 notes
-(one note can cover several units). A keyword census of the notes, classes
-overlapping:
+`tools/match/walls.txt` parks **255 unmatched units** (671 index lines, since one
+note can cover several units); `walls-detail.txt` holds **366 notes**. A keyword
+census of the notes, classes overlapping:
 
 | Residue | Notes |
 |---|---:|
@@ -182,14 +219,14 @@ overlapping:
 | BLX interworking | 7 |
 | unclassified | 97 |
 
-**Bounded - do not re-spend.** The register class is now measured in three
-flavours and none of them has a known source lever: retail keeps a value in `ip`
-(the `02068c78` case), keeps a pointer in caller-saved `r1` across a call and
-needs no frame (`OS_InitLock`, 240 B), or ties two pointers to `sl`/`r8` while
-b56 swaps them. Declaration order, statement order, 24 pragmas and the
-SM64DS-style first-demand ordering have all been tried. BLX interworking is the
-same story: an ARM caller cannot be made to emit `blx` to a Thumb callee under
-any declaration or pragma spelling.
+**Bounded - do not re-spend.** The register class is measured in three flavours
+and none has a known source lever: retail keeps a value in `ip` (the `02068c78`
+case), keeps a pointer in caller-saved `r1` across a call and needs no frame
+(`OS_InitLock`, 240 B), or ties two pointers to `sl`/`r8` while b56 swaps them.
+Declaration order, statement order, 24 pragmas and the SM64DS-style first-demand
+ordering have all been tried. BLX interworking is the same story: an ARM caller
+cannot be made to emit `blx` to a Thumb callee under any declaration or pragma
+spelling.
 
 **Live classes**, with the lever that has actually worked:
 
@@ -211,7 +248,7 @@ any declaration or pragma spelling.
 Criterion: every wall ends at MATCH or carries a note naming its class, so the
 next pass can ignore the bounded ones without re-reading them.
 
-## Phase 5 - data sections
+## Phase 6 - data sections
 
 **The relocation gap (31,760 B, 11 units).** These units already score 100.0%
 fuzzy but are not credited as matched, which is why published matched data
@@ -234,46 +271,55 @@ run it after the credited bytes move.
 
 Criterion: `ninja report` data matched rises, digest unchanged.
 
-## Phase 6 - the long tail
+## Phase 7 - the long tail
 
 178 functions of 2 KB or more are 659,692 B; the largest are:
 
-| Unit | Size |
-|---|---:|
-| `arm9 0x0200a904` | 14,312 B |
-| `ov003 0x0208af10` | 13,540 B |
-| `ov005 0x02051cac` | 11,292 B |
-| `ov003 0x020589d0` | 11,292 B |
-| `ov003 0x020aaa10` | 9,724 B |
-| `ov003 0x0207659c` | 9,272 B |
-| `ov003 0x0205ee64` | 9,240 B |
-| `ov010 0x0204c7c0` | 8,204 B |
-| `ov002 0x02055110` | 8,024 B |
+| Unit | Size | Note |
+|---|---:|---|
+| `arm9 0x0200a904` | 14,312 B | untouched |
+| `ov003 0x0208af10` | 13,540 B | untouched |
+| `ov005 0x02051cac` | 11,292 B | twin of the next; interleaved pools, parked |
+| `ov003 0x020589d0` | 11,292 B | interleaved pools at `+0x1004` and `+0xcc18` |
+| `ov003 0x020aaa10` | 9,724 B | untouched |
+| `ov003 0x0207659c` | 9,272 B | untouched |
+| `ov003 0x0205ee64` | 9,240 B | untouched |
+| `ov010 0x0204c7c0` | 8,204 B | untouched |
+| `ov002 0x02055110` | 8,024 B | untouched |
+
+The 11,292 B pair is the one large unit whose shape is now understood and still
+refused: it keeps a constant table *inline* at `+0x1004` (257 distinct literal
+targets) and a second pool at `+0xcc18`, so an `asm void` block whose pool lands at
+the end cannot reach them. Matching it needs explicit `.word` tables with branches
+over them - a new technique, not a new attempt at the old one.
 
 This is where the authorised per-module worktrees pay off:
 `git worktree add build/worktrees/ov003 -b work/ov003`, one module per worker,
 never two workers on one module, workers never push, merge back source plus that
 module's `delinks.txt`, then re-gate in the main tree.
 
-Pick by bytes and by shape reuse: an 8 KB function that shares its skeleton with
-a matched neighbour is worth more than one that does not. Expect to author a
-decode note per large unit - the Phase 2 members show that pays for itself.
+Pick by bytes and by shape reuse: a large function that shares its skeleton with a
+matched neighbour is worth more than one that does not. Expect to author a decode
+note per large unit - the Phase 3 members show that pays for itself.
 
 Criterion: digest unchanged after every merge.
 
 ## Next actions, in order
 
-1. **Phase 1, arm9 SDK residue**: 23 partial hits over 7,568 B, clustered in a
-   dozen SDK source files. Start with `os_thread.o` `OS_CreateThread` (264 B) and
-   `pxi_fifo.o` `PXI_InitFifo` (260 B), then the `gx_load2d.o` pair (96 B each).
-2. **Phase 2, 608 group**: `0x0208f38c` is 600 of 608 B with the decode written.
+1. **Phase 1, transcription sweeps**: ~90% of the 1,302 free units in the
+   250-350 B band convert on the first try, ~20 B of build per install. Batch 20
+   at a time, install the matches, commit once per batch. This is the only lever
+   whose yield is measured per hour.
+2. **Phase 2, `RtcCommonCallback`** (1,436 B, 96.6%) - the largest remaining SDK
+   hit; then `WmReceiveFifo` (804 B) and `OS_InitThread` (384 B).
+3. **Phase 3, 608 group**: `0x0208f38c` is 600 of 608 B with the decode written.
    One match is worth 14 members and 8,512 B.
-3. **Phase 2, 756 group**: `0x0208f860` has two drafts at 688 and 712 of 756 B;
-   diff them against each other first - the answer is probably in the difference.
-4. **Phase 4, the two live classes with written levers** (address macros, and a
+4. **Phase 3, 756 group**: `0x0208f860` is 732 of 756 B; the open question is the
+   three-instruction angle conversion (`(s16)` cast through a function pointer or a
+   struct member is the untested theory).
+5. **Phase 5, the two live classes with written levers** (address macros, and a
    constant that must not fold) across the parked prologue/arena walls.
-5. **Phase 5, delinker export** so 31,760 B of correct data gets credited.
-6. **Phase 3, OV003** once one Phase 2 member proves the family flow end to end.
+6. **Phase 6, delinker export** so 31,760 B of correct data gets credited.
 
 Everything else waits for a lever from one of these six. Wall units outside the
 live classes are recorded dead ends, not a backlog.
@@ -309,6 +355,9 @@ All four together:
   `reg.py` and the digest decide.
 - A stale `true_fresh.txt` makes matched work look new. Refresh, then check
   `git ls-tree HEAD src/<mod>/<name>.c`.
+- `reg.py` costs a full rebuild (~20 s); 15 units in one shell call will outlive a
+  tool timeout mid-install. Install in batches of ten and confirm with `ninja
+  sha1` before committing.
 - A residue is not a licence: never weaken `t10.py`, the expected digest, the
   flags or `configure.py` defaults to close a gap.
 - Do not commit the ROM, BIOS or a save; `*.nds`, `arm7_bios.bin` and `extract/`
