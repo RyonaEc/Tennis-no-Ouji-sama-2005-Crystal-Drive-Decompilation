@@ -3982,3 +3982,27 @@ src/ov002/func_ov002_020da850.c:
 src/ov002/func_ov002_020ed4cc.c:
     complete
     .text       start:0x020ed4cc end:0x020ed5e8
+
+src/ov002/func_ov002_02079b5c.c:
+    complete
+    .text       start:0x02079b5c end:0x02079c7c
+
+src/ov002/func_ov002_020817b4.c:
+    complete
+    .text       start:0x020817b4 end:0x020818d4
+
+src/ov002/func_ov002_020b41a8.c:
+    complete
+    .text       start:0x020b41a8 end:0x020b42c8
+
+src/ov002/func_ov002_020b9d10.c:
+    complete
+    .text       start:0x020b9d10 end:0x020b9e30
+
+src/ov002/func_ov002_0204e058.c:
+    complete
+    .text       start:0x0204e058 end:0x0204e17c
+
+src/ov002/func_ov002_02062f68.c:
+    complete
+    .text       start:0x02062f68 end:0x0206308c
