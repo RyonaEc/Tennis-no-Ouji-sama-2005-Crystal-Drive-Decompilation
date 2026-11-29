@@ -5098,3 +5098,27 @@ src/ov002/func_ov002_020b2174.c:
 src/ov002/func_ov002_020e8ee8.c:
     complete
     .text       start:0x020e8ee8 end:0x020e9170
+
+src/ov002/func_ov002_0205f9d8.c:
+    complete
+    .text       start:0x0205f9d8 end:0x0205fc64
+
+src/ov002/func_ov002_020686b4.c:
+    complete
+    .text       start:0x020686b4 end:0x02068940
+
+src/ov002/func_ov002_020be490.c:
+    complete
+    .text       start:0x020be490 end:0x020be71c
+
+src/ov002/func_ov002_020f7ccc.c:
+    complete
+    .text       start:0x020f7ccc end:0x020f7f58
+
+src/ov002/func_ov002_0206fe38.c:
+    complete
+    .text       start:0x0206fe38 end:0x020700c8
+
+src/ov002/func_ov002_020a9e34.c:
+    complete
+    .text       start:0x020a9e34 end:0x020aa0c4
