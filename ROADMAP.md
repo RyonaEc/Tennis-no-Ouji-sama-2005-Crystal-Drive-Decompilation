@@ -27,7 +27,7 @@ What changed in this revision, and why:
   688 and 712 figures are gone), and the largest-function list was refreshed -
   two of its members are now known to carry interleaved pools and cannot be taken
   by the transcription lever at all (the finish line's complete-unit count was
-  stale; the tree has 5,287).
+  stale; the tree has 5,297).
 - **One number re-stated honestly.** 237 of the 4,526 complete units are whole-body
   `asm void` transcriptions. They pass every gate this project defines (they
   compile with the retail toolchain and link into a byte-identical ROM), but a
@@ -40,12 +40,12 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,322 | 3,806 | **1,484** |
-| Code | 322,892 B | 1,841,700 B | **1,518,808 B** |
+| Functions | 2,328 | 3,806 | **1,478** |
+| Code | 338,728 B | 1,841,700 B | **1,502,972 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,611 | 5,287 | **676** |
+| Complete units | 4,617 | 5,297 | **680** |
 
-**61.01% of functions but 17.53% of code bytes.** The remaining 1,472 functions
+**61.17% of functions but 18.39% of code bytes.** The remaining 1,466 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
@@ -54,12 +54,12 @@ are not a tail of small leaves:
 | 64-127 B | 47 | 4,828 |
 | 128-255 B | 137 | 26,248 |
 | 256-511 B | 352 | 133,188 |
-| 512-1023 B | 523 | 374,572 |
+| 512-1023 B | 522 | 374,004 |
 | 1024-2047 B | 238 | 343,168 |
-| 2048 B + | 168 | **637,032** |
-| **total** | **1,472** | **1,519,240** |
+| 2048 B + | 163 | **621,764** |
+| **total** | **1,466** | **1,503,404** |
 
-(The 432-byte difference from the 1,518,808 B in the headline table is delinked
+(The 432-byte difference from the 1,502,972 B in the headline table is delinked
 pool words that live inside code ranges but are not functions; separately, twelve
 unmatched symbols carry no size in `symbols.txt`, which is why that table counts
 1,557 functions where the headline table counts 1,569.)
@@ -71,9 +71,9 @@ on its own.
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
 | OV002 | 15.60% of 715,724 B | 604,048 | 725 | 58,752 B |
-| OV003 | 7.98% of 586,712 B | 539,888 | 339 | 84,412 B |
+| OV003 | 10.13% of 586,712 B | 527,296 | 334 | 84,412 B |
 | ARM9 main | 48.77% of 224,616 B | 115,076 | 188 | 39,356 B |
-| OV005 | 13.08% of 142,964 B | 124,260 | 84 | 46,504 B |
+| OV005 | 15.35% of 142,964 B | 121,016 | 83 | 46,132 B |
 | OV004 | 21.16% of 89,584 B | 70,624 | 70 | 35,296 B |
 | OV010 | 6.25% of 25,144 B | 23,572 | 22 | 17,264 B |
 | OV009 | 35.19% of 24,788 B | 16,064 | 20 | 11,796 B |
@@ -137,6 +137,12 @@ retried: a branch whose target lies **past the symbol's declared size** (arm9
 `0x02039544` and its neighbours - the symbol table is wrong there), a body with
 **interleaved constant pools** (the 11,292 B pair in Phase 7), and a
 `ldr rX, [pc]` whose literal is inline data rather than a trailing pool word.
+
+A branch target **below `0x02000000`** is ITCM/DTCM code, not a broken symbol:
+`annotate.lookup` now reads `config/ATOJ/arm9/itcm/symbols.txt` and the dtcm
+table after the module's own, so such a call transcribes as an ordinary `bl` to
+the `func_01ff....` name. Three ov003 walls were parked as "symbol table is
+wrong" for exactly this reason.
 
 Criterion: each unit passes `reg.py` with the digest unchanged, like every other
 unit. This phase needs no new tooling and no new lever - only queue time.
@@ -338,7 +344,7 @@ All four together:
    `unlinked=0`, `dupes=0`.
 2. `ninja sha1` prints `9eec3248d3569eba8abcb3244adcbdf01a5ea424` and `OK`.
 3. `PROGRESS.md` shows 3,806 / 3,806 functions, 1,841,700 / 1,841,700 code
-   bytes, 801,936 / 801,936 data bytes and 5,287 / 5,287 complete units, with
+   bytes, 801,936 / 801,936 data bytes and 5,297 / 5,297 complete units, with
    `README.md` carrying the same numbers and `matched_*` equal to `complete_*`.
 4. No `src/` file is a stub, an approximation or a generalised asm block.
 

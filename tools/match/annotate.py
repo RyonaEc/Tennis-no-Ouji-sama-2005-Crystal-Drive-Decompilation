@@ -37,8 +37,12 @@ SYMBOLS = {}
 def symbols_for(mod):
     if mod in SYMBOLS:
         return SYMBOLS[mod]
-    path = ("config/ATOJ/arm9/symbols.txt" if mod == "arm9"
-            else "config/ATOJ/arm9/overlays/%s/symbols.txt" % mod)
+    if mod == "arm9":
+        path = "config/ATOJ/arm9/symbols.txt"
+    elif mod in ("itcm", "dtcm"):
+        path = "config/ATOJ/arm9/%s/symbols.txt" % mod
+    else:
+        path = "config/ATOJ/arm9/overlays/%s/symbols.txt" % mod
     table = {}
     p = pathlib.Path(path)
     if p.exists():
@@ -57,7 +61,8 @@ def lookup(mod, addr):
     `bl` from an overlay almost always targets arm9, so the module's own table
     alone leaves most call targets unnamed.
     """
-    for table in (symbols_for(mod), symbols_for("arm9")):
+    for table in (symbols_for(mod), symbols_for("arm9"), symbols_for("itcm"),
+                  symbols_for("dtcm")):
         if addr in table:
             return table[addr]
     return ("", "")
