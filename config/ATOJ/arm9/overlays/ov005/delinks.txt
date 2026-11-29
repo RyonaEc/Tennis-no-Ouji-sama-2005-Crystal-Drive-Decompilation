@@ -1219,3 +1219,15 @@ src/ov005/func_ov005_0206a94c.c:
 src/ov005/func_ov005_0206a008.c:
     complete
     .text       start:0x0206a008 end:0x0206a464
+
+src/ov005/func_ov005_0206ea30.c:
+    complete
+    .text       start:0x0206ea30 end:0x0206eed8
+
+src/ov005/func_ov005_0206eed8.c:
+    complete
+    .text       start:0x0206eed8 end:0x0206f390
+
+src/ov005/func_ov005_02061580.c:
+    complete
+    .text       start:0x02061580 end:0x02061a3c
