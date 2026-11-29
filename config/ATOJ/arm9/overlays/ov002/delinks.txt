@@ -5150,3 +5150,59 @@ src/ov002/func_ov002_020a0448.c:
 src/ov002/func_ov002_020ad634.c:
     complete
     .text       start:0x020ad634 end:0x020ad8d4
+
+src/ov002/func_ov002_020bb434.c:
+    complete
+    .text       start:0x020bb434 end:0x020bb6d4
+
+src/ov002/func_ov002_020be1f0.c:
+    complete
+    .text       start:0x020be1f0 end:0x020be490
+
+src/ov002/func_ov002_020eb258.c:
+    complete
+    .text       start:0x020eb258 end:0x020eb4f8
+
+src/ov002/func_ov002_02064e4c.c:
+    complete
+    .text       start:0x02064e4c end:0x020650f0
+
+src/ov002/func_ov002_020709f8.c:
+    complete
+    .text       start:0x020709f8 end:0x02070c9c
+
+src/ov002/func_ov002_0209a8e8.c:
+    complete
+    .text       start:0x0209a8e8 end:0x0209ab8c
+
+src/ov002/func_ov002_020a1a8c.c:
+    complete
+    .text       start:0x020a1a8c end:0x020a1d30
+
+src/ov002/func_ov002_020a1d30.c:
+    complete
+    .text       start:0x020a1d30 end:0x020a1fd4
+
+src/ov002/func_ov002_020ab2d8.c:
+    complete
+    .text       start:0x020ab2d8 end:0x020ab57c
+
+src/ov002/func_ov002_020be9e0.c:
+    complete
+    .text       start:0x020be9e0 end:0x020bec84
+
+src/ov002/func_ov002_020c3760.c:
+    complete
+    .text       start:0x020c3760 end:0x020c3a04
+
+src/ov002/func_ov002_020ce394.c:
+    complete
+    .text       start:0x020ce394 end:0x020ce638
+
+src/ov002/func_ov002_020d3ba4.c:
+    complete
+    .text       start:0x020d3ba4 end:0x020d3e48
+
+src/ov002/func_ov002_020d83f8.c:
+    complete
+    .text       start:0x020d83f8 end:0x020d869c
