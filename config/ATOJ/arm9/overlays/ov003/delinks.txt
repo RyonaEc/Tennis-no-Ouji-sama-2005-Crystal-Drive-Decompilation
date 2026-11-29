@@ -2876,3 +2876,15 @@ src/ov003/func_ov003_02057d08.c:
 src/ov003/func_ov003_020b8124.c:
     complete
     .text       start:0x020b8124 end:0x020b85a0
+
+src/ov003/func_ov003_020911c8.c:
+    complete
+    .text       start:0x020911c8 end:0x02091650
+
+src/ov003/func_ov003_020735a4.c:
+    complete
+    .text       start:0x020735a4 end:0x02073a38
+
+src/ov003/func_ov003_02080b28.c:
+    complete
+    .text       start:0x02080b28 end:0x02080fbc
