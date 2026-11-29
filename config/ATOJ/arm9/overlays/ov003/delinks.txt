@@ -2468,3 +2468,19 @@ src/ov003/func_ov003_02098afc.c:
 src/ov003/func_ov003_020af558.c:
     complete
     .text       start:0x020af558 end:0x020af6cc
+
+src/ov003/func_ov003_0205e87c.c:
+    complete
+    .text       start:0x0205e87c end:0x0205e9f4
+
+src/ov003/func_ov003_0209ebd4.c:
+    complete
+    .text       start:0x0209ebd4 end:0x0209ed4c
+
+src/ov003/func_ov003_0204cdf0.c:
+    complete
+    .text       start:0x0204cdf0 end:0x0204cf6c
+
+src/ov003/func_ov003_0209a99c.c:
+    complete
+    .text       start:0x0209a99c end:0x0209ab18
