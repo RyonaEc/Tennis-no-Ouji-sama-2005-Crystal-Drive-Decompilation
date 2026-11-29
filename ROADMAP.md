@@ -134,6 +134,10 @@ one moves no counter.
 3. `var3.py` then `reg.py`, then the digest. Never commit on `var3` alone: it
    masks branch targets and pooled words, so a wrong callee name still reports
    `MATCH` and only the link catches it.
+4. Read `progress.py`'s **exit status**, not its tail. Piping it into `tail` hides
+   the non-zero exit and one 98.8% unit (ov002 `0x0208d624`) reached a published
+   commit that way; it had to be withdrawn the next commit. Redirect to a log
+   file and echo `$?` instead.
 
 Known residue that stops a transcription cold, and should be triaged rather than
 retried: a branch whose target lies **past the symbol's declared size** (arm9
