@@ -2920,3 +2920,27 @@ src/ov003/func_ov003_02055fcc.c:
 src/ov003/func_ov003_02093ed4.c:
     complete
     .text       start:0x02093ed4 end:0x020943bc
+
+src/ov003/func_ov003_020a7d88.c:
+    complete
+    .text       start:0x020a7d88 end:0x020a8270
+
+src/ov003/func_ov003_02099e50.c:
+    complete
+    .text       start:0x02099e50 end:0x0209a33c
+
+src/ov003/func_ov003_0209be58.c:
+    complete
+    .text       start:0x0209be58 end:0x0209c344
+
+src/ov003/func_ov003_020d6dd4.c:
+    complete
+    .text       start:0x020d6dd4 end:0x020d72e0
+
+src/ov003/func_ov003_020d24a4.c:
+    complete
+    .text       start:0x020d24a4 end:0x020d29d0
+
+src/ov003/func_ov003_020d3a60.c:
+    complete
+    .text       start:0x020d3a60 end:0x020d3f90

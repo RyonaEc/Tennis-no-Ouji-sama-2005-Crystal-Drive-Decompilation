@@ -13126,3 +13126,6 @@ arm9 0x0203aa70 func_0203aa70
 
 arm9 0x02038b7c func_02038b7c
 1120 B; branches to L3aa84 (0x0203aa84), an inner entry point of a merged arm9 symbol, so mkasm leaves the label undefined and mwcc rejects the block
+
+arm9 0x02039630 func_02039630
+1316 B; constant pool sits inside the body (a literal table from 0x2039b6d0 upward, and the tail from 0x2039c18 reads as eor x3), so mkasm transcribes pool words as instructions: got 1304 vs want 1316
