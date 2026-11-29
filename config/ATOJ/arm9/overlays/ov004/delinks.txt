@@ -2200,3 +2200,11 @@ src/ov004/func_ov004_0204e9e0.c:
 src/ov004/func_ov004_020511c0.c:
     complete
     .text       start:0x020511c0 end:0x020512e8
+
+src/ov004/func_ov004_0204db88.c:
+    complete
+    .text       start:0x0204db88 end:0x0204dcb4
+
+src/ov004/func_ov004_0204df04.c:
+    complete
+    .text       start:0x0204df04 end:0x0204e034
