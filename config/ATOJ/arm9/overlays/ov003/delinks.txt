@@ -2904,3 +2904,19 @@ src/ov003/func_ov003_020d0994.c:
 src/ov003/func_ov003_020bdcc4.c:
     complete
     .text       start:0x020bdcc4 end:0x020be188
+
+src/ov003/func_ov003_020d2ab8.c:
+    complete
+    .text       start:0x020d2ab8 end:0x020d2f88
+
+src/ov003/func_ov003_0208fdb0.c:
+    complete
+    .text       start:0x0208fdb0 end:0x02090284
+
+src/ov003/func_ov003_02055fcc.c:
+    complete
+    .text       start:0x02055fcc end:0x020564b4
+
+src/ov003/func_ov003_02093ed4.c:
+    complete
+    .text       start:0x02093ed4 end:0x020943bc
