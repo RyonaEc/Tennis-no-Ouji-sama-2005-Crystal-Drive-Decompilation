@@ -380,6 +380,8 @@ ov004 0x020525d0 512B func_ov004_020525d0 calls an inner entry point of the merg
 
 ov002 0x0208d624 676B func_ov002_0208d624 676 B; the ROM is right (digest and objcheck ok) but objdiff scores 98.8% - two bl sites to func_02029768 and func_ov002_0208efac show as raw offsets on retail's side and the trailing pool differs by two words, so the transcription is not a like-for-like object L13115
 
+ov004 0x02050cbc 864B func_ov004_02050cbc 864 B; calls 0x0203a4b8 twelve times plus 0x02039134/0x020391e4 - all inner entry points of merged symbols in arm9, with no names in symbols.txt, so the transcription cannot spell the callee and mwcc rejects a hex bl L13118
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
