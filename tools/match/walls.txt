@@ -386,6 +386,8 @@ ov004 0x02051ce8 976B func_ov004_02051ce8 976 B; calls inner entry points of mer
 
 arm9 0x0203aa70 1096B func_0203aa70 1096 B; branches to L38b90 (0x02038b90), an inner entry point of a merged arm9 symbol outside this function, so mkasm leaves the label undefined and mwcc rejects the block L13124
 
+arm9 0x02038b7c 1120B func_02038b7c 1120 B; branches to L3aa84 (0x0203aa84), an inner entry point of a merged arm9 symbol, so mkasm leaves the label undefined and mwcc rejects the block L13127
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 

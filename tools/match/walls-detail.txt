@@ -13123,3 +13123,6 @@ ov004 0x02051ce8 func_ov004_02051ce8
 
 arm9 0x0203aa70 func_0203aa70
 1096 B; branches to L38b90 (0x02038b90), an inner entry point of a merged arm9 symbol outside this function, so mkasm leaves the label undefined and mwcc rejects the block
+
+arm9 0x02038b7c func_02038b7c
+1120 B; branches to L3aa84 (0x0203aa84), an inner entry point of a merged arm9 symbol, so mkasm leaves the label undefined and mwcc rejects the block
