@@ -5287,3 +5287,11 @@ src/arm9/func_020085ec.c:
 src/arm9/func_02005734.c:
     complete
     .text       start:0x02005734 end:0x02005958
+
+src/arm9/func_02005bf4.c:
+    complete
+    .text       start:0x02005bf4 end:0x02005e3c
+
+src/arm9/func_02013384.c:
+    complete
+    .text       start:0x02013384 end:0x020135cc
