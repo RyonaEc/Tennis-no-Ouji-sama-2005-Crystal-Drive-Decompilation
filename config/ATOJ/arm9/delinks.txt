@@ -5319,3 +5319,7 @@ src/arm9/func_0201e2ac.c:
 src/arm9/func_02005958.c:
     complete
     .text       start:0x02005958 end:0x02005bf4
+
+src/arm9/func_0200e198.c:
+    complete
+    .text       start:0x0200e198 end:0x0200e444
