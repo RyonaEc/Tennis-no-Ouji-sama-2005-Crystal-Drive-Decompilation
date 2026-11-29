@@ -5339,3 +5339,11 @@ src/arm9/func_02009e34.c:
 src/arm9/func_02032438.c:
     complete
     .text       start:0x02032438 end:0x02032710
+
+src/arm9/func_020359d8.c:
+    complete
+    .text       start:0x020359d8 end:0x02035cc0
+
+src/arm9/func_0200a100.c:
+    complete
+    .text       start:0x0200a100 end:0x0200a3ec
