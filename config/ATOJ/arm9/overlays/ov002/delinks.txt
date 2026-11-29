@@ -5899,3 +5899,39 @@ src/ov002/func_ov002_020cfe78.c:
 src/ov002/func_ov002_020fafe0.c:
     complete
     .text       start:0x020fafe0 end:0x020fb394
+
+src/ov002/func_ov002_02066174.c:
+    complete
+    .text       start:0x02066174 end:0x0206652c
+
+src/ov002/func_ov002_020ecd6c.c:
+    complete
+    .text       start:0x020ecd6c end:0x020ed124
+
+src/ov002/func_ov002_020986f0.c:
+    complete
+    .text       start:0x020986f0 end:0x02098aac
+
+src/ov002/func_ov002_020e44d4.c:
+    complete
+    .text       start:0x020e44d4 end:0x020e4890
+
+src/ov002/func_ov002_020a3f1c.c:
+    complete
+    .text       start:0x020a3f1c end:0x020a42dc
+
+src/ov002/func_ov002_020e1304.c:
+    complete
+    .text       start:0x020e1304 end:0x020e16c4
+
+src/ov002/func_ov002_0206a558.c:
+    complete
+    .text       start:0x0206a558 end:0x0206a91c
+
+src/ov002/func_ov002_020e87e0.c:
+    complete
+    .text       start:0x020e87e0 end:0x020e8ba4
+
+src/ov002/func_ov002_02071090.c:
+    complete
+    .text       start:0x02071090 end:0x02071458
