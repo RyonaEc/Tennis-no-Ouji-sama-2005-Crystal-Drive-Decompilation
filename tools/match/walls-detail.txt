@@ -13120,3 +13120,6 @@ ov004 0x02050cbc func_ov004_02050cbc
 
 ov004 0x02051ce8 func_ov004_02051ce8
 976 B; calls inner entry points of merged arm9 symbols, so mkasm falls back to bl L<hex> and mwcc cannot spell the callee
+
+arm9 0x0203aa70 func_0203aa70
+1096 B; branches to L38b90 (0x02038b90), an inner entry point of a merged arm9 symbol outside this function, so mkasm leaves the label undefined and mwcc rejects the block

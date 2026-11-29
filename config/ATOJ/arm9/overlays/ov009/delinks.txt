@@ -298,3 +298,11 @@ src/ov009/func_ov009_0204fc60.c:
 src/ov009/func_ov009_0204ca2c.c:
     complete
     .text       start:0x0204ca2c end:0x0204cce4
+
+src/ov009/func_ov009_0204e0d0.c:
+    complete
+    .text       start:0x0204e0d0 end:0x0204e500
+
+src/ov009/func_ov009_02052448.c:
+    complete
+    .text       start:0x02052448 end:0x0205288c
