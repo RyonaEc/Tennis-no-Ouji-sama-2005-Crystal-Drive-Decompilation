@@ -390,6 +390,10 @@ arm9 0x02038b7c 1120B func_02038b7c 1120 B; branches to L3aa84 (0x0203aa84), an 
 
 arm9 0x02039630 912B func_02039630 1316 B; constant pool sits inside the body (a literal table from 0x2039b6d0 upward, and the tail from 0x2039c18 reads as eor x3), so mkasm transcribes pool words as instructions: got 1304 vs want 1316 L13130
 
+arm9 0x02038614 1384B func_02038614 1384 B; branches into a merged arm9 symbol (undefined label L37814), so mkasm cannot spell the callee and mwcc rejects the block L13133
+
+arm9 0x02038fdc 1620B func_02038fdc 1384 B; four undefined labels (L399c0/L39aa4/L39acc/L39b14) - inner entries of merged arm9 symbols, same class as 0x2038b7c L13136
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
