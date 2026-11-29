@@ -114,7 +114,7 @@ one moves no counter.
    `asm void` block skeleton from the retail body: labels for in-function
    branches, `ldr rX, =value` for pooled loads with the symbol spelled when retail
    relocates it, a declaration per callee, and the pool cut at its true start.
-2. Hand-fix what b56 spells differently. The five that come up:
+2. Hand-fix what b56 spells differently. The six that come up:
    - shift mnemonics are moves, flagged ones too (`lsrs r1, r1, #0x1d` is
      `movs r1, r1, lsr #0x1d`);
    - a predicated size access puts the condition before the size (`strheq` is
@@ -122,6 +122,10 @@ one moves no counter.
    - `sl`/`fp` are not register names (`r10`/`r11`), and a predicated `pop` is
      `ldmeqia sp!, {...}`;
    - `ldm`/`stm` need an addressing mode (`ldmneia`);
+   - a `blx <symbol>` in the ROM is the linker's interworking fixup for a `bl`
+     to a Thumb function, so transcribe it as `bl` - writing `blx` assembles to
+     `0xfa...` where the retail object holds `0xeb...`, and objdiff scores the
+     unit 99.2% even though the linked ROM and the digest are unchanged;
    - a pool word naming a *function* must be declared with a prototype;
      `extern u8 func_x[]` makes b56 segfault on the load with no message at all.
 3. `var3.py` then `reg.py`, then the digest. Never commit on `var3` alone: it

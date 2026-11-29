@@ -6818,3 +6818,19 @@ Also confirmed empty this turn: `clone_match.py 40` (0 clone matches),
 an 8-byte fragment of a 112-byte SDK function, not matchable as source),
 `sdkmap.py ov003` and `sdkmap.py ov004` (0 exact hits), and
 `autorun.py 400 220 ov004 ov003` (1 candidate, miss).
+
+## 2.1xx - a `blx` in the ROM is a `bl` in the object
+
+`ov009 0x0204f610` (300 B) transcribed a call to `VBlankIntrWait` as `blx`, which
+is what the retail ROM disassembles to, and the unit went through `var3`,
+`objcheck` ("ok 300 bytes, 11 relocations"), the link and the digest without a
+complaint - yet objdiff scored it 99.2% and `progress.py` refused it. `objdiff-cli
+diff -u` on the unit shows the whole body equal except one line:
+`L: bl VBlankIntrWait-0x8` against `R: blx VBlankIntrWait-0x8`, and reading the
+two .text sections word by word puts `eb000000` in the delinked object at that
+offset against `fa000000` in ours. `VBlankIntrWait` is `#pragma thumb on` in
+arm9, so the ROM's `blx` is the linker's interworking fixup of a `kind:function
+(thumb)` call; the object always holds `BL`, exactly as 2.68/2395 said for
+`WaitByLoop`. The digest cannot catch this because the linker rewrites the whole
+word, so an asm transcription must spell `bl` for any `blx <symbol>` it meets.
+`build/mkasm.py` now does that; register-form `blx rN` is left alone.
