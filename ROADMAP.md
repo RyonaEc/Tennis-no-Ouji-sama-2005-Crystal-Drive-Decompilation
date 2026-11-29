@@ -171,8 +171,8 @@ top four are one per-entity 3D update at four sizes - **47 functions, 31,980 B**
 | 688 B | 10 | 6,880 | `0x0209ab8c` |
 | 676 B | 10 | 6,760 | `0x0208f0e8` |
 
-Both flagship members have their decode on disk and a compiled draft, and both are
-parked on body residue, not on search:
+The two largest groups have their decode on disk and a compiled draft, and both
+are parked on body residue, not on search:
 
 | Member | Decode | Best draft | What is left |
 |---|---|---:|---|
@@ -186,9 +186,9 @@ siblings.
 
 Criterion: one member of a group passes `reg.py`; then each sibling is produced by
 substituting **only** per-function constants (masks, field offsets, callee names,
-globals, mode bytes) and each earns its own gate. 10% of the code is 184,170 B, so
-9,930 B stands between the tree and that line - the top two groups (18,340 B)
-clear it twice over.
+globals, mode bytes) and each earns its own gate. The tree is already past the 10%
+line (184,170 B); the next landmark is 15% (276,255 B), 19,495 B away, and the top
+two groups alone are 18,340 B of it.
 
 ## Phase 4 - the remaining families
 
@@ -239,9 +239,11 @@ spelling.
 - **Counters and pointer pairs**: two symmetric nested counters and two pointers
   that trade `sl`/`r8` move under a declaration shuffle with initialisers split
   out of the declarations. `permute.py` finds these; `respell.py` does not.
-- **Identical arms retail keeps separate**: three copies of a three-arm range
-  test with the same body (96 B each, 288 B total) where b56 merges or
-  if-converts. Source shape still unknown.
+- **Identical arms retail keeps separate**: `ov003 0x02050e18` (276 B) is decoded
+  to 260 B; b56 merges two identical arms of an if-chain into one compare where
+  retail keeps `cmp #0` and `cmp #1`. Its `(v==3)|(v==4)` bitwise-or spelling is
+  what materialises the 0/1 the retail code builds - that part is solved, the
+  merge is not.
 - **imm8 fold / "load issued before the increment"**: find the statement whose
   scheduling produces it; permuting does not help.
 
