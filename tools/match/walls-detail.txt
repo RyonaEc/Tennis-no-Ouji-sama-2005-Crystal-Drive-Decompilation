@@ -13097,3 +13097,11 @@ arm9 0x0202e4a4 func_0202e4a4
 
 ov003 0x020589d0 func_ov003_020589d0
 11292 B giant; body carries interleaved data at +0x1004 (257 distinct literal targets, pools at +0x1004 and +0xcc18), so an asm block with =literal loads cannot reproduce the layout - needs inline .word tables with explicit branches over them; twin ov005 0x02051cac
+ov003 0x020a0c3c func_ov003_020a0c3c
+5,304 B; the first constant pool sits at +0x7a8 and code continues past it, so a body-length transcription truncates - needs inline .word tables
+
+ov003 0x020789d4 func_ov003_020789d4
+5,312 B; interleaved pool, same reason as ov003 0x020a0c3c
+
+ov004 0x0205e384 func_ov004_0205e384
+5,364 B; interleaved pool at +0x64, same reason as ov003 0x020a0c3c

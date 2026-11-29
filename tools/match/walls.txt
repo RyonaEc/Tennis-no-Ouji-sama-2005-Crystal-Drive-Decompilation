@@ -368,6 +368,12 @@ ov003 0x020589d0 11292B func_ov003_020589d0 11292 B giant; body carries interlea
 
 
 
+ov003 0x020a0c3c 5304B func_ov003_020a0c3c 5,304 B; the first constant pool sits at +0x7a8 and code continues past it, so a body-length transcription truncates - needs inline .word tables L13100
+
+ov003 0x020789d4 5312B func_ov003_020789d4 5,312 B; interleaved pool, same reason as ov003 0x020a0c3c L13103
+
+ov004 0x0205e384 5364B func_ov004_0205e384 5,364 B; interleaved pool at +0x64, same reason as ov003 0x020a0c3c L13106
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
