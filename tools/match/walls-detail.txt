@@ -13105,3 +13105,6 @@ ov003 0x020789d4 func_ov003_020789d4
 
 ov004 0x0205e384 func_ov004_0205e384
 5,364 B; interleaved pool at +0x64, same reason as ov003 0x020a0c3c
+
+arm9 0x0202a19c func_0202a19c
+380 B; retail carries two separate pool words that both relocate to 0x02042a58 (relocs at +0x168 and +0x16c), and b56 merges identical literals into one, so the body assembles 4 B short

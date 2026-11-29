@@ -5247,3 +5247,23 @@ src/arm9/func_02025388.c:
 src/arm9/func_02010440.c:
     complete
     .text       start:0x02010440 end:0x020105c4
+
+src/arm9/func_0200f46c.c:
+    complete
+    .text       start:0x0200f46c end:0x0200f5f8
+
+src/arm9/func_0200f818.c:
+    complete
+    .text       start:0x0200f818 end:0x0200f9a4
+
+src/arm9/func_0202a5dc.c:
+    complete
+    .text       start:0x0202a5dc end:0x0202a768
+
+src/arm9/func_02007e7c.c:
+    complete
+    .text       start:0x02007e7c end:0x0200800c
+
+src/arm9/func_02016200.c:
+    complete
+    .text       start:0x02016200 end:0x02016390
