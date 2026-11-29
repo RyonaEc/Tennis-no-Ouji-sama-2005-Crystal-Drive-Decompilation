@@ -5631,3 +5631,31 @@ src/ov002/func_ov002_020a7338.c:
 src/ov002/func_ov002_02076358.c:
     complete
     .text       start:0x02076358 end:0x02076658
+
+src/ov002/func_ov002_0209d688.c:
+    complete
+    .text       start:0x0209d688 end:0x0209d988
+
+src/ov002/func_ov002_0205bbe0.c:
+    complete
+    .text       start:0x0205bbe0 end:0x0205bee4
+
+src/ov002/func_ov002_020d1dac.c:
+    complete
+    .text       start:0x020d1dac end:0x020d20b0
+
+src/ov002/func_ov002_0208b0e0.c:
+    complete
+    .text       start:0x0208b0e0 end:0x0208b3e8
+
+src/ov002/func_ov002_020d022c.c:
+    complete
+    .text       start:0x020d022c end:0x020d0534
+
+src/ov002/func_ov002_02069bc0.c:
+    complete
+    .text       start:0x02069bc0 end:0x02069ecc
+
+src/ov002/func_ov002_020ded10.c:
+    complete
+    .text       start:0x020ded10 end:0x020df01c
