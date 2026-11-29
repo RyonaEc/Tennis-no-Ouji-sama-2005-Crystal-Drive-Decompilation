@@ -1,0 +1,147 @@
+#include "types.h"
+
+extern u32 _s32_div_f(u32 a0, u32 a1);
+extern u8 data_ov002_02102070[];
+extern u32 func_02034148();
+extern u32 func_ov002_0204f6ac();
+extern void func_ov002_02057068(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11);
+extern u32 func_ov002_0205bf64();
+extern void func_ov002_020780f8(void);
+asm void func_ov002_02094ad8(void)
+{
+    stmdb sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    sub sp, sp, #0x2c
+    mov r1, #0x158
+    mul r3, r0, r1
+    str r0, [sp, #0x20]
+    ldr r0, =data_ov002_02102070
+    ldr r1, =0x00001824
+    ldr sb, [r0]
+    add r0, sb, r3
+    ldrb r2, [r0, #0x2e6]
+    add r0, sb, #0x2e4
+    add r0, r0, r3
+    str r0, [sp, #0x24]
+    mov r0, r2, lsr #1
+    add r10, sb, r1
+    and r8, r0, #0xff
+    bl func_ov002_0205bf64
+    sub r0, r0, #0x14
+    cmp r8, #1
+    mov r7, r0, lsl #0x10
+    mov r6, #0x600000
+    mvneq r0, #0
+    muleq r0, r6, r0
+    moveq r6, r0
+    ldr r0, [r10]
+    ldr r11, =0x00005dc0
+    bl func_02034148
+    ldr r1, [r10, #4]
+    mov r4, r0
+    sub r7, r7, r4
+    sub r6, r6, r1
+    bl func_ov002_0205bf64
+    sub r0, r0, #0x14
+    mov r0, r0, lsl #0x10
+    sub r0, r0, r4
+    cmp r7, r0
+    bne L94b7c
+    ldr r0, [r10]
+    bl func_02034148
+    rsb r1, r0, #0x980000
+    b L94b88
+L94b7c:
+    ldr r0, [r10]
+    bl func_02034148
+    add r1, r0, #0x980000
+L94b88:
+    cmp r1, #0x200000
+    movlt r1, #0x200000
+    subs r0, r1, r7
+    movmi r1, r7
+    cmp r1, #0
+    movlt r1, #0
+    mov r1, r1, asr #8
+    mov r0, #0xba
+    mul r0, r1, r0
+    bl func_ov002_0204f6ac
+    mov r4, r0, lsl #8
+    ldr r2, =0x057619f1
+    mov r0, r4, lsr #0x1f
+    smull r1, r5, r2, r4
+    mov r5, r5, asr #9
+    add r5, r0, r5
+    ldr r0, =0x00005dc0
+    mul r1, r5, r4
+    mul r2, r5, r0
+    mov r3, #0
+L94bd8:
+    add r3, r3, #1
+    mov r3, r3, lsl #0x10
+    mov r3, r3, lsr #0x10
+    cmp r3, #0x64
+    add r2, r2, r0
+    add r1, r1, r4
+    add r5, r5, #1
+    mul r12, r5, r2
+    add r12, r12, r12, lsr #31
+    mov r12, r12, asr #1
+    rsb r12, r12, #0
+    add r12, r1, r12
+    bhi L94c14
+    cmp r12, r7
+    bgt L94bd8
+L94c14:
+    sub r5, r5, #1
+    cmp r5, #0
+    movle r5, #0xa
+    mov r0, r6
+    mov r1, r5
+    bl _s32_div_f
+    ldr r1, =0x0000157c
+    ldr r2, [r10, #8]
+    mul r1, r5, r1
+    mul r1, r5, r1
+    rsb r2, r2, #0x30000
+    add r1, r1, r1, lsr #31
+    mov r6, r0
+    add r0, r2, r1, asr #1
+    mov r1, r5
+    bl _s32_div_f
+    ldr r1, [r10]
+    mov r2, r0
+    cmp r1, #0
+    mvnlt r0, #0
+    mullt r0, r4, r0
+    movlt r4, r0
+    mvnge r0, #0
+    mulge r0, r11, r0
+    movge r11, r0
+    mov r0, #0
+    str r0, [sp]
+    str r0, [sp, #4]
+    str r8, [sp, #8]
+    str r0, [sp, #0xc]
+    mov r0, #0xf
+    str r0, [sp, #0x10]
+    ldr r0, [sp, #0x24]
+    ldrb r3, [r0]
+    add r1, r0, #0x100
+    mov r0, r4
+    str r3, [sp, #0x14]
+    ldrh r4, [r1, #0x2c]
+    mov r1, r6
+    mov r3, r11
+    str r4, [sp, #0x18]
+    ldr r4, [sp, #0x20]
+    str r4, [sp, #0x1c]
+    bl func_ov002_02057068
+    bl func_ov002_020780f8
+    add r1, sb, #0x38
+    ldr r0, [r1]
+    bic r0, r0, #1
+    str r0, [r1]
+    add sp, sp, #0x2c
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+}

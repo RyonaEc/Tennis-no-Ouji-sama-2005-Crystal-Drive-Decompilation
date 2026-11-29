@@ -103,3 +103,7 @@ src/ov001/func_ov001_0204d434.c:
 src/ov001/func_ov001_0204f144.c:
     complete
     .text       start:0x0204f144 end:0x0204f348
+
+src/ov001/func_ov001_0204e988.c:
+    complete
+    .text       start:0x0204e988 end:0x0204ebb0
