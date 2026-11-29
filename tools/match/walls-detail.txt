@@ -13110,4 +13110,4 @@ arm9 0x0202a19c func_0202a19c
 380 B; retail carries two separate pool words that both relocate to 0x02042a58 (relocs at +0x168 and +0x16c), and b56 merges identical literals into one, so the body assembles 4 B short
 
 ov004 0x020525d0 func_ov004_020525d0
-512 B body calls 0x0203a4b8, which has no symbol in arm9's table - the same broken stretch as arm9 0x02039544
+512 B body calls 0x0203a4b8; disassembly shows `bx lr` at 0x0203a4b4 and a fresh body from 0x0203a4b8, but the delink merges both into func_0203a43c (0x0203a43c..0x0203a584, one shared trailing pool), so the inner entry point has no symbol to call. Splitting the symbol means splitting a shared pool - not attempted
