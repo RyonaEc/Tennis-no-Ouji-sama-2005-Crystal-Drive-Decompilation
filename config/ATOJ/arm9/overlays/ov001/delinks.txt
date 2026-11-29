@@ -119,3 +119,7 @@ src/ov001/func_ov001_0204dc44.c:
 src/ov001/func_ov001_0204e6f4.c:
     complete
     .text       start:0x0204e6f4 end:0x0204e988
+
+src/ov001/func_ov001_0204d988.c:
+    complete
+    .text       start:0x0204d988 end:0x0204dc44
