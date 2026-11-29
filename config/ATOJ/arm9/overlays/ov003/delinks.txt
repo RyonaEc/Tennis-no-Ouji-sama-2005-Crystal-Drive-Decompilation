@@ -2404,3 +2404,15 @@ src/ov003/func_ov003_020baf6c.c:
 src/ov003/func_ov003_020da438.c:
     complete
     .text       start:0x020da438 end:0x020da57c
+
+src/ov003/func_ov003_0204cb54.c:
+    complete
+    .text       start:0x0204cb54 end:0x0204cc9c
+
+src/ov003/func_ov003_0204d9e4.c:
+    complete
+    .text       start:0x0204d9e4 end:0x0204db30
+
+src/ov003/func_ov003_020c08a0.c:
+    complete
+    .text       start:0x020c08a0 end:0x020c09ec

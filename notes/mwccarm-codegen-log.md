@@ -6834,3 +6834,12 @@ arm9, so the ROM's `blx` is the linker's interworking fixup of a `kind:function
 `WaitByLoop`. The digest cannot catch this because the linker rewrites the whole
 word, so an asm transcription must spell `bl` for any `blx <symbol>` it meets.
 `build/mkasm.py` now does that; register-form `blx rN` is left alone.
+
+## 2.1xx - the condition comes before the S flag
+
+`arm9 0x0203a43c` (328 B) transcribed `ands`/`addne` bodies fine until two
+instructions that both set flags and are predicated: `andseq r1, r0, #1` failed
+to assemble with the usual `<string not found>` and no further message. b56 wants
+the condition first and the flag after it - `andeqs r1, r0, #1` - exactly as it
+wants `streqh` rather than `strheq` for a predicated size access. `build/mkasm.py`
+now reorders `s<cond>` to `<cond>s` on every line it emits.
