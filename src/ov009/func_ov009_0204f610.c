@@ -1,6 +1,6 @@
 #include "types.h"
 
-extern u32 VBlankIntrWait();
+extern void VBlankIntrWait(void);
 extern u8 data_02042a68[];
 extern u8 data_ov009_02054f84[];
 extern u32 func_020202b4();
@@ -76,7 +76,7 @@ asm void func_ov009_0204f610(void)
     mov r1, #0
     strh r1, [r0, #0x50]
     strh r1, [r5, #0x32]
-    blx VBlankIntrWait
+    bl VBlankIntrWait
     bl func_020202b4
     mov r0, #0
     add sp, sp, #0x14
