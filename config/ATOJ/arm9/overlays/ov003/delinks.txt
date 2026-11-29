@@ -2960,3 +2960,22 @@ src/ov003/func_ov003_0206d4fc.c:
     complete
     .text       start:0x0206d4fc end:0x0206da64
 
+src/ov003/func_ov003_0206dc7c.c:
+    complete
+    .text       start:0x0206dc7c end:0x0206e204
+
+src/ov003/func_ov003_020504bc.c:
+    complete
+    .text       start:0x020504bc end:0x02050a60
+
+src/ov003/func_ov003_020db130.c:
+    complete
+    .text       start:0x020db130 end:0x020db6d4
+
+src/ov003/func_ov003_020cdad8.c:
+    complete
+    .text       start:0x020cdad8 end:0x020ce080
+
+src/ov003/func_ov003_020cce08.c:
+    complete
+    .text       start:0x020cce08 end:0x020cd3b4

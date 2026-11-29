@@ -394,6 +394,8 @@ arm9 0x02038614 1384B func_02038614 1384 B; branches into a merged arm9 symbol (
 
 arm9 0x02038fdc 1620B func_02038fdc 1384 B; four undefined labels (L399c0/L39aa4/L39acc/L39b14) - inner entries of merged arm9 symbols, same class as 0x2038b7c L13136
 
+arm9 0x02037804 1436B func_02037804 1436 B; branches into a merged arm9 symbol (undefined label L38624), so mkasm cannot spell the callee and mwcc rejects the block L13139
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 

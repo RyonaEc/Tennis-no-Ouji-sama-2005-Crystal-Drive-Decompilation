@@ -13135,3 +13135,6 @@ arm9 0x02038614 func_02038614
 
 arm9 0x02038fdc func_02038fdc
 1384 B; four undefined labels (L399c0/L39aa4/L39acc/L39b14) - inner entries of merged arm9 symbols, same class as 0x2038b7c
+
+arm9 0x02037804 func_02037804
+1436 B; branches into a merged arm9 symbol (undefined label L38624), so mkasm cannot spell the callee and mwcc rejects the block
