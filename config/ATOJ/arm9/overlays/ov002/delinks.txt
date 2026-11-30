@@ -6290,3 +6290,15 @@ src/ov002/func_ov002_0208c2b4.c:
 src/ov002/func_ov002_02050e60.c:
     complete
     .text       start:0x02050e60 end:0x02051548
+
+src/ov002/func_ov002_020d75b0.c:
+    complete
+    .text       start:0x020d75b0 end:0x020d7cc0
+
+src/ov002/func_ov002_020641c0.c:
+    complete
+    .text       start:0x020641c0 end:0x020648dc
+
+src/ov002/func_ov002_0206e734.c:
+    complete
+    .text       start:0x0206e734 end:0x0206ee64

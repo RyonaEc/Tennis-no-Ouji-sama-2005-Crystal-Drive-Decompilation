@@ -13144,3 +13144,6 @@ ov004 0x0205cfb8 func_ov004_0205cfb8
 
 arm9 0x02039b54 func_02039b54
 1776 B; nine undefined labels (L39d98..L3a228) - interior entries of merged arm9 symbols, so mkasm cannot spell the branch targets and mwcc rejects the block
+
+arm9 0x02037f0c func_02037f0c
+1800 B; constant pool sits inside the body (a literal table from 0x20385b8 upward read as eor/mul data), so mkasm transcribes pool words as instructions and the tail misaligns; same class as 0x2039630
