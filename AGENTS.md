@@ -30,6 +30,16 @@ Never commit a unit on the strength of `var3` alone.
   removing functionality to make sizes line up, no stubbing a callee.
 - **Never generalise inline assembly into an ordinary C function.** Delinked
   assembly units stay assembly until the real C is found.
+- **Never transcribe retail's instructions into an `asm void` block and call it a
+  match.** That reproduces the bytes without recovering any C, and no byte gate
+  can tell it apart from real source: the object file is identical by
+  construction. Assembly is acceptable only where it *is* the original source —
+  a hand-written NitroSDK block, a crt0 entry stub, an SWI or veneer
+  trampoline — and every such unit must be listed with a reason in
+  `tools/match/handwritten.txt`. `python tools/match/asmcheck.py` enforces this
+  and must exit 0. `build/mkasm.py` may be used to read a function, and its
+  output may be used as a comparison target, but must never be installed under
+  `src/`. See `notes/transcription-policy.md`.
 - **Never change compiler flags, the compiler version or `tools/configure.py`
   defaults** to force a match. If a source shape resists, the source is wrong.
   The default is `1.2/b56` because that is measured fact: build 56 (Runtime
@@ -123,6 +133,7 @@ Source files must `#include "types.h"` first, or the compiler emits
 | `python tools/match/walls.py show <mod> <addr>` | read one parked wall (index line plus its note); `grep` / `list` / `add` for the rest |
 | `python tools/match/progress.py` | regenerate `PROGRESS.md` from objdiff's report; exits non-zero if any unit scores below 100% |
 | `python tools/match/objcheck.py --unit <mod> <name>` | compare a unit's object with retail's, relocation by relocation: names the pooled word whose symbol was spelled as a number |
+| `python tools/match/asmcheck.py [mod]` | fail on any `asm void` body not listed in `tools/match/handwritten.txt` (transcription guard) |
 | `python tools/match/names.py --dry-run` | report the scripted rename pass from `notes/naming/annotations.tsv` (names are recorded, not applied: see `docs/NAMING.md`) |
 | `ninja report` / `ninja sha1` / `ninja check` | objdiff numbers, ROM digest, per-module check |
 | melonDS decomp workbench (installed outside this repo) | runtime evidence: did the unit run, who calls it through a pointer, what arguments, who writes a field, which ROM file a buffer came from; setup and limits in `notes/workbench.md` |

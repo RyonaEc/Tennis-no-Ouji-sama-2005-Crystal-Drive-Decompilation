@@ -1,0 +1,36 @@
+# Hand-written assembly: the only units allowed to be written as `asm void`.
+# One line per unit: <path>  <reason>. tools/match/asmcheck.py enforces this.
+# The assembly here is the original source (a NitroSDK hand-written block, a
+# crt0 entry stub, or a veneer the SDK ships that way) - not retail's
+# instructions copied back into the tree. Keep it that way.
+
+src/arm9/Entry.c                      NitroSDK/crt0 hand-written asm block
+src/arm9/func_0201fcc8.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0201fce4.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0201fd00.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02022368.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02023df8.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02023e58.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_0202474c.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02024b5c.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_020255e8.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02025698.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02025e48.c              NitroSDK source, provenance comment in the file
+src/arm9/func_020260b8.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02026140.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02026aa4.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02026ac8.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02026af4.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02026b88.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0202b248.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_0202b43c.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_0202c018.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_0202c104.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_0202daec.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02033bd0.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02033c1c.c              NitroSDK/crt0 hand-written asm block
+src/arm9/func_02033c58.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0203b4b0.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0203b4e4.c              NitroSDK source, provenance comment in the file
+src/arm9/func_0203b50c.c              NitroSDK source, provenance comment in the file
+src/ov004/func_ov004_02052940.c       SDK veneer the overlay calls through a pointer

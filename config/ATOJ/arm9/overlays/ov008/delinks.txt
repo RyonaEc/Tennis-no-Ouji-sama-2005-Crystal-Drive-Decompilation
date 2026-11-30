@@ -214,50 +214,14 @@ src/ov008/func_ov008_0204e658.c:
     complete
     .text       start:0x0204e658 end:0x0204e75c
 
-src/ov008/func_ov008_0204c810.c:
-    complete
-    .text       start:0x0204c810 end:0x0204c894
 
-src/ov008/func_ov008_0204e584.c:
-    complete
-    .text       start:0x0204e584 end:0x0204e60c
 
-src/ov008/func_ov008_0204de18.c:
-    complete
-    .text       start:0x0204de18 end:0x0204dec0
 
-src/ov008/func_ov008_0204ef88.c:
-    complete
-    .text       start:0x0204ef88 end:0x0204f0a4
 
-src/ov008/func_ov008_0204d814.c:
-    complete
-    .text       start:0x0204d814 end:0x0204d940
 
-src/ov008/func_ov008_0204ebc8.c:
-    complete
-    .text       start:0x0204ebc8 end:0x0204ed28
 
-src/ov008/func_ov008_0204d210.c:
-    complete
-    .text       start:0x0204d210 end:0x0204d41c
 
-src/ov008/func_ov008_0204ed64.c:
-    complete
-    .text       start:0x0204ed64 end:0x0204ef88
 
-src/ov008/func_ov008_0204da58.c:
-    complete
-    .text       start:0x0204da58 end:0x0204dccc
 
-src/ov008/func_ov008_0204e13c.c:
-    complete
-    .text       start:0x0204e13c end:0x0204e3fc
 
-src/ov008/func_ov008_0204d41c.c:
-    complete
-    .text       start:0x0204d41c end:0x0204d814
 
-src/ov008/func_ov008_0204e7ac.c:
-    complete
-    .text       start:0x0204e7ac end:0x0204ebc8
