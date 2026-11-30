@@ -3275,3 +3275,11 @@ src/ov003/func_ov003_020d2f88.c:
 src/ov003/func_ov003_02052a1c.c:
     complete
     .text       start:0x02052a1c end:0x02053518
+
+src/ov003/func_ov003_02073a38.c:
+    complete
+    .text       start:0x02073a38 end:0x020745d4
+
+src/ov003/func_ov003_020c5aa0.c:
+    complete
+    .text       start:0x020c5aa0 end:0x020c6660
