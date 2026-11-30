@@ -3147,3 +3147,23 @@ src/ov003/func_ov003_020be1a0.c:
 src/ov003/func_ov003_02090a10.c:
     complete
     .text       start:0x02090a10 end:0x020911c8
+
+src/ov003/func_ov003_020c6660.c:
+    complete
+    .text       start:0x020c6660 end:0x020c6e2c
+
+src/ov003/func_ov003_0207dbd0.c:
+    complete
+    .text       start:0x0207dbd0 end:0x0207e3a8
+
+src/ov003/func_ov003_020bb128.c:
+    complete
+    .text       start:0x020bb128 end:0x020bb900
+
+src/ov003/func_ov003_020d65d8.c:
+    complete
+    .text       start:0x020d65d8 end:0x020d6dd4
+
+src/ov003/func_ov003_020ca2ac.c:
+    complete
+    .text       start:0x020ca2ac end:0x020caab0
