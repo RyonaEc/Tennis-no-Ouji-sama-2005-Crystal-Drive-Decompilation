@@ -45,21 +45,21 @@ What changed in this revision, and why:
 | Data | 630,724 B | 801,936 B | **171,212 B** |
 | Complete units | 4,340 | 4,988 | **648** |
 
-**53.89% of functions but 11.06% of code bytes.** The remaining 1,743 functions
+**53.89% of functions but 11.06% of code bytes.** The remaining 1,741 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
 | 64-127 B | 61 | 6,240 |
-| 128-255 B | 199 | 36,764 |
+| 128-255 B | 197 | 36,432 |
 | 256-511 B | 485 | 176,212 |
 | 512-1023 B | 565 | 403,404 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,743** | **1,638,504** |
+| **total** | **1,741** | **1,638,172** |
 
-(The 432-byte difference from the 1,638,072 B in the headline table is delinked
+(The 100-byte difference from the 1,638,072 B in the headline table is delinked
 pool words that live inside code ranges but are not functions; separately, twelve
 unmatched symbols carry no size in `symbols.txt`, which is why that table counts
 1,557 functions where the headline table counts 1,569.)

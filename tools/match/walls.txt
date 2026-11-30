@@ -423,6 +423,14 @@ ov002 0x0208322c 120B func_ov002_0208322c 120/120, constant hoisting order diffe
 
 ov002 0x02081a10 128B func_ov002_02081a10 128/128 but the frame differs: retail keeps t3 in r8 and the index in r7 (push {r4-r8,lr} + sub 0x10), mwcc reuses registers (push {r4,r5,lr} + sub 0x14). Same source also spells the 0x02081a90 sibling (index 0, arg 4). L13181
 
+ov004 0x02060868 156B func_ov004_02060868 both argument address adds issued r2-then-r3 where retail issues r3-then-r2; identical size and all loads/stores/orderings otherwise; tried 4-array, single buffer, address-of and pointer-local spellings L13184
+
+ov005 0x0205db28 172B func_ov005_0205db28 exact size; table pointer base+0x4300 sits in r2 where retail keeps it in r1, which also swaps the zero temp; branch order now matches retail; tried u16*/u8* and both declaration orders L13187
+
+ov006 0x0204de34 156B func_ov006_0204de34 retail copies the 8 palette bytes two per iteration with post-index writes and a countdown; every spelling tried (pointer, index, struct-pair, do/while) produced either an unrolled-by-one loop or offset addressing plus an extra callee-saved register L13190
+
+ov004 0x02050b70 152B func_ov004_02050b70 exact size; retail reduces n % 3 to one smull plus the rsb/ror remainder trick and keeps the counter in r3, spellings with the reloaded value and a local s16 both give the two-smull modulo in r12 L13193
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
