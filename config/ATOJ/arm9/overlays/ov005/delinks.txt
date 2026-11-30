@@ -1271,3 +1271,19 @@ src/ov005/func_ov005_02058ca4.c:
 src/ov005/func_ov005_0204d55c.c:
     complete
     .text       start:0x0204d55c end:0x0204dc7c
+
+src/ov005/func_ov005_0205c588.c:
+    complete
+    .text       start:0x0205c588 end:0x0205ccdc
+
+src/ov005/func_ov005_02064f68.c:
+    complete
+    .text       start:0x02064f68 end:0x020656c0
+
+src/ov005/func_ov005_02060d1c.c:
+    complete
+    .text       start:0x02060d1c end:0x0206148c
+
+src/ov005/func_ov005_0206301c.c:
+    complete
+    .text       start:0x0206301c end:0x0206378c
