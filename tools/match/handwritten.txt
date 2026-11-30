@@ -14,6 +14,7 @@ src/arm9/func_02023e58.c              NitroSDK/crt0 hand-written asm block
 src/arm9/func_0202474c.c              NitroSDK source, provenance comment in the file
 src/arm9/func_02024b5c.c              NitroSDK/crt0 hand-written asm block
 src/arm9/func_020255e8.c              NitroSDK source, provenance comment in the file
+src/arm9/func_02025c30.c              NitroSDK DC_FlushAll (os_cache.c), prebuilt-library provenance
 src/arm9/func_02025698.c              NitroSDK/crt0 hand-written asm block
 src/arm9/func_02025e48.c              NitroSDK source, provenance comment in the file
 src/arm9/func_020260b8.c              NitroSDK/crt0 hand-written asm block
