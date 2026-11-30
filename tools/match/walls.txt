@@ -403,6 +403,8 @@ arm9 0x02039b54 896B func_02039b54 1776 B; nine undefined labels (L39d98..L3a228
 
 arm9 0x02037f0c 732B func_02037f0c 1800 B; constant pool sits inside the body (a literal table from 0x20385b8 upward read as eor/mul data), so mkasm transcribes pool words as instructions and the tail misaligns; same class as 0x2039630 L13151
 
+arm9 0x02030b1c 4960B func_02030b1c transcribed as asm with in-place dcd for the interior pool (labels L31e20,L31e48,L31e50); links byte-exactly to the retail digest, but objdiff scores 99.919% because the last pool word of .text (reloc at +4960) is counted as an unpaired row, so it is not committed until that word is placed the way retail's delinked symbol has it L13154
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
