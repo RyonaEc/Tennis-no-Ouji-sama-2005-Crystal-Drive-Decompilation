@@ -1,0 +1,629 @@
+#include "types.h"
+
+extern u8 data_ov003_020dd1a8[];
+extern u8 data_ov003_020eb720[];
+asm void func_ov003_02082280(void)
+{
+    stmdb sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    sub sp, sp, #0x2c
+    ldr r3, =data_ov003_020eb720
+    ldr r2, =0x0000b8dc
+    ldr r4, [r3]
+    ldr r3, =data_ov003_020dd1a8
+    add lr, r4, r2
+    add r2, lr, r0, lsl #1
+    add r2, r2, #0x200
+    ldrsh r5, [r2, #0x74]
+    mov r2, #0
+    str r2, [sp]
+    mov r2, r5, lsl #1
+    ldrh r2, [r3, r2]
+    str r2, [sp, #4]
+    cmp r2, #0
+    bls L82bd4
+    mov r2, #9
+    mul r2, r0, r2
+    mov r0, r2
+    add r0, r0, #2
+    str r0, [sp, #0xc]
+    mov r0, r2
+    add r0, r0, #3
+    str r0, [sp, #0x10]
+    mov r0, r2
+    add r0, r0, #4
+    str r0, [sp, #0x14]
+    mov r0, r2
+    add r0, r0, #5
+    str r0, [sp, #0x18]
+    mov r0, r2
+    add r0, r0, #6
+    str r0, [sp, #0x1c]
+    mov r0, r2
+    add r0, r0, #7
+    str r0, [sp, #0x20]
+    mov r0, r2
+    add r0, r0, #8
+    str r0, [sp, #0x24]
+    str r2, [sp, #8]
+    add r11, r2, #1
+    ldr r12, =0x00000167
+    ldr r0, =0x0000b626
+    ldr r3, =0xb60b60b7
+    ldr r2, =0x00000168
+L82338:
+    cmp r1, #0
+    beq L8234c
+    cmp r1, #1
+    beq L82728
+    b L82bb4
+L8234c:
+    add r5, lr, #0x200
+    ldrh r5, [r5, #0x1e]
+    add r5, lr, r5, lsl #1
+    add r5, r5, #0x100
+    ldrh r5, [r5, #0x10]
+    cmp r5, #0
+    bne L823cc
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #8]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L823cc:
+    cmp r5, #1
+    bne L82434
+    add sb, r4, r0
+    ldrh r7, [sb]
+    add r5, r4, #0xb600
+    add r6, lr, r11, lsl #1
+    add r7, r7, #1
+    strh r7, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [sb]
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82434:
+    cmp r5, #2
+    bne L824a0
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0xc]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L824a0:
+    cmp r5, #3
+    bne L8250c
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x10]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L8250c:
+    cmp r5, #4
+    bne L82578
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x14]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82578:
+    cmp r5, #5
+    bne L825e4
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x18]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L825e4:
+    cmp r5, #6
+    bne L82650
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x1c]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82650:
+    cmp r5, #7
+    bne L826bc
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x20]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L826bc:
+    cmp r5, #8
+    bne L82bb4
+    add sb, r4, r0
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x24]
+    add r5, r4, #0xb600
+    add r7, r7, #1
+    strh r7, [sb]
+    ldrh r7, [sb]
+    add r6, lr, r6, lsl #1
+    add r6, r6, #0x200
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82728:
+    add r5, lr, #0x200
+    ldrh r5, [r5, #0x1e]
+    add r5, lr, r5, lsl #1
+    add r5, r5, #0x100
+    ldrh r5, [r5, #0x10]
+    cmp r5, #0
+    bne L827bc
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #8]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L827bc:
+    cmp r5, #1
+    bne L82838
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    add r6, lr, r11, lsl #1
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82838:
+    cmp r5, #2
+    bne L828b8
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0xc]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L828b8:
+    cmp r5, #3
+    bne L82938
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x10]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82938:
+    cmp r5, #4
+    bne L829b8
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x14]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L829b8:
+    cmp r5, #5
+    bne L82a38
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x18]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82a38:
+    cmp r5, #6
+    bne L82ab8
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x1c]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82ab8:
+    cmp r5, #7
+    bne L82b38
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x20]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    bne L82bb4
+    add sp, sp, #0x2c
+    mov r0, #1
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+L82b38:
+    cmp r5, #8
+    bne L82bb4
+    add r5, r4, #0xb600
+    ldrh r6, [r5, #0x26]
+    add sb, r4, r0
+    cmp r6, #0
+    addne r6, r4, r0
+    ldrneh r5, [r6]
+    subne r5, r5, #1
+    strneh r5, [r6]
+    streqh r12, [r5, #0x26]
+    ldrh r7, [sb]
+    ldr r6, [sp, #0x24]
+    add r5, r4, #0xb600
+    smull r10, r8, r3, r7
+    add r8, r7, r8
+    mov r8, r8, asr #8
+    mov r10, r7, lsr #0x1f
+    add r8, r10, r8
+    smull r8, r10, r2, r8
+    add r6, lr, r6, lsl #1
+    sub r8, r7, r8
+    strh r8, [sb]
+    add r6, r6, #0x200
+    ldrh r7, [r5, #0x26]
+    ldrsh r5, [r6, #0x8c]
+    cmp r7, r5
+    addeq sp, sp, #0x2c
+    moveq r0, #1
+    ldmeqia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bxeq lr
+L82bb4:
+    ldr r5, [sp]
+    add r5, r5, #1
+    mov r5, r5, lsl #0x10
+    mov r6, r5, lsr #0x10
+    ldr r5, [sp, #4]
+    str r6, [sp]
+    cmp r6, r5
+    blo L82338
+L82bd4:
+    mov r0, #0
+    add sp, sp, #0x2c
+    ldmia sp!, {r4, r5, r6, r7, r8, sb, r10, r11, lr}
+    bx lr
+}
