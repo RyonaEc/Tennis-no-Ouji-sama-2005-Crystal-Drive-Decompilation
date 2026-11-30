@@ -441,6 +441,10 @@ ov002 0x020c0c70 128B func_ov002_020c0c70 retail computes a0*0x158 into a regist
 
 ov002 0x020834c8 128B func_ov002_020834c8 exact size; the two index chains, the 0x14-stride mla and all eight call arguments match, but retail keeps them in r4-r8 where mwcc allocates r4/r5/lr L13208
 
+ov002 0x020f4490 128B func_ov002_020f4490 same table-walker shape as 0x020c0c70 (0x158 stride, base+0x2e4, byte read at base+0x2e6) reaching exact size; retail puts the stride product in r2 and the base in r1, every spelling tried gives off/base as r1/r2 or r2/r3 L13211
+
+ov002 0x02083060 148B func_ov002_02083060 exact size; the two table indices and the whole eight-argument func_ov002_0208381c setup match, but retail keeps the four table pointers in r2/r3/r5/r6 (push {r4,r5,r6,lr}) where mwcc allocates r2/ip/r4/lr (push {r4,lr}) L13214
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
