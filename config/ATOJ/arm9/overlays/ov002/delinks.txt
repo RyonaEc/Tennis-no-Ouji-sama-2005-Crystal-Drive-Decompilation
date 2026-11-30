@@ -6366,3 +6366,19 @@ src/ov002/func_ov002_0208e198.c:
 src/ov002/func_ov002_020cad2c.c:
     complete
     .text       start:0x020cad2c end:0x020cb640
+
+src/ov002/func_ov002_020d43c0.c:
+    complete
+    .text       start:0x020d43c0 end:0x020d4d4c
+
+src/ov002/func_ov002_020a0bf8.c:
+    complete
+    .text       start:0x020a0bf8 end:0x020a15b0
+
+src/ov002/func_ov002_020e5150.c:
+    complete
+    .text       start:0x020e5150 end:0x020e5b14
+
+src/ov002/func_ov002_020d0854.c:
+    complete
+    .text       start:0x020d0854 end:0x020d1234
