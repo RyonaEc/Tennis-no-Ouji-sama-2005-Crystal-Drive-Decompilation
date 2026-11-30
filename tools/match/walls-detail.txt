@@ -13156,3 +13156,27 @@ transcribed as asm with in-place dcd for the interior pool (labels L31e20,L31e48
 
 arm9 0x02039544 func_02039544
 transcription targets L39aa4,L39acc,L39adc,L39b04, all beyond the unit's 236 B extent: interior entry points of a merged symbol, so no single asm void covers both the entry and the tail
+
+ov003 0x02082220 func_ov003_02082220
+three identical arms (d=30, n=60 each); mwcc merges identical if/else-if/else bodies into one branch pair, retail keeps all three. Best build/cand/fam_x2.c is 96/96 and differs only in the else arm's two-store order. Same source covers ov003 0x020c806c and ov005 0x0205ac30 (3 units).
+
+ov005 0x0204f340 func_ov005_0204f340
+packed halfword lerp (also ov009 0x0204db84, byte-identical). Retail's (u16) truncation cascade - lsl #16/lsr #16 on both the z.hi subtraction and the result before the & 0xff - does not survive any spelling tried: u16 params, u16 locals and s16 fields all fold to a single and, landing at 100/140.
+
+ov002 0x02062dbc func_ov002_02062dbc
+RNG-with-modulo sibling of the matched 0x0204f3cc/0x0205293c pair; exact 124/124 shape (seed at +8, counter at +0xc, wrap at >4, result % n). Residue is register colour only: retail keeps base in r2 and the seed in lr, mwcc picks lr/ip.
+
+ov002 0x0207c630 func_ov002_0207c630
+128/128 with one instruction left: retail's second guard 'ands r2, r2, r1' writes the mask register itself, mwcc picks r0 or ip in every spelling tried (|| form, split ifs, in-place a2 &= a1, loop testing (a2 & a1) & bit), and that choice also decides whether the loop reuses the masked value.
+
+ov002 0x0207064c func_ov002_0207064c
+148/148 with one scratch register left: retail does ldrh r1,[r4,#4] then strh r1,[r2]; mwcc loads into r0 in all three spellings (direct, via a u16 local, via the materialised p+0x10 pointer).
+
+ov002 0x02082b98 func_ov002_02082b98
+152/152, scheduling only: the predicated early-return epilogue (addhi sp / pophi / bxhi) sits after the four table loads in retail and before them when mwcc compiles the same source. Declaration order and the unused-j sibling spelling both reproduce the shape otherwise.
+
+ov002 0x0208322c func_ov002_0208322c
+120/120, constant hoisting order differs: retail materialises 0x14 into ip at entry and the zero/0x6400000 pair late; mwcc hoists the zero pair first. Same table shape as the matched 0x02082fb0, which has no live arguments.
+
+ov002 0x02081a10 func_ov002_02081a10
+128/128 but the frame differs: retail keeps t3 in r8 and the index in r7 (push {r4-r8,lr} + sub 0x10), mwcc reuses registers (push {r4,r5,lr} + sub 0x14). Same source also spells the 0x02081a90 sibling (index 0, arg 4).
