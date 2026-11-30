@@ -13213,3 +13213,9 @@ same table-walker shape as 0x020c0c70 (0x158 stride, base+0x2e4, byte read at ba
 
 ov002 0x02083060 func_ov002_02083060
 exact size; the two table indices and the whole eight-argument func_ov002_0208381c setup match, but retail keeps the four table pointers in r2/r3/r5/r6 (push {r4,r5,r6,lr}) where mwcc allocates r2/ip/r4/lr (push {r4,lr})
+
+ov003 0x020c806c func_ov003_020c806c
+seconds-to-time: three branches each assign the same 0x1e/0x3c pair, then a zero test on the divisor; retail keeps all three assignment branches plus the (dead) zero test, while b56 folds the constants, drops two branch bodies and the test (80B)
+
+ov005 0x0205ac30 func_ov005_0205ac30
+byte-identical twin of ov003 0x020c806c (same 0x5a/0xb4 branches, 0x1e/0x3c pair, zero-tested divisor); b56 folds the constant branches away
