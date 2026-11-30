@@ -27,7 +27,7 @@ What changed in this revision, and why:
   688 and 712 figures are gone), and the largest-function list was refreshed -
   two of its members are now known to carry interleaved pools and cannot be taken
   by the transcription lever at all (the finish line's complete-unit count was
-  stale; the tree has 6,051).
+  stale; the tree has 6,054).
 - **One number re-stated honestly.** 237 of the 4,526 complete units are whole-body
   `asm void` transcriptions. They pass every gate this project defines (they
   compile with the retail toolchain and link into a byte-identical ROM), but a
@@ -40,12 +40,12 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 3,261 | 3,806 | **545** |
-| Code | 1,110,024 B | 1,841,700 B | **731,676 B** |
+| Functions | 3,273 | 3,806 | **533** |
+| Code | 1,136,500 B | 1,841,700 B | **705,200 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 5,550 | 6,051 | **501** |
+| Complete units | 5,562 | 6,054 | **492** |
 
-**85.68% of functions but 60.27% of code bytes.** The remaining 533 functions
+**86.00% of functions but 61.71% of code bytes.** The remaining 521 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
@@ -56,10 +56,10 @@ are not a tail of small leaves:
 | 256-511 B | 160 | 65,448 |
 | 512-1023 B | 15 | 10,808 |
 | 1024-2047 B | 11 | 16,484 |
-| 2048 B + | 156 | **607,320** |
-| **total** | **533** | **731,340** |
+| 2048 B + | 144 | **580,844** |
+| **total** | **521** | **704,864** |
 
-(The -336-byte difference from the 731,676 B in the headline table is delinked
+(The -336-byte difference from the 705,200 B in the headline table is delinked
 pool words that live inside code ranges but are not functions; separately, twelve
 unmatched symbols carry no size in `symbols.txt`, which is why that table counts
 1,557 functions where the headline table counts 1,569.)
@@ -70,13 +70,13 @@ on its own.
 
 | Module | Code matched | Bytes left | Functions left | Largest 10 |
 |---|---:|---:|---:|---:|
-| OV002 | 71.23% of 715,724 B | 205,880 | 194 | 58,752 B |
-| OV003 | 44.61% of 586,712 B | 324,956 | 136 | 84,412 B |
+| OV002 | 72.77% of 715,724 B | 194,876 | 189 | 58,752 B |
+| OV003 | 46.13% of 586,712 B | 316,048 | 132 | 84,412 B |
 | ARM9 main | 73.07% of 224,616 B | 60,480 | 113 | 38,188 B |
-| OV005 | 49.49% of 142,964 B | 72,216 | 36 | 46,132 B |
-| OV004 | 50.92% of 89,584 B | 43,964 | 38 | 35,128 B |
+| OV005 | 51.02% of 142,964 B | 70,020 | 35 | 46,132 B |
+| OV004 | 53.33% of 89,584 B | 41,808 | 37 | 33,948 B |
 | OV010 | 59.40% of 25,144 B | 10,208 | 6 | 10,208 B |
-| OV009 | 79.73% of 24,788 B | 5,024 | 8 | 5,024 B |
+| OV009 | 88.66% of 24,788 B | 2,812 | 7 | 2,812 B |
 | OV001 | 74.83% of 13,904 B | 3,500 | 3 | 3,500 B |
 | OV008 | 87.28% of 10,940 B | 1,392 | 5 | 1,392 B |
 | OV006 | 44.62% of 7,324 B | 4,056 | 6 | 4,056 B |
@@ -351,7 +351,7 @@ All four together:
    `unlinked=0`, `dupes=0`.
 2. `ninja sha1` prints `9eec3248d3569eba8abcb3244adcbdf01a5ea424` and `OK`.
 3. `PROGRESS.md` shows 3,806 / 3,806 functions, 1,841,700 / 1,841,700 code
-   bytes, 801,936 / 801,936 data bytes and 6,051 / 6,051 complete units, with
+   bytes, 801,936 / 801,936 data bytes and 6,054 / 6,054 complete units, with
    `README.md` carrying the same numbers and `matched_*` equal to `complete_*`.
 4. No `src/` file is a stub, an approximation or a generalised asm block.
 

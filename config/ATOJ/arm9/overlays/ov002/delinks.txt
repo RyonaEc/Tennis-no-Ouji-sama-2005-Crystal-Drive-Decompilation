@@ -6334,3 +6334,23 @@ src/ov002/func_ov002_020c62b0.c:
 src/ov002/func_ov002_020ade04.c:
     complete
     .text       start:0x020ade04 end:0x020ae628
+
+src/ov002/func_ov002_0207cd24.c:
+    complete
+    .text       start:0x0207cd24 end:0x0207d578
+
+src/ov002/func_ov002_0207513c.c:
+    complete
+    .text       start:0x0207513c end:0x020759b0
+
+src/ov002/func_ov002_020f20f4.c:
+    complete
+    .text       start:0x020f20f4 end:0x020f2970
+
+src/ov002/func_ov002_0209ca1c.c:
+    complete
+    .text       start:0x0209ca1c end:0x0209d2f0
+
+src/ov002/func_ov002_020a78e4.c:
+    complete
+    .text       start:0x020a78e4 end:0x020a81c8
