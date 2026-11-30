@@ -13219,3 +13219,6 @@ seconds-to-time: three branches each assign the same 0x1e/0x3c pair, then a zero
 
 ov005 0x0205ac30 func_ov005_0205ac30
 byte-identical twin of ov003 0x020c806c (same 0x5a/0xb4 branches, 0x1e/0x3c pair, zero-tested divisor); b56 folds the constant branches away
+
+ov004 0x0205a7b4 func_ov004_0205a7b4
+exact size; retail keeps the cleared zero in r0 (mov r0,#0 after the call, reused by the strne) and loads p+4 into r1, mwcc swaps the pair; a u32 z = 0 local does not change it

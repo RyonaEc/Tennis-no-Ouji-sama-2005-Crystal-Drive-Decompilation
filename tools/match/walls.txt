@@ -449,6 +449,8 @@ ov003 0x020c806c 96B func_ov003_020c806c seconds-to-time: three branches each as
 
 ov005 0x0205ac30 96B func_ov005_0205ac30 byte-identical twin of ov003 0x020c806c (same 0x5a/0xb4 branches, 0x1e/0x3c pair, zero-tested divisor); b56 folds the constant branches away L13220
 
+ov004 0x0205a7b4 104B func_ov004_0205a7b4 exact size; retail keeps the cleared zero in r0 (mov r0,#0 after the call, reused by the strne) and loads p+4 into r1, mwcc swaps the pair; a u32 z = 0 local does not change it L13223
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
