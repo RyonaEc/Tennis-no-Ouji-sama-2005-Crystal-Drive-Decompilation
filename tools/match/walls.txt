@@ -431,6 +431,10 @@ ov006 0x0204de34 156B func_ov006_0204de34 retail copies the 8 palette bytes two 
 
 ov004 0x02050b70 152B func_ov004_02050b70 exact size; retail reduces n % 3 to one smull plus the rsb/ror remainder trick and keeps the counter in r3, spellings with the reloaded value and a local s16 both give the two-smull modulo in r12 L13193
 
+arm9 0x02020a44 172B func_02020a44 exact size; the complement of the argument sits in r3 where retail keeps it in r12 and the two field loads swap r2/r3 with it; switch tree, fallthrough and the rematerialised final address all match; tried u8*/u16* and named-local spellings L13196
+
+ov004 0x020623e0 172B func_ov004_020623e0 exact size; only the predicate emit order differs (retail movne r0,#0 then moveq r0,#1, mwcc always emits moveq first) after the signed t%2 and t%256 remainders match; tried if/ternary/local forms L13199
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
