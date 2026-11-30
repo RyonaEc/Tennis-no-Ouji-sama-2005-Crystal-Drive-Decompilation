@@ -40,26 +40,26 @@ What changed in this revision, and why:
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,055 | 3,806 | **1,751** |
-| Code | 204,244 B | 1,841,700 B | **1,637,456 B** |
+| Functions | 2,056 | 3,806 | **1,750** |
+| Code | 204,376 B | 1,841,700 B | **1,637,324 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,344 | 4,991 | **647** |
+| Complete units | 4,345 | 4,991 | **646** |
 
-**53.99% of functions but 11.09% of code bytes.** The remaining 1,739 functions
+**54.02% of functions but 11.10% of code bytes.** The remaining 1,738 functions
 are not a tail of small leaves:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-63 B | 7 | 204 |
 | 64-127 B | 60 | 6,128 |
-| 128-255 B | 196 | 36,260 |
+| 128-255 B | 195 | 36,128 |
 | 256-511 B | 485 | 176,212 |
 | 512-1023 B | 565 | 403,404 |
 | 1024-2047 B | 248 | 355,988 |
 | 2048 B + | 178 | **659,692** |
-| **total** | **1,739** | **1,637,888** |
+| **total** | **1,738** | **1,637,756** |
 
-(The 432-byte difference from the 1,637,456 B in the headline table is delinked
+(The 432-byte difference from the 1,637,324 B in the headline table is delinked
 pool words that live inside code ranges but are not functions; separately, twelve
 unmatched symbols carry no size in `symbols.txt`, which is why that table counts
 1,557 functions where the headline table counts 1,569.)
@@ -78,7 +78,7 @@ on its own.
 | OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
 | OV009 | 18.20% of 24,788 B | 20,276 | 28 | 13,520 B |
 | OV001 | 5.41% of 13,904 B | 13,152 | 15 | 11,148 B |
-| OV008 | 33.86% of 10,940 B | 7,236 | 17 | 6,112 B |
+| OV008 | 35.06% of 10,940 B | 7,104 | 16 | 6,112 B |
 | OV006 | 9.56% of 7,324 B | 6,624 | 11 | 6,468 B |
 
 OV002 and OV003 together are 74% of the remaining code. `ov000` and `ov007` are

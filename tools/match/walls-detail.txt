@@ -13198,3 +13198,12 @@ exact size; the complement of the argument sits in r3 where retail keeps it in r
 
 ov004 0x020623e0 func_ov004_020623e0
 exact size; only the predicate emit order differs (retail movne r0,#0 then moveq r0,#1, mwcc always emits moveq first) after the signed t%2 and t%256 remainders match; tried if/ternary/local forms
+
+arm9 0x0202a45c func_0202a45c
+exact size and full body match with the zero-argument case written first (so the small arm goes out of line); only the load order of the last call's arguments differs (retail loads the 4th argument before the 2nd); tried hoisting the 4th argument into a local
+
+ov002 0x020c0c70 func_ov002_020c0c70
+retail computes a0*0x158 into a register and adds it to base twice, keeps p+0xa8/p+0xac in r5/lr and shares one epilogue; every spelling tried either folds the two adds into an mla or duplicates the epilogue for the early exit
+
+ov002 0x020834c8 func_ov002_020834c8
+exact size; the two index chains, the 0x14-stride mla and all eight call arguments match, but retail keeps them in r4-r8 where mwcc allocates r4/r5/lr
