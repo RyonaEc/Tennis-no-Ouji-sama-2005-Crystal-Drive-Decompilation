@@ -451,6 +451,10 @@ ov005 0x0205ac30 96B func_ov005_0205ac30 byte-identical twin of ov003 0x020c806c
 
 ov004 0x0205a7b4 104B func_ov004_0205a7b4 exact size; retail keeps the cleared zero in r0 (mov r0,#0 after the call, reused by the strne) and loads p+4 into r1, mwcc swaps the pair; a u32 z = 0 local does not change it L13223
 
+ov002 0x0207b35c 148B func_ov002_0207b35c exact size and shape (gate on p[a0+0x52], then the +0x40 slot, the +0x54 byte clear via the 0x50 index table and five callees); retail puts the block base in r4 and a0 in r5 where mwcc uses r5/r6, with and without the index local L13226
+
+ov003 0x0205e770 148B func_ov003_0205e770 exact size; VCOUNT store, the 0x240 clear, the 0x1c += 0x80, the callback-or-0x5e228 choice and the 0x12 & 2 branch all match, but retail numbers the temporaries r1/r2/r0 where mwcc uses r0/r1 L13229
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
