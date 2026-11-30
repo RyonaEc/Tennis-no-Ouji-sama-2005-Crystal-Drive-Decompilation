@@ -398,6 +398,8 @@ arm9 0x02037804 1436B func_02037804 1436 B; branches into a merged arm9 symbol (
 
 ov004 0x0205cfb8 1660B func_ov004_0205cfb8 1660 B; branches to L3a4b8, an interior entry of a merged ov004 symbol, so mkasm leaves the label undefined and mwcc rejects the block L13142
 
+arm9 0x02039b54 896B func_02039b54 1776 B; nine undefined labels (L39d98..L3a228) - interior entries of merged arm9 symbols, so mkasm cannot spell the branch targets and mwcc rejects the block L13145
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
