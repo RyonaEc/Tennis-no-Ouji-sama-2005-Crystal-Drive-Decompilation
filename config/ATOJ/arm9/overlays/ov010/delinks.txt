@@ -270,3 +270,7 @@ src/ov010/func_ov010_02050aa8.c:
 src/ov010/func_ov010_0204c7c0.c:
     complete
     .text       start:0x0204c7c0 end:0x0204e7cc
+
+src/ov010/func_ov010_02050030.c:
+    complete
+    .text       start:0x02050030 end:0x020501d0

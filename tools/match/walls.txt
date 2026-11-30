@@ -405,6 +405,8 @@ arm9 0x02037f0c 732B func_02037f0c 1800 B; constant pool sits inside the body (a
 
 arm9 0x02030b1c 4960B func_02030b1c transcribed as asm with in-place dcd for the interior pool (labels L31e20,L31e48,L31e50); links byte-exactly to the retail digest, but objdiff scores 99.919% because the last pool word of .text (reloc at +4960) is counted as an unpaired row, so it is not committed until that word is placed the way retail's delinked symbol has it L13154
 
+arm9 0x02039544 1148B func_02039544 transcription targets L39aa4,L39acc,L39adc,L39b04, all beyond the unit's 236 B extent: interior entry points of a merged symbol, so no single asm void covers both the entry and the tail L13157
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
