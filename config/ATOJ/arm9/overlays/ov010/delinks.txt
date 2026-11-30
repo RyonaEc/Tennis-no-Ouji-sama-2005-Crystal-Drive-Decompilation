@@ -262,3 +262,7 @@ src/ov010/func_ov010_020501d0.c:
 src/ov010/func_ov010_02051574.c:
     complete
     .text       start:0x02051574 end:0x02051ae4
+
+src/ov010/func_ov010_02050aa8.c:
+    complete
+    .text       start:0x02050aa8 end:0x02051120
