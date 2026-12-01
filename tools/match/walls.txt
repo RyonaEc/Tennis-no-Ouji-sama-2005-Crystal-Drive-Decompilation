@@ -492,7 +492,6 @@ arm9 0x020101f8 80B func_020101f8 -- fill 4 bytes with 0x45 then one with 0x17 a
 arm9 0x020123e0 116B func_020123e0 -- `if (a0 > 0xc) return 0;` (so a0 is signed; `u32` yields `movhi` L10667
 arm9 0x02014f68 196B func_02014f68 -- free-slot packer, 192/196: everything matches except ONE inst... L8291
 arm9 0x0201617c 132B func_0201617c -- compacts a 0xc0-byte-element array after removing index idx L10940
-arm9 0x0201780c 116B func_0201780c -- insert counterpart of the 0x0201779c removal just matched (same L10868
 arm9 0x02018330 124B func_02018330 124B) L3871
 arm9 0x02018ee8 148B func_02018ee8 scout: **140/148.** `if (func_020194a8(a0 + 4, 1) == 0) return 0;` th... L175
 arm9 0x0201c0c4 124B func_0201c0c4 -- look the node up in data_020475f0, else in data_020475fc and... L10903
