@@ -6843,3 +6843,30 @@ to assemble with the usual `<string not found>` and no further message. b56 want
 the condition first and the flag after it - `andeqs r1, r0, #1` - exactly as it
 wants `streqh` rather than `strheq` for a predicated size access. `build/mkasm.py`
 now reorders `s<cond>` to `<cond>s` on every line it emits.
+
+## 2026-12-01 - a `u32` base breaks callee-saved ties and re-materialises an RMW address
+
+Two units that had been parked on "register colouring only" both fell to the same
+trick: hold the base in a `u32` and cast it back at every use.
+
+`ov009 0x0204f610` (300 B, display/DMA init) was 300/300 with `b` in r4 and the
+screen-mode scalar `n` in r5 where retail has `b` in r5 and `n` in r4. Declaration
+order (either way), `u32 n`, `s32 n`, a stack array for the four zero buffers,
+`const`/`volatile` on the word pointer and a forced `n`-before-`b` dependency all
+left it swapped. Writing `u32 b = (u32)data_ov009_02054f84;` and casting
+`(u8 *)b` at each use matched immediately: as an integer it no longer competes
+with the scalar for the lower callee-saved register.
+
+`arm9 0x0202ce70` (160 B, state setter) followed the same route to 156/160 - the
+base as `u32` removed retail's `mov r1, r5` - and then came up 4 B short on the
+counter increment: retail materialises `add r2, r5, #0xc` once and stores through
+`[r2]`, the candidate used `[r5, #0xc]` twice. Giving the field its own pointer
+(`cnt = (volatile s32 *)(p + 0xc); *cnt = *cnt + 1;`) produced the materialised
+address, and the unit matched. This is the same lever the playbook lists for a
+short RMW, reached from the other direction: `x = x + 1` through a fresh pointer
+keeps the address in a register, `x++` on a field does not.
+
+Still open after the same trick: `ov008 0x0204ef88` (284/284, three DMA calls
+schedule the channel constant before the size load) and `arm9 0x0201a8a4`
+(232/232, a *parameter* competes with a local, and parameters are born first, so
+the u32 form changes nothing).
