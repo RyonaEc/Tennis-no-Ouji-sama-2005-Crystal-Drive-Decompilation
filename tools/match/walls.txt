@@ -221,7 +221,6 @@ ov002 0x0209ea50 200B func_ov002_0209ea50 fourth sibling of 0x020b5088: exact 19
 
 arm9 0x02014780 204B func_02014780 loop over the 0x02042a68+0x14 table with bitfield guards; exact 204 B, bitfield spelling works, but mwcc hoists the table pointer and keeps 2 extra callee-saved registers where retail reloads *(u8**)(g+0x14) every iteration and needs only r4/r5; 2 spellings L12697
 
-ov003 0x02081f78 344B func_ov003_02081f78 344B time-of-day remap: retail computes -(s16)((k/12)*(a-b)) with an explicit rsb then adds (s16)((j/12)*c) as a shifted operand; every spelling of the negation is reassociated by mwcc into 'sub r0, r1, r0, asr #16', 4 B short at 340. Everything else matches, including the s32 %360 magic and the three dead-equal helper(0,0xb4) calls. 9 spellings + respell 63 variants L12700
 
 ov002 0x02074cf0 200B func_ov002_02074cf0 sibling of parked 0x02073e14 (0x14/0x160/0x80 variant): structure and compare now match, but mwcc keeps 6 callee-saved registers and an 8-byte frame where retail hoists the 0x160 constant into r4 and uses sb for a0 (7 registers, 4-byte frame) L12703
 
@@ -701,7 +700,6 @@ ov003 0x02054190 336B func_ov003_02054190 ` (336 B, 2x8 halfword transpose + pac
 ov003 0x020960a4 120B func_ov003_020960a4 120B: all 8 stores reproduce; only the tail counter ip+0x8736 differs... L253
 ov003 0x020c1ab0 128B func_ov003_020c1ab0 128B: 124/128B, ONE instruction short. Working body (frame+pool+arith... L277
 ov003 0x020c7ac0 376B func_ov003_020c7ac0 ` (376 B, battle-entry init; the sibling of the ov005 L11811
-ov003 0x020c7dc4 344B func_ov003_020c7dc4 ` (336 B x2) -- closest draft L11521
 ov003 0x020d72f8 164B screen-clear / DMA-ctrl init: if (a0 == 0) { 020209c8(8); 020208b0(0x100); *(u32*)0x04001000 = (*(u32*)0x04001000 & 0xffcfffef) | 0x00100010; for (i = 0; i < 0x200; i++) { ip = base + i*2; *(u16*)(ip + 0x8de8) = 0; if (i % 4 == 0) *(u32*)(ip + 0x8de8) = 0x200; } } return 0;  (u16 i; u32 ip; base = data_ov003_020eb720[0]). build/cand/ov3_d72f8_m.c is exactly 164B at 18 diffs. The divisor is 4, not 2: `x % 4` emits rsb r1,r2,x,lsl #30 + adds r0,r2,r1,ror #30 (a lsl/ror pair of 32-2n tests the value mod 2^n), so far my %2 gave the #31 variant. Only residue left is the ip/lr assignment (retail: ip = the address, lr = the zero constant; b56 swaps them) - unbrakeable across six spellings. ov003 020d9f2c is a byte-identical twin of this function, so the same candidate/match applies to both.
 ov003 0x020d77b4 204B func_ov003_020d77b4 -- 196/204. Call func_02021b14(0x04001050, 0xe, 0x24, s[0x3f], s... L8507
 ov003 0x020d8604 ?B - ` (164 B x2) -- closest draft L11531
