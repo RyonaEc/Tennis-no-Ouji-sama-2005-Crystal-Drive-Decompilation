@@ -13468,3 +13468,32 @@ ov003 0x02081a8c 396B -- VRAM/OAM-ish init, fully decoded, best candidate 404/39
   pointer (`ip + 0xbb00`) in r2 and the table bases in r6/lr, and reloads through `[r2]` where
   the candidate addresses `[r1, #0x24]` off the outer pointer. Getting a fourth value live
   across the tail should close both the frame and the addressing at once.
+
+=== ov008 0x0204ef88 (284 B) DMA-list init — NEAR WALL, 284/284, 3 swapped pairs
+Decoded shape (build/cand/c8ef88_f.c is best):
+  u32 *p; u8 *b; u8 *b0 = (u8*)(data_0204f440 + 0x1114);
+  func_ov008_0204f144(data_0204f3ec, b0 + 0xa040, 0x19000);
+  b = b0 + 0xa040; p = (u32*)(b + 4);
+  func_02026a50(b + p[1], 0x6204000, p[0]);  ... 9 calls, offsets p[2k+1]/p[2k]
+  call 6 is special: func_02026a50(data_0204f27c, 0x5000220, 0x20).
+Pool order (0x0204f440,0x1114,0xa040,0x0204f3ec,0x6204000,0x5000400,0x5000200,
+0x0204f27c,0x5000220,0x601d000) falls out naturally; bl targets are noise.
+Declaration order matters: p, b, b0 (p first) gives b->r4, p->r5 = retail.
+Residue: calls 4 (p[7]), 5 (p[9]), 7 (p[0xd]) schedule `mov/ldr r1` before the
+size load/add; retail does ldr r0 (ofs); ldr r2 (size); add; mov r1.  Tried and
+unchanged: *(p+n) form, &b[p[n]], p[n]+b, casts, Dma-struct spelling, size in a
+local (sz=) -> load order flips to ldr r2 first, offset in a local (o=) -> no change.
+=== ov008 0x0204ebc8 (352 B) is NOT the same idiom (mla-based pointer array setup)
+=== arm9 0x0202ce70 (160 B) state setter — NEAR WALL, 160/160 with volatile, 2 residues
+Shape: s = func_02026350(); if (p[2]==a0) { if (p[5]!=a1) func_020263cc(); }
+else { if (p[2]!=-3) do { func_020251c0(&p[4]); } while (p[2]!=-3);
+p[2]=a0; p[5]=a1; } p[3]++; *(s32*)p[0]=0; func_02026364(s);
+p must be `volatile s32 *p = data_0204aec0` (data_0204aec0 is a bss array, not a
+pointer) to get 160 B; the do/while is essential (mwcc otherwise emits 4 inline
+epilogues / if-converts the exits). Residue: mwcc emits `mov r1,r5; ldr r0,[r1,#8]`
+where retail has `ldr r1,[r5,#8]`, and mwcc folds the p[3]++ address to [r5,#0xc]
+where retail materialises `add r2,r5,#0xc`. Sizes balance exactly; coloring wall.
+=== ov003 0x02082220 / 0x020c806c (96 B) — still blocked
+Arm-2 body must be textually != arm 1 while storing d=30 then m=60.  Tried and
+merged/failed: identical bodies, comma, nested else, m=d+30, m=d*2, local temp
+t=30; d=t;, self-assign a0=a0.
