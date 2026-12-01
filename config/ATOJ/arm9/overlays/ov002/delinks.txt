@@ -3749,3 +3749,7 @@ src/ov002/func_ov002_02057ebc.c:
 src/ov002/func_ov002_0207b41c.c:
     complete
     .text       start:0x0207b41c end:0x0207b494
+
+src/ov002/func_ov002_020eb188.c:
+    complete
+    .text       start:0x020eb188 end:0x020eb258

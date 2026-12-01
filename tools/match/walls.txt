@@ -70,7 +70,6 @@ ov002 0x020613d8 196B func_ov002_020613d8 196B: entity update; e = B + 0x2e4 + a
 
 
 
-ov004 0x0204fc40 176B func_ov004_0204fc40 176 164B best. Two guards (g == 0, then *g == 0) share a return-1 epilogue at the end in retail and reach it with beq; mwcc predicates both (addeq/moveq) in the straight form (164) and drops to 156 if they are merged into one || or a wrapping if/else. The bitfield clamp (clear bits 16..24, reload, or in the low byte) and the tail call to func_02018ee8 with g+0x35d4 already read correctly. L12023
 
 
 
@@ -133,7 +132,6 @@ ov002 0x0204fc18 408B func_ov002_0204fc18 exact 408B; only the -4/8 constant pai
 
 ov002 0x020832a4 144B func_ov002_020832a4 sprite/anim-node spawner: base = data_ov002_02102070[0], then t6c/t68/t64/t60 = *(u32*)(base+0x4000+0xf6c/0xf68/0xf64/0xf60); return a0 if a0 > 7; v = u16[t6c + (a0+0x1a)*4]; v = u16[t68 + v*4]; w = u16[t64 + v*4]; return 0208381c(t64 + v*4, t60 + w*0x14, a1, a2, 0, 0x6400000, 0, 0) - 8 args, four on the stack. Decode is complete and the candidate reaches 144B exactly (build/cand/ov2_832a4.c) but 66 slots differ: retail reuses r4 as the 0x14 multiplier and r5 as 0x6400000 after the table loads, keeps the third index in r7 and derives the first argument from the surviving index register. respell's best is 28 slots at 152B. L12182
 
-ov003 0x020c2144 160B func_ov003_020c2144 pad-state switch on a1: ip = data_ov003_020eb720[0], st = ip+0xb8dc, v = u16[st+0x3e]; a1==8 writes 0x10/0x14 alternating at ip+0x8800 (+8..+0x10), st[0x2e]=0xa, ip[0xb60c]=0xc, return 0; a1==9 calls 020101f8(v) and 02005958(1,0), return 0; otherwise return 1. Best candidate 164B vs 160 (build/cand/ov3_c2144_c.c): b56 predicates the 'return 1' as addne/movne/ldmne/bxne where retail branches to a separate epilogue, and the two return-0 paths do not share retail's single epilogue. respell 30 variants, best 34 slots. L12185 Rethought with the loop/branch-layout lever: retail's layout is [cmp a1,#8; beq case8] [cmp a1,#9; bne ret1] case9 body; b ret0; case8 body; b ret0; ret1 (add sp,#4; mov r0,#1; ldm; bx); ret0 (mov r0,#0; ...). Spellings: two 'return 0' returns plus 'return 1' last -> 164B predicated (addne/movne/ldmne/bxne) for ret1 (d); same with case8 in an else -> 164B but case8 out of line (e); u32 r=1 with 'r = 0' in both arms -> 152B single epilogue (f); 'if (a1==8) {...} else if (a1==9) {...} else return 1; return 0;' -> 160B at 46 diffs but mwcc inverts the 8-test and keeps case8 inline (g, best by size); the same with the 8-test negated and case8 in the else -> 156B, case8 correctly out of line but ret1 hoisted to 0x2184 instead of trailing (h). Remaining residue is only the block order: case8 must sit after case9 and ret1 must trail both.
 
 ov002 0x02082c78 160B func_ov002_02082c78 opponent-state push: base = data_ov002_02102070[0], node = *(u32*)(base+0x134), p = base+0x36ac; if (node) { r4 = *(u8*)(node+2) >> 1; r5 = r4; if (HEADER % 2 == 1) r5 = (r4 == 0); } then 02082e2c(*(u32*)(p+0xc), r5), 02082e2c(*(u32*)(p+0x10), r5 == 0), 02083060(0, r4). SOLVED for the gate: HEADER must be spelled as a signed modulo - '*(s8 *)(base+0x10c) % 2 == 1' emits retail's exact lsr r2,r1,#31 / rsb r1,r2,r1,lsl #31 / add r1,r2,r1,ror #31 / cmp r1,#1 (a plain '& 1' gives and/cmp and 148B, '<<31>>31' also folds). That candidate reaches 160B but 60 slots: retail loads the header with ldrb (not ldrsb) and keeps r4 in a byte register, b56 varies. Residue is now only the load width and the r4/r5/r6 allocation. L12188
 
@@ -233,7 +231,6 @@ ov003 0x0204f2b0 212B func_ov003_0204f2b0 C0..C7 flyer spawn loop (famsurvey twi
 
 ov006 0x0204ded0 204B func_ov006_0204ded0 digit scanner over a C string (switch 0/1/0xa return, '0'..'9' set a flag, else skip a char): 19-slot residue, exact 204 B except mwcc emits a 12-byte unreachable epilogue that retail does not, and ip/lr are swapped for the counter; for(;;), while(1), do-while and goto spellings all give 216 L12712
 
-ov002 0x020eb188 208B func_ov002_020eb188 pixel-clock select: (a2<<16)/a3 against 0x2000/0xe000/0x6000/0xa000, then a 0..4 remap switch and a -1 sentinel path; 204 vs 208 because retail keeps 'if (q==1) return 2' as an out-of-line block at the function end (cmp/beq) where mwcc if-converts it to addeq/moveq/popeq/bxeq; 3 spellings L12715
 
 ov003 0x020ad360 208B func_ov003_020ad360 palette/VRAM clear then a 9x32 halfword fill (j + (i<<5) + 0xd001 into base + (j + ((i+5)<<5) + 1)*2), then two 0x800-range calls; 200 vs 208 because retail spills the u16 zero arg to [sp] and reloads it (strh/ldrh) and defers the base add to the call site, while every spelling folds the zero to a constant and hoists the add; tried plain u16, u16 in an anonymous struct, struct field; 6 spellings L12718
 

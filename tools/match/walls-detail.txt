@@ -13409,3 +13409,17 @@ ov003 0x0204d814 464B -- 36-case jump-table switch on the *second* parameter
   the value in r2 (`lsr r2, r1, #0x10`, `lsrne r2, r0, #0x10`) and ends `mov r0, r2` because
   r0 still holds `a0` for the `cmp r0, #0`; b56 sinks the value into r0 and drops the `mov`.
   Result-variable spellings (`u32 v`, `u16 v`, `u16 r`, `(r << 1) & 0xffff`) all give 456.
+
+ov002 0x020e5eb0 164B -- the goto lever gets the exit right but not the whole unit.
+  `if (!(*(u32 *)(e + 0xd8) & 1)) goto done; ... done: return r;` with `r = 0` up front and
+  `r = 1` at the tail compiles to a clean shared epilogue at 172 B (build/cand/v0e5eb0_d.c);
+  before the goto it was also 172 B with a predicated `addeq sp,#4; popeq; bxeq lr` exit and
+  72 diffs. Both spellings now agree on 172, so the residual 8 bytes are not the exit shape.
+
+  The difference is the register retail holds `r` in: retail emits `mov ip, #0` at the top,
+  `mov ip, #1` at the tail, `strb ip, [r4, #0xd1]`, and an epilogue `mov r0, ip; add sp,#4;
+  pop; bx`. b56 emits `mov r0, #0`, `mov r0, #1`, `strb r0, ...` and reuses r0 directly, which
+  loses one instruction but forces a different schedule and costs two elsewhere. r0 is exactly
+  the register the `mov r0, r5` before each `bl` needs, which is presumably why retail parked
+  the accumulator in ip. `r = 1; *(u8 *)(e + 0xd1) = r;` and `*(u8 *)(e + 0xd1) = 1; r = 1;`
+  both give 172 (identical, 70 diffs).
