@@ -13307,3 +13307,14 @@ the middle arm, equal-but-differently-written constant expressions, a temp-copy 
 the last arm as a non-exhaustive `else if (a1 >= 0xb4)` (104 B: arms kept but the <0xb4 case jumps instead of
 if-converting) all fail. So the missing lever is an arm difference that mwcc sees but that still emits the movs
 in source order.
+
+=== addendum (2026-12-01): array indexing avoids the pre-scaled counter (ov004 0x02050068)
+ov004 0x02050068 (100 B) is the instance-table walk of the matched 0x02050154 with a call and a -1 store
+added. Two spellings separate cleanly:
+  *(u32 *)(p + 0x20 + i * 4)  -> 100 B but mwcc pre-scales the counter (`mov r2, ip; add r0, r4, r2`), 46 diffs
+  ((u32 *)p)[i + 8]           -> 100 B and exactly retail's `add r0, r4, ip, lsl #2` + `ldr r0, [r0, #0x20]`, 20 diffs
+     (the +8 folds into the load's 0x20 offset, so the base stays p and the shift stays inline)
+  ((u32 *)(p + 0x20))[i]      -> 100 B, base pre-added instead (`add r2, r4, #0x20`), 22 diffs
+respell's own base reaches 10 differing slots. Residual is only register naming: retail keeps i in ip, the
+count in r2 and the +0xc value in r3; b56 picks r3/r1/r2. Treat as an allocation tie, but try the
+`((T *)base)[i + k]` spelling first on the other pre-scaled-counter walls (0x020882d4, 0x02082034, 0x0204cc48).
