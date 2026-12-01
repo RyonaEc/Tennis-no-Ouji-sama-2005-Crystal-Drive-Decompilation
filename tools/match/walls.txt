@@ -714,7 +714,6 @@ ov003 0x020d8604 ?B - ` (164 B x2) -- closest draft L11531
 ov003 0x020eb720 ?B - ]` -> `[that]` -> function pointer, called if L9028
 dtcm 0x027c0000 ?B - ldr r0,[pc]=0x3ff8; ldr r0,[r1,r0]!; orr r0,r0,#1; str r0,[r1]`. L9010
 ov003 0x027c3ff8 ?B - and emits L9016
-ov004 0x0204cbfc 76B func_ov004_0204cbfc -- 8-slot table scan; retail is frameless with ip as the index (a... L391
 ov004 0x0204d8ec 128B func_ov004_0204d8ec -- binary search over the same overlay's table: `if (key > L5831
 ov004 0x0204d980 60B func_ov004_0204d980 -- range classifier (1 for 0x81..0x9f or 0xe0..0xef). Retail uses... L3533
 ov004 0x0204e1a0 164B func_ov004_0204e1a0 -- found-record setter. Retail keeps two induction variables (`r... L11214
