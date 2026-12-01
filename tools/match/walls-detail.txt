@@ -13243,3 +13243,6 @@ exact size and full body (0xd8 & 1 gate, the 0x66/0x8e clears, three word clears
 
 arm9 0x02019234 func_02019234
 per-row callback loop: data_02042340[a0] through blx, (u16)(a2-a1+1) iterations, 6 as the third argument, x running (u16)(a1<<3) stepping by 8 and dst stepping by 8; reaches 156B where retail is 148B (retail keeps a0/a1/a2 in r4/r6/r5 and puts the 6 in r4)
+
+ov002 0x020b5d28 func_ov002_020b5d28
+144B exact size and full body: clears 0x66, clears bit a0 in the byte at (g+0x1824)[0x108], calls 0x0204d22c(id, p[1], 0x2f), sets p[0xd1] = 3 and calls 0x020b4aac - the mask needs its own base local (g+0x1824) so mwcc emits retail's add r3,r2,#0x108 rather than folding to g+0x192c. Residue: the stride product and the block base swap r2/r3 (retail keeps g in r2, off in r3); declaration order and inlining the stride both change nothing.
