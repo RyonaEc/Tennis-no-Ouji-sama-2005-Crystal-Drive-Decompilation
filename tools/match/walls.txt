@@ -633,7 +633,6 @@ ov002 0x02084ff4 164B serve-side flag build: base = data_ov002_02102070[0]; *(u8
 ov002 0x0208804c 164B rotates three 5-byte rows: for (i = 0; i < 3; i++) { temp = p[0x200..0x204]; p[0x200..0x204] = p[0x20f..0x213]; p[0x20f..0x213] = temp; p += 5; } with p = (u8 *)data_ov002_02102070[0] and s32 i. The temp lives on the stack: retail reserves sub sp,#8 with NO callee-saved push, so the five bytes are spilled. A plain u8 t[5] keeps them in lr/ip/r3/r2/r1 (132B); volatile u8 t[5], or five volatile u8 scalars, reaches exactly 164B at 44 diffs. Remaining residue: retail spills in pairs (ldrb r3,[r0,#0x200]; ldrb r2,[r0,#0x201]; counter inc/cmp; strb r3,[sp]; strb r2,[sp,#1]; ldrb r3,[r0,#0x202] ...) where the volatile form moves one byte at a time, plus the base/counter register pair (retail base r0, i r1). Best candidate build/cand/ov2_8804c_d.c.
 ov002 0x02088168 336B func_ov002_02088168 ` (336 B, pair-marking pass). Decoded: zero eight bytes at L11699
 ov002 0x020882d4 76B func_ov002_020882d4 index loop; C either hoists the element pointer or burns r7/r8, retai... L3467
-ov002 0x020895c8 116B func_ov002_020895c8 -- clears bit 0x80 of a word at `base + 0x4bc4 + 4`, switches on L6725
 ov002 0x02089f68 204B func_ov002_02089f68 -- two-slot jump-table walk. Table is 14 entries at 0x40: case 0... L11240
 ov002 0x0208a034 128B func_ov002_0208a034 -- two-slot tick: for i in 0..1, decrement `*(u8 *)(base + 0x4bc... L6881
 ov002 0x0208f0e8 676B func_ov002_0208f0e8 worth 6,760B. A representative, 0x0208f860, is not a quick win: it op... L11110
