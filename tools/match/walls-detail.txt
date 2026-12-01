@@ -13237,3 +13237,9 @@ exact size; the acquire loop on 0x34 & 4, the |= 4, the state restore, the 0x28/
 
 ov002 0x0206ee64 func_ov002_0206ee64
 leaf using lr for the block base: the 0x158 index from base[a0+0x4bc0], the 0x8c guard, the 0x200 set, the byte copy to +0x5f2, the 0x29 test and the 0x100 set all match; retail keeps an 8-byte frame (push {lr}; sub sp,#4) where mwcc pushes r4 and produces 148B
+
+ov002 0x020f466c func_ov002_020f466c
+exact size and full body (0xd8 & 1 gate, the 0x66/0x8e clears, three word clears at 0x90/0x94/0xa8 - which need their own pointer locals to reach retail's address materialisation - the 0x7c ? 0x31 : 0x33 call, the 0x4c & 4 followup and 0xd1 = 1); only the stride product and the base are swapped between r3/r2
+
+arm9 0x02019234 func_02019234
+per-row callback loop: data_02042340[a0] through blx, (u16)(a2-a1+1) iterations, 6 as the third argument, x running (u16)(a1<<3) stepping by 8 and dst stepping by 8; reaches 156B where retail is 148B (retail keeps a0/a1/a2 in r4/r6/r5 and puts the 6 in r4)
