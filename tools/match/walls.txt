@@ -718,7 +718,7 @@ ov004 0x0204fb74 124B func_ov004_0204fb74 -- AABB overlap test: `h = ((*(u16 *)(
 ov004 0x02050068 100B func_ov004_02050068 -- same instance-table walk as the matched 0x02050154, but it ca... L5771
 ov004 0x020509d8 280B func_ov004_020509d8 ` (280 B, SJIS decimal writer) -- `build/cand/e_509d8.c` is L11609
 ov004 0x02052808 148B func_ov004_02052808 -- writes a 4-bit nibble into 6-byte records: `if (a1 == 0) retu... L5957
-ov004 0x020579c0 372B func_ov004_020579c0 ` / `0x02057dcc` (372 B x2, famsurvey group). Scene setup: two L11460
+ov004 0x020579c0 372B func_ov004_020579c0 (and 0x02057dcc, 372 B x2 famsurvey pair) -- scene setup: memset, two 0x0400000a RMWs, a fourteen-argument func_ov004_02053a00 call, then a 0x22c0 block; exact 372/372 both members, residue is 31 allocation slots L13327
 ov004 0x02057dcc 372B func_ov004_02057dcc ` (372 B x2, famsurvey group). Scene setup: two L11460
 ov004 0x020637c8 ?B - ..020647c0 L11242
 ov004 0x020647c0 ?B - see-detail L11242

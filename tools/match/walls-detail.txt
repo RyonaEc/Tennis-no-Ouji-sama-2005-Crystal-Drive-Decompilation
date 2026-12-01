@@ -13324,3 +13324,26 @@ arm9 0x02024e30 func_02024e30
 
 ov002 0x020b8144 func_ov002_020b8144
 244B serve reset: base = data_ov002_02102070[0]; e = base+0x2e4+a0*0x158; v = *(u8*)(base+a0*0x158+0x2e6) (hoisted before the guard); if (!(*(u32*)(e+0xd8)&1)) return 0; e+0x66=0; e+0x8e=*(u8*)(e+0x80); three u32 zeros at e+0x90/0x94/0x98; then a 2x2 pick of func_ov002_0204d270(v, *(u8*)(e+1), 0x31/0x32/0x33/0x34) on e[0x7c] == 0 and (*(u16*)(e+0xdc)&1); if (*(u32*)(e+0x4c)&4) func_ov002_020b69bc(a0,0); e[0xd1]=1; return 1. Best 240B (build/cand/v0b8144_a.c, early 'return r'): retail materialises the three zero-store addresses into lr/ip/r3 above the guard and branches (beq) to a shared epilogue that outputs r1, ours if-converts the exit (addeq sp,#4; popeq; bxeq) and keeps the stores as offsets. Single-return / goto-to-epilogue spellings drop to 232B (mwcc then folds r to the constant and returns 1 directly), and giving the three stores their own pointer locals costs 12B (252B).
+=== addendum (2026-12-01): full decode of the ov004 0x020579c0 / 0x02057dcc pair (372 B x2)
+Both are scene setup. With s = *(u8 **)data_ov004_020690a8 and p = *(u8 **)data_ov004_020690a0 +
+0x934: `memset(p, 0, 0x10)`, `*(u32 *)(p + 4) = -1`, then the guarded block
+`if (func_ov004_02053510((u32 *)(s + 0x178)) == 0)`. Inside it:
+  - 0x0400000a read-modify-write twice (`(v & 0x43) | 0x18c`, then `&= ~0x40`) through a volatile u16;
+  - a 4-byte pair copied from data_ov004_02063ac4 (A) / data_ov004_02063ae0 (B) plus a zeroed 4-byte
+    pair, passed as arguments 5 and 6 of a fourteen-argument call to func_ov004_02053a00 -- four
+    register arguments (string data_ov004_02063ac8, *(u32 *)(s + 0x18), 0, 0) and ten stack words
+    `&zero, &pair, 1, 0, 2, 1, 0, 0, 1, s + 0x178`;
+  - then q = s + 0x22c0: func_ov004_020528c0(q) != 0 -> func_ov004_020528c8(q), memset(q, 0, 0xac),
+    func_ov004_02057864(0x340, q), func_ov004_020576bc(0x340, func_0200fd40()),
+    `*(volatile u32 *)0x04000000 = (v & ~0x1f00) | 0x1e00`, func_ov004_02052464(s + 0x35f0, -16, 0, 0x1e),
+    return 1.
+A and B differ only in the two string symbols (02063ac4/02063ac8 vs 02063ae0/02063ae4) and in one field
+offset (*(u32 *)(s + 0x18) vs *(u32 *)(s + 0x14)). build/cand/v579c0_a.c reaches 372/372 with 31 differing
+slots, all register naming: retail keeps the volatile register pointer in lr, sp+0x28 in r3 and sp+0x2c in
+r5, while b56 picks r5 / ip / r3 and moves the pair copy's second half into r0. Two details are load-bearing:
+the -16 argument must go through an `s32` parameter declaration to be emitted as `mvn r1, #0xf` (a `u16`
+parameter adds a pool word and the unit becomes 376 B), and the two u16[2] locals must be declared in the
+order zeroed-pair, copied-pair so the copied pair lands at sp+0x2c (one u16[4] with `v`, `v + 2` is
+byte-identical). respell's 54 variants plus assignment-order, single-array and DISPCNT-pointer spellings all
+plateau at 31 slots, so this is an allocation tie, not a shape error.
+
