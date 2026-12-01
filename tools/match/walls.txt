@@ -467,6 +467,10 @@ arm9 0x02019234 148B func_02019234 per-row callback loop: data_02042340[a0] thro
 
 ov002 0x020b5d28 144B func_ov002_020b5d28 144B exact size and full body: clears 0x66, clears bit a0 in the byte at (g+0x1824)[0x108], calls 0x0204d22c(id, p[1], 0x2f), sets p[0xd1] = 3 and calls 0x020b4aac - the mask needs its own base local (g+0x1824) so mwcc emits retail's add r3,r2,#0x108 rather than folding to g+0x192c. Residue: the stride product and the block base swap r2/r3 (retail keeps g in r2, off in r3); declaration order and inlining the stride both change nothing. L13247
 
+arm9 0x0202a4e4 140B func_0202a4e4 140B slot writer: picks (hi,lo) from the two caller-stack pairs by the flag arg, returns 0 when (a2<<5) >= hi, else fills a 0x48 stack buffer through 0x02029c8c/0x02029a00/0x02029828/0x020298e4 and stores the flag at a0+0x20. Best draft build/cand/v02a4e4_a.c is 144B: mwcc keeps the buffer address in r4 across the four calls and needs an eighth saved register (sl for a0), while retail rematerialises 'add r0, sp, #4' per call and fits in r4-r8/sb. Forcing 7 registers is the whole problem - buf declared last, a u32[0x12] buffer, and ternary hi/lo all change nothing. L13250
+
+ov002 0x020dd680 208B func_ov002_020dd680 208B exact size: 0xd8 bit 0x10 gate, clears 0x66/0xac/0x9c, copies +4/+8 into 0x90/0x94, 0xa0 = id<2 ? -0x80000 : 0x80000, calls 0x02078858 on those four and feeds the low byte to 0x0204d270(id, p[1], ..), sets 0xd1 = 5 and ors bit 0 into (g+0x54)[a0]. Residue is only the zero: retail materialises ONE mov r0,#0 before the gate and uses it for the early return and all three cleared fields plus the hoisted add r2,r5,#0xac, while every spelling (literal 0, a u32 r local used for both, a w pointer local) makes mwcc keep two zeros (r1 for the stores, r0/moveq for the return) and sometimes costs 4B more. L13253
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
