@@ -455,6 +455,12 @@ ov002 0x0207b35c 148B func_ov002_0207b35c exact size and shape (gate on p[a0+0x5
 
 ov003 0x0205e770 148B func_ov003_0205e770 exact size; VCOUNT store, the 0x240 clear, the 0x1c += 0x80, the callback-or-0x5e228 choice and the 0x12 & 2 branch all match, but retail numbers the temporaries r1/r2/r0 where mwcc uses r0/r1 L13229
 
+arm9 0x0202cf10 148B func_0202cf10 exact size; the 0x20/0x21 switch, the !=0 decrement and the <0x1f bump, the priority set, the 0xd0 thread pointer, the 0x30 store and the 0x34 |= 8 all match; retail loads the switch value into r1 and materialises a0 first, mwcc uses r0 for the switch value L13232
+
+arm9 0x0202d0b0 148B func_0202d0b0 exact size; the acquire loop on 0x34 & 4, the |= 4, the state restore, the 0x28/0x2c clears, the 0xd0 copy and the tail call all match, but every temporary sits one register off (r1/r0 swaps) with and without the base local L13235
+
+ov002 0x0206ee64 164B func_ov002_0206ee64 leaf using lr for the block base: the 0x158 index from base[a0+0x4bc0], the 0x8c guard, the 0x200 set, the byte copy to +0x5f2, the 0x29 test and the 0x100 set all match; retail keeps an 8-byte frame (push {lr}; sub sp,#4) where mwcc pushes r4 and produces 148B L13238
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 

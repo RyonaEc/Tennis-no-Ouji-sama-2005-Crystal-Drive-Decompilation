@@ -13228,3 +13228,12 @@ exact size and shape (gate on p[a0+0x52], then the +0x40 slot, the +0x54 byte cl
 
 ov003 0x0205e770 func_ov003_0205e770
 exact size; VCOUNT store, the 0x240 clear, the 0x1c += 0x80, the callback-or-0x5e228 choice and the 0x12 & 2 branch all match, but retail numbers the temporaries r1/r2/r0 where mwcc uses r0/r1
+
+arm9 0x0202cf10 func_0202cf10
+exact size; the 0x20/0x21 switch, the !=0 decrement and the <0x1f bump, the priority set, the 0xd0 thread pointer, the 0x30 store and the 0x34 |= 8 all match; retail loads the switch value into r1 and materialises a0 first, mwcc uses r0 for the switch value
+
+arm9 0x0202d0b0 func_0202d0b0
+exact size; the acquire loop on 0x34 & 4, the |= 4, the state restore, the 0x28/0x2c clears, the 0xd0 copy and the tail call all match, but every temporary sits one register off (r1/r0 swaps) with and without the base local
+
+ov002 0x0206ee64 func_ov002_0206ee64
+leaf using lr for the block base: the 0x158 index from base[a0+0x4bc0], the 0x8c guard, the 0x200 set, the byte copy to +0x5f2, the 0x29 test and the 0x100 set all match; retail keeps an 8-byte frame (push {lr}; sub sp,#4) where mwcc pushes r4 and produces 148B
