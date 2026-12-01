@@ -759,7 +759,6 @@ arm9 0x020255e8 ?B - -- 100/100 5 diff: retail updates the parameters destructiv
 arm9 0x02029704 ?B - -- 108-112/100: retail keeps the accumulator in lr (callee-free)... L445
 ov008 0x0204cc94 140B func_ov008_0204cc94 -- slot allocator: reads `slot = *(u32 *)(p + 0xc10 + idx * 4)`... L5549
 ov008 0x0204cd20 140B func_ov008_0204cd20 -- 12-byte record push, same family as ov002 0x0204f5a0: index b... L7223
-ov008 0x0204d9dc 124B func_ov008_0204d9dc -- direction/percentage update: `if (flags == 0 || flags == 0x40... L5603
 ov008 0x0204f27c ?B - rodata, 0204f414 44B data) are byte exact and were kept. L11243
 ov008 0x0204f414 ?B - data) are byte exact and were kept. L11243
 dtcm 0x027c0000 ?B - `ldr r0,[pc]`=0x3ff8, `ldr r0,[r1,r0]!`, orr #1, str. Five spellings... L3361
