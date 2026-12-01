@@ -35,3 +35,4 @@ src/arm9/func_0203b4b0.c              NitroSDK source, provenance comment in the
 src/arm9/func_0203b4e4.c              NitroSDK source, provenance comment in the file
 src/arm9/func_0203b50c.c              NitroSDK source, provenance comment in the file
 src/ov004/func_ov004_02052940.c       SDK veneer the overlay calls through a pointer
+src/arm9/func_020261d0.c              NitroSDK os_exception.c asm block (SYS-mode switch), provenance comment in the file
