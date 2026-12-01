@@ -13376,3 +13376,36 @@ respell's 70 variants (declaration order, init vs assign, volatile, signed, stat
 the best at 64 slots, and a `volatile u32 r` costs 20 B. Nothing about the shape is in doubt; only
 that if-conversion decision is unreached.
 
+
+ov004 0x0204d8ec 128B -- binary search over the same overlay's table: `if (key >
+  *(u16 *)(data_ov004_020630c0 + 0x54)) goto fail;` then `while (hi >= 0 && lo <= hi)` with
+  `hi = 0x2d5` and `mid = (lo + hi) / 2` (signed `/2` gives `add r1, r4, lr / add r1, r1, r1,
+  lsr #31 / asr ip, r1, #1`), 4-byte records `{u16 key; u16 val}` reached through a `u8 *tab`.
+
+  Both `return 0x6b` sites must reach ONE block. Written as plain `return 0x6b` statements
+  b56 if-converts the guard into `moveq r0, #0x6b / popeq {r4, lr} / bxeq lr` and the unit
+  comes out 132 B. Routing both through `goto fail; ... fail: return 0x6b;` gives retail's
+  exact 128 B, `bhi` into the shared epilogue included (build/cand/v04d8ec_f.c, 128/128).
+
+  Residue: 26 instructions of register colour. Retail keeps the table in r2 and `mid` in ip
+  and loads the table pointer *after* the `cmp r0, r1`; b56 puts the table in ip, `mid` in r3
+  and hoists the load above the compare. Declaring `mid`/`k` at function scope or ordering
+  the loop test `lo <= hi && hi >= 0` both make it worse (32 diffs).
+
+ov003 0x0204d814 464B -- 36-case jump-table switch on the *second* parameter
+  (`cmp r1, #0x23 / addls pc, pc, r1, lsl #2`), each case a `mov r2, #k / b tail`, then
+  `r = (u16)(r << 1); if (a0 != 0) r = (u16)(r + 1); return r;`.
+
+  The case map read off the table (index -> r): 0 none, 1-7 identity, 8->9, 9->10, 10->8,
+  11-16 identity, 17->18, 18->19, 19->17, 20 none, 21->20, 22->21, 23->23, 24->24, 25->22,
+  26->25, 27->27, 28->26, 29->28, 30->29, 31->30, 32->31, 33->32, 34->34, 35->33. Case 35's
+  `b tail` is omitted because the block falls straight into the tail.
+
+  b56 reproduces the table and all 34 case blocks at 456/464 (build/cand/v04d814_a.c, diff 224
+  -- every table word shifts because of the two missing instructions). Missing pieces: (a) a
+  4-byte `b tail` block sitting directly after the jump table that retail's index-0 word
+  points at (adding `case 0: break;` does not materialise it -- b56 merges it with the exit,
+  as it does for case 20, whose word points straight at 0x0204d9c4); (b) retail's tail keeps
+  the value in r2 (`lsr r2, r1, #0x10`, `lsrne r2, r0, #0x10`) and ends `mov r0, r2` because
+  r0 still holds `a0` for the `cmp r0, #0`; b56 sinks the value into r0 and drops the `mov`.
+  Result-variable spellings (`u32 v`, `u16 v`, `u16 r`, `(r << 1) & 0xffff`) all give 456.
