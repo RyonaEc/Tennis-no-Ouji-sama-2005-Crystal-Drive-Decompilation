@@ -13295,3 +13295,15 @@ Best spelling `if (*(u32 *)(b + a0 * 0x220 + a1 * 0x88 + 0xf0) != 0) return (u32
 a1 * 0x88); return 0;` is 64/64 with a single real difference: retail `add r0, r0, r2`, ours
 `add r0, r2, r0` in the load chain's second add. Reordering the terms (a1 first, or grouping the two products)
 makes it worse (20-22 slots), so only the commutative operand order of that one add is wrong.
+
+=== addendum (2026-12-01): folding wall on identical guard arms (ov005 0x0205ac30 + ov003 0x02082220)
+The two units are byte-identical 96 B twins, so one source covers both. Retail keeps three arms that all
+assign `d = 0x1e; m = 0x3c;` and then still tests `if (d == 0)`, which a folding compiler deletes: the plain
+if/else-if/else spelling collapses to 80 B with no branches at all. The one spelling that keeps all three arms
+is to reverse the middle arm's statements (`m = ...; d = ...` in the <0xb4 arm only) - that defeats the arm
+merge and lands exactly on 96/96 B, leaving only the two `movlt`s in the wrong order (`r2, r3` where retail
+has `r3, r2`). Reversing arm 1 or arm 3 instead, a struct or array carrier, s16 carriers, extra dead stores in
+the middle arm, equal-but-differently-written constant expressions, a temp-copy in the middle arm, and putting
+the last arm as a non-exhaustive `else if (a1 >= 0xb4)` (104 B: arms kept but the <0xb4 case jumps instead of
+if-converting) all fail. So the missing lever is an arm difference that mwcc sees but that still emits the movs
+in source order.
