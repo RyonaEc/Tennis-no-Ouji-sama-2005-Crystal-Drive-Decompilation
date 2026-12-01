@@ -775,3 +775,5 @@ ov010 0x020514c8 172B func_ov010_020514c8 -- two GX-command pushes on a ring buf
 ov002 0x0208f38c 608B func_ov002_0208f38c 14-member 608B family, full decode + 600/608 candidate L12373
 
 ov003 0x0204d814 464B func_ov003_0204d814 -- 36-case jump-table switch on the second parameter; case map decoded, 456/464, empty case-0 block and tail colour left L13395
+
+ov003 0x02081a8c 396B func_ov003_02081a8c -- decoded VRAM/table init: three nine-iteration loops, q = ip+0xb8dc, p = ip+0xc8dc, sign-extended tables at 0x020dd218/0x020dd248; 404/396, one live value short of retail's four saved registers L13443

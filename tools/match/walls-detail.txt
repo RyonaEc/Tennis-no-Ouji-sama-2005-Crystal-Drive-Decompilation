@@ -13439,3 +13439,32 @@ ov006 0x0204ded0 204B -- digit scanner, now 216/204 at diff=3: the whole body ma
   keyword: mwcc is keeping the frame's `sub sp, sp, #4` exit path alive even though no path
   reaches it. Every other instruction, the switch dispatch tree (including the `addls pc`
   table for 0x31..0x39) and both inline return epilogues already match.
+
+ov003 0x02081a8c 396B -- VRAM/OAM-ish init, fully decoded, best candidate 404/396
+  (build/cand/v81a8c_c.c).
+
+  ip = data_ov003_020eb720[0]; q = ip + 0xb8dc; p = ip + 0xc8dc.
+    *(u16 *)(ip + 0x254) = 0; *(u16 *)(ip + 0xb638) = 0xa; *(u16 *)(ip + 0xb63a) = 0;
+    *(u16 *)(ip + 0xb60c) = 7;
+    *(u16 *)(q + *(u16 *)(q + 0x21e) * 2 + 0x110) = 0;
+    *(u16 *)(ip + 0xb626) = 0;
+  three identical nine-iteration loops (retail increments the counter first and compares it with
+  9, so they are `do { ... } while (++i < 9)`, not `for (i = 0; i < 10; i++)`):
+    *(u16 *)(p + (i + 1) * 0x20 + 6) = i * 16 + 0x40;      i = 0..8
+    *(u16 *)(p + (i + 10) * 0x20 + 4) = i * 16 + 0x40;     i = 0..8
+    *(u16 *)(ip + i * 2 + 0x8808) = 0x11 - i;              i = 0..8
+  then *(u16 *)(p + 4) = 0xc; *(u16 *)(p + 0x284) = 0xc; *(u16 *)(p + 0x268) = 0x68;
+  *(u16 *)(ip + 0x897c) = 0; *(u16 *)(ip + 0x8984) = 0x10; *(u16 *)(ip + 0xbb28) = 0xa;
+  and the tail, which re-reads the selector `*(u16 *)(ip + 0xbb00)` before every use (the stores
+  may alias it) and sign-extends both tables:
+    *(u32 *)(q + 0x22c) = data_ov003_020dd218[sel * 2];
+    *(u32 *)(q + 0x230) = data_ov003_020dd218[sel * 2 + 1];
+    *(u16 *)(ip + 0xbb04) = data_ov003_020dd248[sel * 2];
+    *(u16 *)(ip + 0xbb06) = data_ov003_020dd248[sel * 2 + 1];
+    *(u16 *)(ip + 0xbb02) = a0; *(u16 *)(ip + 0xb60c) = 0x14;
+
+  Residue: retail saves {r4, r5, r6, lr} and has no frame; the candidate saves {r4, r5, lr} plus
+  `sub sp, sp, #4` alignment padding, i.e. one live value short - retail keeps the selector
+  pointer (`ip + 0xbb00`) in r2 and the table bases in r6/lr, and reloads through `[r2]` where
+  the candidate addresses `[r1, #0x24]` off the outer pointer. Getting a fourth value live
+  across the tail should close both the frame and the addressing at once.
