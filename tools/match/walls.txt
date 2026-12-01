@@ -698,7 +698,6 @@ ov003 0x02052384 372B func_ov003_02052384 ` (372 B, RGB555 -> BGR555 shade). Sib
 ov003 0x020538b0 320B func_ov003_020538b0 ` (320 B, two 4-way field classifier chains). Decoded: for L11687
 ov003 0x02054190 336B func_ov003_02054190 ` (336 B, 2x8 halfword transpose + packed register write). L11710
 ov003 0x020960a4 120B func_ov003_020960a4 120B: all 8 stores reproduce; only the tail counter ip+0x8736 differs... L253
-ov003 0x020bb0b0 120B func_ov003_020bb0b0 -- mode switch: `p = *(u32 *)0x020eb720 + 0xc8dc`; when the argu... L11038
 ov003 0x020c1ab0 128B func_ov003_020c1ab0 128B: 124/128B, ONE instruction short. Working body (frame+pool+arith... L277
 ov003 0x020c7ac0 376B func_ov003_020c7ac0 ` (376 B, battle-entry init; the sibling of the ov005 L11811
 ov003 0x020c7dc4 344B func_ov003_020c7dc4 ` (336 B x2) -- closest draft L11521
