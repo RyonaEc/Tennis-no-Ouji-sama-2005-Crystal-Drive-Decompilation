@@ -485,6 +485,8 @@ arm9 0x02024e30 240B func_02024e30 240B hardware init in arm9: guard on data_020
 
 ov002 0x020b8144 244B func_ov002_020b8144 244B serve reset: base = data_ov002_02102070[0]; e = base+0x2e4+a0*0x158; v = *(u8*)(base+a0*0x158+0x2e6) (hoisted before the guard); if (!(*(u32*)(e+0xd8)&1)) return 0; e+0x66=0; e+0x8e=*(u8*)(e+0x80); three u32 zeros at e+0x90/0x94/0x98; then a 2x2 pick of func_ov002_0204d270(v, *(u8*)(e+1), 0x31/0x32/0x33/0x34) on e[0x7c] == 0 and (*(u16*)(e+0xdc)&1); if (*(u32*)(e+0x4c)&4) func_ov002_020b69bc(a0,0); e[0xd1]=1; return 1. Best 240B (build/cand/v0b8144_a.c, early 'return r'): retail materialises the three zero-store addresses into lr/ip/r3 above the guard and branches (beq) to a shared epilogue that outputs r1, ours if-converts the exit (addeq sp,#4; popeq; bxeq) and keeps the stores as offsets. Single-return / goto-to-epilogue spellings drop to 232B (mwcc then folds r to the constant and returns 1 directly), and giving the three stores their own pointer locals costs 12B (252B). L13325
 
+ov003 0x020a30b8 296B func_ov003_020a30b8 296B state machine over base=*(u8**)data_ov003_020eb720: guard on *(u16*)(base+0xba04), then s=*(u16*)(base+0x352) dispatching s<=2 / 3 / 4 into a/b/W comparisons; exact 296/296, residue is mwcc's if-conversion of the two `return 1` sites L13354
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 

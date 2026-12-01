@@ -13347,3 +13347,32 @@ order zeroed-pair, copied-pair so the copied pair lands at sp+0x2c (one u16[4] w
 byte-identical). respell's 54 variants plus assignment-order, single-array and DISPCNT-pointer spellings all
 plateau at 31 slots, so this is an allocation tie, not a shape error.
 
+
+ov003 0x020a30b8 func_ov003_020a30b8
+296B state machine over base=*(u8**)data_ov003_020eb720: guard on *(u16*)(base+0xba04), then s=*(u16*)(base+0x352) dispatching s<=2 / 3 / 4 into a/b/W comparisons; exact 296/296, residue is mwcc's if-conversion of the two `return 1` sites
+
+=== addendum (2026-12-01): full decode of ov003 0x020a30b8 (296 B, leaf, no mul)
+With base = *(u8 **)data_ov003_020eb720, q = base + 0xb8dc + 0x100, a = *(u32 *)(base + 0x348),
+b = *(u32 *)(base + 0x354) and W = *(u16 *)(q + 0x2e), the body is:
+  if (*(u16 *)(q + 0x28) == 0) return 0;
+  s = *(u16 *)(base + 0x300 + 0x52);
+  if (s <= 2) return a >= 3;
+  if (s == 3) { if (a < 3) return 0; if (b >= 2) return 1; if (W >= 3) return 1; return 0; }
+  if (s != 4) return 0;
+  if (a < 3) { if (b >= 2) return 1; if (W >= 2) return 1; return 0; }
+  if (b >= 2) return 1;
+  if (W >= 2) return 1;
+  return 0;
+The 0xb8dc constant must come out of a pool (`ldr r1, =0xb8dc` then `add r2, r1, #0x100`), and
+0x352 must be spelled base + 0x300 + 0x52: retail materialises 0x300 and offsets 0x52, which a
+single 0x352 constant does not reproduce. build/cand/v0a30b8_b.c reaches exactly 296/296 with 64
+differing slots; the frame (`stmdb sp!, {lr}` + `sub sp, #4`, never touched) only appears when the
+source carries a `u32 r = 0;` return variable -- the direct-`return` spelling (v0a30b8_c.c) loses
+the frame and comes out 216 B. The residue is mwcc's if-conversion choice: retail branches
+(`cmp r3, #2; bhs <shared add sp/mov r0,#1/ldm/bx>`) at the two `return 1` sites that are not last
+in their block while predicating the last one (`cmp; movhs r0, #1`), whereas b56 if-converts all
+of them into `addhs sp / movhs r0,#1 / ldmhs / bxhs`; the same size, different instructions.
+respell's 70 variants (declaration order, init vs assign, volatile, signed, statement order) leave
+the best at 64 slots, and a `volatile u32 r` costs 20 B. Nothing about the shape is in doubt; only
+that if-conversion decision is unreached.
+
