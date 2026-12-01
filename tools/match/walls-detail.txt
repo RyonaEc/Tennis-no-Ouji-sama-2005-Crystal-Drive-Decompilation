@@ -13423,3 +13423,19 @@ ov002 0x020e5eb0 164B -- the goto lever gets the exit right but not the whole un
   the register the `mov r0, r5` before each `bl` needs, which is presumably why retail parked
   the accumulator in ip. `r = 1; *(u8 *)(e + 0xd1) = r;` and `*(u8 *)(e + 0xd1) = 1; r = 1;`
   both give 172 (identical, 70 diffs).
+
+ov006 0x0204ded0 204B -- digit scanner, now 216/204 at diff=3: the whole body matches
+  except mwcc's function-end epilogue (`add sp, sp, #4 / ldm sp!, {lr} / bx lr`, no `mov r0`),
+  which retail does not emit. Retail ends on the loop-back branch at 0x0204df98 and nothing
+  else.
+
+  The body is `for (;;) { c = *s++; dig = 0; switch (c) { case 0: case 0xa: return count;
+  case 1: return count; case 0x30..0x39: dig = 1; break; } if (dig == 0) s++; count++; }` with
+  `count` in ip and `dig` in lr. build/cand/ov6_4ded0_n.c is the base candidate.
+
+  Spellings that all still emit the epilogue (216/204, the same 3 slots): `for (;;)` with and
+  without the trailing `continue`, `while (1)`, `do { } while (1);`, and a labelled
+  `loop: { ... } goto loop;`. The epilogue survives every loop form, so it is not the loop
+  keyword: mwcc is keeping the frame's `sub sp, sp, #4` exit path alive even though no path
+  reaches it. Every other instruction, the switch dispatch tree (including the `addls pc`
+  table for 0x31..0x39) and both inline return epilogues already match.

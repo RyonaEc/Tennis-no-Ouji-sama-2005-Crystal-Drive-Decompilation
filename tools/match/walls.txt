@@ -229,7 +229,7 @@ ov003 0x0209a354 204B func_ov003_0209a354 a0==0 reinit of the 0x8de8 ring (u16 z
 
 ov003 0x0204f2b0 212B func_ov003_0204f2b0 C0..C7 flyer spawn loop (famsurvey twin 0x0204c914 in ov005, same skeleton, 0x56/0x8de8 vs 0x70/0x4a58): exact 212 B, single 0x18 struct initialised twice gives retail's duplicated stores, everything matches except where mwcc schedules 'add fp, sp, #0' (retail after mov sb,#0x56, mwcc before the stores); 5 spellings L12709
 
-ov006 0x0204ded0 204B func_ov006_0204ded0 digit scanner over a C string (switch 0/1/0xa return, '0'..'9' set a flag, else skip a char): 19-slot residue, exact 204 B except mwcc emits a 12-byte unreachable epilogue that retail does not, and ip/lr are swapped for the counter; for(;;), while(1), do-while and goto spellings all give 216 L12712
+ov006 0x0204ded0 204B func_ov006_0204ded0 digit scanner over a C string (switch 0/1/0xa return, '0'..'9' set a flag, else skip a char): 19-slot residue, exact 204 B except mwcc emits a 12-byte unreachable epilogue that retail does not, and ip/lr are swapped for the counter; for(;;), while(1), do-while and goto spellings all give 216 L13427
 
 
 ov003 0x020ad360 208B func_ov003_020ad360 palette/VRAM clear then a 9x32 halfword fill (j + (i<<5) + 0xd001 into base + (j + ((i+5)<<5) + 1)*2), then two 0x800-range calls; 200 vs 208 because retail spills the u16 zero arg to [sp] and reloads it (strh/ldrh) and defers the base add to the call site, while every spelling folds the zero to a constant and hoists the add; tried plain u16, u16 in an anonymous struct, struct field; 6 spellings L12718
