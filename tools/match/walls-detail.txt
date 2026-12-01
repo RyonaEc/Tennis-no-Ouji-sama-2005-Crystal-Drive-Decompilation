@@ -13279,3 +13279,19 @@ ov005 0x0205519c func_ov005_0205519c
 
 arm9 0x02036c18 func_02036c18
 208B character-buffer append. Body recovered (build/cand/v036c18_a.c): cap = *(s16*)((u8*)a0+2); func_02036ce8(p); if (*(u8*)(p+5) > 9) return; if (cap > 0x20) cap = 0x20; func_02037660(p, cap); while (*(u8*)(p+4) < cap) { *(u8*)(p + *(u8*)(p+4) + 5) = 0; *(u8*)(p+4) = *(u8*)(p+4) + 1; } *(s16*)(p+2) -= *(u8*)(p+4) - 1; then a digit loop for (i = 0; i < *(u8*)(p+4); i++) *(u8*)(p+i+5) += 0x30. a1/a2 unused. Residue is 8B: retail emits a single early-return guard cmp r0,#0 / addle sp,#4 / pople / bxle (signed le) before the digit loop, mwcc emits ldrb+cmp with ble or an extra eq path (216B) or no separate return path (200B).
+
+=== addendum (2026-12-01): loop strength reduction wall (ov002 0x020882d4, ov002 0x02082034, ov004 0x0204cc48)
+Retail keeps the loop index in one register (lr) and forms every element address with a shifted-register add:
+`add r0, r6, r5, lsl #2`, `add r0, r4, lr, lsl #3`, `lsl r3, lr, #1`. Our build instead creates one running
+counter per stride (`add r5, r5, #4`, `add r6, r6, #8`, `add lr, lr, #2`), which costs extra callee-saved
+registers and a larger frame. Tried on all three without moving it: u8*/u16*/u32* bases, `i * 4` vs `(i << 2)`
+vs array indexing `b[i + 7]`, byte-offset vs split constants (0x1000 + 0x3e8), for-loop vs while-loop with the
+increment after the store, a separate value temp for the argument, and respell (all variants stay at the same
+size, 20+ differing slots). The 76 B ov002 0x020882d4 is the cheapest of the three to retry: it is only +4 B
+(80 vs 76) and its whole loop body is a load, a call, a store and an increment.
+
+=== addendum (2026-12-01): ov004 0x0204e8a4 near-miss, 64 B
+Best spelling `if (*(u32 *)(b + a0 * 0x220 + a1 * 0x88 + 0xf0) != 0) return (u32)(b + 0xf0 + a0 * 0x220 +
+a1 * 0x88); return 0;` is 64/64 with a single real difference: retail `add r0, r0, r2`, ours
+`add r0, r2, r0` in the load chain's second add. Reordering the terms (a1 first, or grouping the two products)
+makes it worse (20-22 slots), so only the commutative operand order of that one add is wrong.
