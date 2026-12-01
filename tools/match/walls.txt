@@ -523,7 +523,6 @@ arm9 0x02034594 116B func_02034594 -- init a {buf, n, 0} descriptor, hand it to 
 arm9 0x020366bc 116B func_020366bc -- bounded copy that tests the byte it just stored (retail reloa... L10887
 arm9 0x02036730 216B func_02036730 ` (216 B): hand-optimised word `strcpy` (`0x01010101`/`0x80808080`, f... L11317
 arm9 0x020376c4 80B func_020376c4 -- BCD digit increment, 80/80, one instruction out. Correct C: st... L8687
-arm9 0x02037718 112B func_02037718 -- table walk over p[5+idx], length p[4], tail test `(p[idx+4] &... L3821
 arm9 0x02037788 124B func_02037788 -- bit-run scanner over four word parameters copied to the stack L3785
 arm9 0x0203aeb8 12B func_0203aeb8 '12B' branches past its own extent; 02033c58 starts mid-function; 020... L397
 arm9 0x0203b2cc 8B func_0203b2cc cmp/bxeq fragment, falls through into the next unit L73
