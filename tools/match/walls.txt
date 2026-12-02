@@ -480,6 +480,10 @@ ov002 0x020b8144 244B func_ov002_020b8144 244B serve reset: base = data_ov002_02
 
 ov003 0x020a30b8 296B func_ov003_020a30b8 296B state machine over base=*(u8**)data_ov003_020eb720: guard on *(u16*)(base+0xba04), then s=*(u16*)(base+0x352) dispatching s<=2 / 3 / 4 into a/b/W comparisons; exact 296/296, residue is mwcc's if-conversion of the two `return 1` sites L13354
 
+arm9 0x02033e40 88B func_02033e40 88B func_02033e40 u64 wrapper over the 0x02033fd8 shim; the callee is typed as taking two by-value {u32,u32} structs (func_02033f40, f90, ef4 all matched from that signature), but this wrapper is 4B short: retail homes BOTH structs to the frame at sp+8/sp+0x10 at entry, mwcc only homes the one whose second word lands on the outgoing stack, keeping the other in the push {r0-r3} home. Local/array/volatile copies, compound literals, pointer params, u64 out, u32* out and a variadic callee prototype all compile back to the 80B shape (12 variants tried). L13501
+
+arm9 0x02033e98 92B func_02033e98 92B func_02033e98 same squeeze as 0x02033e40 with a u64 return: retail homes both by-value V2 params to the frame, mwcc keeps one in the argument home area, so every shape tried (local/array/volatile copy, pointer params, u64 out, u32* out, variadic callee) lands on 84B. L13504
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
