@@ -6899,3 +6899,20 @@ slots: mwcc copies the base into r1 before the `0x34` flag load (`mov r1, r5` /
 loop reload, the `for (;;) { if (!(f & 4)) break; ... }` rotation, a `u32 *fp`
 field pointer and the symbol-vs-local form of the final `0xd0` store all stay at
 148 B with the same head; parked again.
+
+## 2026-12-01 - sum order decides which term becomes the smull
+
+`arm9 0x0201a100` (288 B) is a Q12 affine-matrix multiply on a six-word struct,
+with an aliasing guard (`out == b` computes into a stack temporary and copies it
+back at the end). Two statement shapes compiled to the exact 288 bytes but the
+wrong multiply order: `acc = a[1]*b[2]; acc += a[0]*b[0];` and the same sum
+written with the high-index term first both emitted `smull` on `a[0]*b[0]`.
+Retail opens each element with `smull` on the *a[odd]*b[2]* term. Writing the
+whole element as one expression with the even-index term first,
+
+    d->m[0] = (s32)(((s64)a->m[0] * b->m[0] + (s64)a->m[1] * b->m[2]) >> 12);
+
+made mwcc initialise the 64-bit accumulator with the odd term, and the unit
+matched with zero relocations. When a 64-bit sum is split across `smull` and
+`smlal`, the accumulator's initial term is the last operand mwcc folds first,
+not the first one written.
