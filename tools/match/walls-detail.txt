@@ -13588,3 +13588,33 @@ for this unit. Variations tried: `result = 0` split, `ret` hoisted, `enabled`
 declared before `ret` (changes scheduling), and a 90 s permute (best 6 structural
 slots, cost 400, size exact). Not installed: 6 slots remain and `reg.py` would
 reject on the digest anyway.
+
+## 2026-12-02: arm9 0x0202d3f0 is NitroSDK CARDi_ReadBackupSyncCore (one-slot tie)
+
+`arm9 0x0202d3f0` (204 B) is the SDK's `CARDi_ReadBackupSyncCore()` from
+`build/cand/sdk/SDK20/NITRO SDK v2.0RC3/build/libraries/card/common/src/
+card_backup.c`: page the read through `p->backup_cache_page_buf[0x100]`, request
+`CARD_REQ_READ_BACKUP` (6) with retry 1, `MI_CpuCopy8` out, then advance
+`src`/`dst` and retire `len` until `p->len` is 0 and `CARDi_RequestTaskEnd(p)`.
+Every observable detail agrees: the 0x100 page in r7, command 6 in fp, the
+spilled retry count at `[sp]`, the three cmd stores at +0xc/+0x10/+0x14, the
+`break` on a failed request, and the tail call.
+
+Draft `build/cand/a9_2d3f0_a.c` compiles to **exactly 204 B** with retail's
+instruction sequence; the only residue is one preheader slot. Retail emits
+`mov r7,#0x100; mov fp,#6; mov r0,#1; str r0,[sp]` then `add r6,sl,#0x18` at
+0x20; mwcc emits the loop-invariant `&p->src` add at 0x10, ahead of the
+constants, and everything from 0x10 to 0x1c shifts one slot. The loop body,
+the `ldr sb,[sl,#0x20]`/`cmp #0x100`/`movhi` min, and the tail are byte-equal.
+
+Tried without moving the slot: all six orders of the three updates (each hoists
+its own first field add), `len` via `if`, `size`/`len` hoisted out of the loop,
+the min spelled with `sizeof` twice and with the literal, compound vs explicit
+assignment, comma expression, nested block, a `u32 *` pointer-local spelling
+(hoists all three adds to the prologue and reshuffles r4-r8/sb), `GC` `static`,
+`CARDiCommon *const p`, and a non-const `size`. A 200 s `permute.py --install`
+run found no candidate at all (its templates do not rewrite this body).
+
+The prebuilt object is not this source revision: `sdk.py arm9 0x0202d3f0 204`
+matches 64/204 bytes at `libcard.a(card_backup.o)+0x5c90` (Rom) / `+0x5d30`
+(Release). Not installed: one slot remains and `reg.py` would reject it.
