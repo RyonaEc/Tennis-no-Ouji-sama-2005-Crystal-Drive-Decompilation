@@ -13559,3 +13559,32 @@ Do not run `grind.py --commit` on this tree: its zero-score gate cannot tell
 recovered C from retail instructions copied back. Run `--lane queue` (no commit)
 or variable sweeps by hand, and treat any 2-4 instruction "win" its retry lane
 finds as transcription until proven otherwise.
+
+## 2026-12-02: arm9 0x02025710 is NitroSDK OSi_GetDeviceType (near-match from source)
+
+`arm9 0x02025710` (212 B) is `OSi_GetDeviceType()` from NitroSDK
+os_emulator.c: `lockId = (u16)OS_GetLockID()`, a `do { ret = OS_LOCK_ERROR;
+enabled = OS_DisableInterrupts(); if ((OS_ReadOwnerOfLockCartridge() &
+OSi_CURPROC_LOCKED_FLAG) || (ret = OS_TryLockCartridge(lockId)) ==
+OS_LOCK_SUCCESS) { result = (ROM[0] == "TNIN" && ROM[1] == "ODNE") ?
+OS_CONSOLE_DEV_CARTRIDGE : OS_CONSOLE_DEV_CARD; if (ret == OS_LOCK_SUCCESS) {
+OS_UnlockCartridge(lockId); checked = TRUE; } } OS_RestoreInterrupts(enabled);
+} while (!checked); return result;` — the "NINT"/"ENDO" header check, the
+lock-owner flag 0x40 and the console-type constants 0x01000000 / 0x02000000
+all appear in retail.
+
+The RC3 source (`build/cand/sdk/SDK20/NITRO SDK v2.0RC3/build/libraries/os/
+common/src/os_emulator.c`, rev 1.17) compiles to **exactly 212 B with retail's
+instruction order**. Residue is a three-register rotation only: retail keeps
+`lockId`/`ret`/`enabled` in r8/r7/r6, mwcc 1.2/b56 in r6/r8/r7, and the
+pc-relative pool slots for 0x027fffe8 sit 4 bytes apart. So the body is
+recovered; what is missing is the register-allocation tie, not semantics.
+
+The prebuilt archive object does not match: `sdk.py arm9 0x02025710 212` reports
+12/212 bytes at `libos.a(os_emulator.o)+0x19e0` (Rom) and `+0x1b00`
+(Release/TS), i.e. the archive was built from a different source revision than
+the source tree shipped in the same release, so no installable SDK object exists
+for this unit. Variations tried: `result = 0` split, `ret` hoisted, `enabled`
+declared before `ret` (changes scheduling), and a 90 s permute (best 6 structural
+slots, cost 400, size exact). Not installed: 6 slots remain and `reg.py` would
+reject on the digest anyway.

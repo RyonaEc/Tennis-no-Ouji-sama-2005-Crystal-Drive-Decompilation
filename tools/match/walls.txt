@@ -774,3 +774,5 @@ ov002 0x0208f38c 608B func_ov002_0208f38c 14-member 608B family, full decode + 6
 ov003 0x0204d814 464B func_ov003_0204d814 -- 36-case jump-table switch on the second parameter; case map decoded, 456/464, empty case-0 block and tail colour left L13395
 
 ov003 0x02081a8c 396B func_ov003_02081a8c -- decoded VRAM/table init: three nine-iteration loops, q = ip+0xb8dc, p = ip+0xc8dc, sign-extended tables at 0x020dd218/0x020dd248; 404/396, one live value short of retail's four saved registers L13443
+
+arm9 0x02025710 212B func_02025710 is NitroSDK os_emulator.c OSi_GetDeviceType (source: build/cand/sdk/SDK20/NITRO SDK v2.0RC3/build/libraries/os/common/src/os_emulator.c, rev 1.17). The SDK source compiles to exactly 212 B with the same instruction order; residue is only a three-register rotation (lockId/ret/enabled = r6/r8/r7 where retail has r8/r7/r6) plus pool-slot order. sdk.py's prebuilt object matches 12/212 at libos.a(os_emulator.o)+0x19e0 (Rom) and +0x1b00 (Release/TS), so the archive was built from a different source revision; no installable object. L13164
