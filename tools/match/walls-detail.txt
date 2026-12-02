@@ -13533,3 +13533,29 @@ parameter restructures the arms (164-196 B); `(u16)v`, `(v & 0xffff)` and
 An exact `asm void` transcription of the listing scores MATCH, but that is
 transcription, not recovered C (AGENTS.md), so it is not installable and the
 asmcheck ledger is unchanged.
+
+## 2026-12-02: `grind.py --commit` installs transcriptions of walled fragments
+
+`python tools/match/grind.py --lane all --commit --retry-slots 3` was run in the
+background (authorised standing permission: long jobs). Its retry lane "matched"
+two units that are already parked in `walls.txt`, by writing retail's instructions
+into an `asm void` body:
+
+- `arm9 0x0203b2cc` (8 B): `cmp r1,#0 / bxeq lr`, the non-returning
+  cmp/bxeq fragment that falls through into `func_0203b2d4` (wall L73).
+- `ov003 0x02050f2c` (16 B): `cmp r0,#0 / moveq r0,#0 / movne r0,#0 / bx lr`,
+  the degenerate both-paths-return-0 body (wall L241).
+
+Both objects are identical to retail *by construction*, so the ROM digest kept
+them and no byte gate rejects them; `asmcheck.py` also reported "nothing
+transcribed" for both, because it only inspects `asm void` bodies with >= 8
+instructions ("small blocks (a veneer, a single SWI) are not whole-body
+transcription"). A 2- or 4-instruction transcribed fragment is therefore
+invisible to every gate. Both units were reverted: sources deleted, both
+`delinks.txt` files restored, `configure.py ATOJ --no-extract`, `ninja sha1`
+OK at 2,104/3,806 (212,944 B), `t10.py --check arm9 ov003` ok.
+
+Do not run `grind.py --commit` on this tree: its zero-score gate cannot tell
+recovered C from retail instructions copied back. Run `--lane queue` (no commit)
+or variable sweeps by hand, and treat any 2-4 instruction "win" its retry lane
+finds as transcription until proven otherwise.
