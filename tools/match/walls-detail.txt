@@ -13618,3 +13618,27 @@ run found no candidate at all (its templates do not rewrite this body).
 The prebuilt object is not this source revision: `sdk.py arm9 0x0202d3f0 204`
 matches 64/204 bytes at `libcard.a(card_backup.o)+0x5c90` (Rom) / `+0x5d30`
 (Release). Not installed: one slot remains and `reg.py` would reject it.
+
+## 2026-12-02: arm9-side ov002 0x020bd5e8 decoded, register-only residue
+
+`ov002 0x020bd5e8` (172 B) is the per-entity sine placement routine
+(`ang = (s16)((a1 * 2 - 1) * -20)`, `g = *(u32 *)data_ov002_02102070`,
+`rec = g + a0 * 0x158`, `amp = (s8)(((u8)rec[0x2e6] / 2) * 2 - 1)`,
+`func_ov002_0204f770(amp << 18, (s16)(amp * ((ang << 8) / 360)) & 0xff, out)`
+with the `/360` via the `0xb60b60b7` magic number, then
+`func_ov002_02076a58(a0, out[0], out[1], out[2])`, tail call from a
+`push {r4, lr}` / `sub sp, #0x10` frame).
+
+Draft `build/cand/ov2_bd5e8_d.c` is **exact size 172 B with the loop-free body
+recovered**; the residue is register names only (retail keeps `a1*2-1` in r2, the
+u8 in r1, `ang` in lr and the sign shift in ip, mwcc swaps r1/r2/r3 and keeps
+`ang` in r2), plus the two known scheduling pairs (retail issues `lsl r3, r1, #1`
+before it loads `g`, and finishes `ang` before the amp shift pair).
+
+Tried: `ang` declared first (does not move it), a separate `u8 n`/`u32 n` for the
+halving (176 B or 168 B), the halving spelled `(v & ~1) - 1` / `(v >> 1 << 1) - 1`
+(folds to one `bic`, 4 B short), the division spelling `(v / 2) * 2 - 1` (matches
+retail's two-instruction `lsr`+`lsl`), a `s32 out[4]` local vs an `out` parameter
+(the local is required: retail builds the call arg as `add r2, sp, #0`), and the
+96% permutation run (240 s, 901 candidates, 120 declaration orders; best 10
+structural slots, no improvement). L13166
