@@ -5005,3 +5005,15 @@ src/arm9/func_020261d0.c:
 src/arm9/func_0202ce70.c:
     complete
     .text       start:0x0202ce70 end:0x0202cf10
+
+src/arm9/func_0202d9f4.c:
+    complete
+    .text       start:0x0202d9f4 end:0x0202da4c
+
+src/arm9/func_0202cfa4.c:
+    complete
+    .text       start:0x0202cfa4 end:0x0202cff8
+
+src/arm9/func_0202cf10.c:
+    complete
+    .text       start:0x0202cf10 end:0x0202cfa4

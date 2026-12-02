@@ -6870,3 +6870,32 @@ Still open after the same trick: `ov008 0x0204ef88` (284/284, three DMA calls
 schedule the channel constant before the size load) and `arm9 0x0201a8a4`
 (232/232, a *parameter* competes with a local, and parameters are born first, so
 the u32 form changes nothing).
+
+## 2026-12-01 - one variable for both the selector and the result
+
+`arm9 0x0202cf10` (148 B) sat at 148/148 with a single real residue for several
+passes: retail loads `*(u32 *)(base + 0x38)` into **r1** and compares that,
+while mwcc put it in **r0**, and every spelling of the switch (`switch (*p)`,
+named `mode`, `volatile`, goto chain, `if`/`else if`) kept r0. The body after
+the switch was already exact, including the `!=0` decrement, the `<0x1f` bump,
+the `add r0, r4, #0x3c` pair and the `0x34 |= 8` RMW.
+
+What moved it was deleting the separate selector local and reading the mode
+into the *same* variable the cases later assign the priority to:
+
+    u32 prio;
+    prio = *(u32 *)(base + 0x38);
+    switch (prio) { case 0x20: prio = func_02024f68(...); ... }
+
+With one live range instead of two, mwcc coloured it exactly like retail (r1,
+`ands r0, r1, #4` style for the flag test) and the unit matched. A scratch name
+that is only ever the switch operand is a different allocation problem from a
+name that the cases overwrite.
+
+`arm9 0x0202d0b0` (148 B, the sibling release path) is still open at 30 differing
+slots: mwcc copies the base into r1 before the `0x34` flag load (`mov r1, r5` /
+`ldr r0, [r1, #0x34]`) where retail loads straight into r1, and hoists
+`add r7, r5, #0xd4` above the branch. Reusing one variable for the flag and the
+loop reload, the `for (;;) { if (!(f & 4)) break; ... }` rotation, a `u32 *fp`
+field pointer and the symbol-vs-local form of the final `0xd0` store all stay at
+148 B with the same head; parked again.

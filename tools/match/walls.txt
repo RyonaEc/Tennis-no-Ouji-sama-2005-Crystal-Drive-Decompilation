@@ -450,7 +450,6 @@ ov002 0x0207b35c 148B func_ov002_0207b35c exact size and shape (gate on p[a0+0x5
 
 ov003 0x0205e770 148B func_ov003_0205e770 exact size; VCOUNT store, the 0x240 clear, the 0x1c += 0x80, the callback-or-0x5e228 choice and the 0x12 & 2 branch all match, but retail numbers the temporaries r1/r2/r0 where mwcc uses r0/r1 L13229
 
-arm9 0x0202cf10 148B func_0202cf10 exact size; the 0x20/0x21 switch, the !=0 decrement and the <0x1f bump, the priority set, the 0xd0 thread pointer, the 0x30 store and the 0x34 |= 8 all match; retail loads the switch value into r1 and materialises a0 first, mwcc uses r0 for the switch value L13232
 
 arm9 0x0202d0b0 148B func_0202d0b0 exact size; the acquire loop on 0x34 & 4, the |= 4, the state restore, the 0x28/0x2c clears, the 0xd0 copy and the tail call all match, but every temporary sits one register off (r1/r0 swaps) with and without the base local L13235
 
@@ -503,8 +502,6 @@ arm9 0x02024674 184B func_02024674 arm9 184B - alignment-padding cascade; 176-18
 arm9 0x0202497c 76B func_0202497c on b56: everything reproduces except that mwcc hoists the `data_0... L3497
 arm9 0x02027ffb ?B - 0, allocating the set bit in the first word (id 0x40+n) or second (0x... L8737
 arm9 0x0202a3a0 188B func_0202a3a0 -- slot fetch: `base = (a1 == 0) ? 0x0204ac04 : 0x0204ac0c;` the... L10955
-arm9 0x0202cfa4 84B func_0202cfa4 -- 92B. Main-thread loop: `s = func_02026350(); while (!(*(u32*)(... L8977
-arm9 0x0202d9f4 88B func_0202d9f4 -- `func_02026e2c(*(u32 *)(g + 0x24), 0x04100010, *(u32 *)(g + 0x1c) L10657
 arm9 0x0202f28c 312B func_0202f28c -- match guards (`func_0202e1cc(2, 7, 8)`, `func_02025c5c(p + 0x... L10681
 arm9 0x02032aa8 88B func_02032aa8 (2 unaligned L1315
 arm9 0x02032b00 48B func_02032b00 is a fragment). Those are unmatchable until symbols.txt is cleaned up... L397
