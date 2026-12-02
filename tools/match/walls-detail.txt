@@ -13739,3 +13739,22 @@ declaration sweep plus 1,198 candidates (and 1,966 with --temps) stops at
 structural 0 / cost 20 - i.e. the instruction stream is right and only the
 register differs - so this is the same colouring-tie class as the ov002
 families, not a folding problem.
+
+arm9 0x020376c4 UPDATE 2 - 20 of 21 instructions exact, one epilogue short
+The address-materialisation problem is solved: the `base + 2` access must go
+through a typed pointer local, not an inline cast.
+    s16 *q = (s16 *)(base + 2);
+    *q = *q + 1;
+reproduces retail's `add r1, r0, #2 / ldrsh / add / strh`, and the rest of the
+body then matches instruction for instruction, including the predicated
+`addlo/strblo/bxlo` first arm, the `strb r1, [r3], #-1` tail and the back edge
+(build/cand/f376c4.c, 84 B: retail 0x20376c4..0x2037710 is reproduced exactly).
+The only residue is a trailing `bx lr` (0x2037714) that mwcc appends as the
+function's fall-through epilogue; retail ends on the `b loop` and has none.
+Tried and rejected, every one still 84 B with that epilogue: `for (;;)`,
+`while (1)`, `do { } while (1)`, a backward `goto`, `continue;` as the last
+statement, wrapping the loop in `if (1)`, `while (p >= s || 1)`, and a non-void
+return type. A control that ends on an unconditional branch with no inner
+`return` (src/arm9/func_02024f20.c) does NOT get the epilogue, so the trigger is
+the inner `return`s themselves, and no spelling found so far removes it. This
+is a compiler-state wall, not a missing expression.
