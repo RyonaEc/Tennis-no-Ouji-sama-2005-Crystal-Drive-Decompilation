@@ -13669,3 +13669,23 @@ libos.a(os_thread.o)+0x6790 OS_InitThread, 252/384; the stackLo arm branches on 
 
 arm9 0x02032d00 func_02032d00
 PXI ring append: 192/180 at best; retail predicates the even/odd halfword merge off one shared load (ands/andeq/orreq, beq over the odd path) while mwcc branches both arms from every declaration/pointer spelling tried (build/cand/a9_32d00.c 220/180, a9_32d00b.c 192/180); remaining 12 B is branch layout, not a size or constant error
+
+ov002 0x0208f38c STATUS 2 - size-exact 608/608, 138 of 150 slots (14-member family)
+Four facts close the 600/608 gap; the first is already in notes/mwccarm-codegen.md:
+  * the `add r0, r0, #0` after 02053468 is `(s16)(u16)` on a `u32`-returning extern,
+    not a plain s16 cast;
+  * `u8 half = *(u8 *)(g + off + 0x2e6) / 2` gives retail's `lsr #1` AND its
+    `and r7, r3, #0xff` masking step - a shift spelling drops the mask;
+  * `dir = -(half * 2 - 1)` is the three-instruction spelling retail uses;
+  * func_ov002_02057068 takes TWELVE arguments: retail passes three zeros before
+    `half`. The eleven-parameter form is 4 B short, drops every spill offset by one
+    word (idx at sp+0x1c instead of sp+0x20) and gets the epilogue wrong.
+The rest is colouring only, two 2-cycles: retail keeps g in r8 and e(rec) in sl where
+b56 swaps them (g=sl, rec=r8), and retail keeps d in r6 while x reuses off's r4 where
+b56 puts d in r4 and x in r6. Tried and rejected - all pin the cycles in place:
+permuting the pointer declarations (g/off/sb/rec/p38/n), aliasing g through a `base`
+local, parenthesising rec, moving d5/v28 into declaration initializers (125 slots,
+worse), every temp declaration order (x/y/d/m/amp), and u32 vs s16 externs for
+0205bf64. The only local instruction difference left is retail's `mov r6, r0` saving
+d*dir just before the 0204f770 call with `and r1, r1, #0xff` ahead of it, where b56
+keeps the product in r5 and moves it at the call.
