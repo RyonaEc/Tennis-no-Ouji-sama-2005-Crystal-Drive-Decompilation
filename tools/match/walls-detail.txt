@@ -13642,3 +13642,24 @@ retail's two-instruction `lsr`+`lsl`), a `s32 out[4]` local vs an `out` paramete
 (the local is required: retail builds the call arg as `add r2, sp, #0`), and the
 96% permutation run (240 s, 901 candidates, 120 declaration orders; best 10
 structural slots, no improvement). L13166
+
+## 2026-12-02: data carving census for arm9 (7,654 B inaccessible, 8 B net loss)
+
+`carve_data.py list arm9` finds 13 unclaimed `.rodata` ranges (7,654 B, span
+8..2048) but `accept` drops all of them as **unaligned at one end**
+(`0x0203c0fa` etc.), and the linker pads a section start to 4, so they cannot be
+carved as-is. `gaps arm9 8` finds only 2 whole gaps (16 B):
+`0x02042774` and `0x02042a58`.
+
+`0x02042774` (8 B) was accepted and kept by the digest, but it contains
+`data_02042778`, which `data_020427d0.c` references as `(u32)&data_02042778`.
+`accept` rewrote that reference to the plain address `0x02042778` (the interior
+symbol is no longer exported inside the carved range), and objdiff then scored
+the `data_020427d0` unit below 100%: data went 630,724 -> 630,700 (-24 B) for the
++8 B carve, a net loss of 16 B. Restoring the symbol spelling while keeping the
+carve fails to link (the interior symbol is not exported), and `0x02042a58` is
+rejected by its own group bisection.
+Reverted: unit, delinks, `configure.py ATOJ`, digest `OK`, counts back to
+2,105 / 213,148. So the arm9 data census is this: no carvable byte outside a
+symbol reference until the delinker exports interior symbols (Phase 6).
+L13167
