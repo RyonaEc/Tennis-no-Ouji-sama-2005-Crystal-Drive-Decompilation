@@ -6916,3 +6916,31 @@ made mwcc initialise the 64-bit accumulator with the odd term, and the unit
 matched with zero relocations. When a 64-bit sum is split across `smull` and
 `smlal`, the accumulator's initial term is the last operand mwcc folds first,
 not the first one written.
+
+## 2026-12-01 - the dispatch shim and its wrappers
+
+`arm9 0x02033fd8` (256 B) is a varargs-shaped dispatch: `func_0203b6dc()`
+returns the handler table, `flags & 0xc00000` is filled from
+`func_0203b4e4(0, 0)` when empty, the handler is picked from
+`h + {4, 8, 0xc, 0x10, 0x14}` by `flags & 0x7c000000`, `func_02036500(2)`
+runs when the slot is null, and the call forwards `(out, v1, v2, flags)`.
+The prologue (`push {r0-r3}`) and the two-struct call shape only came out
+once the handler was typed as taking **two by-value `{u32,u32}` structs**
+(plus an out pointer and the flags word). Declaring the six words as six
+scalars gave 252/256 and spilled the wrong half of the arguments.
+
+Then the switch case bodies must be written in the order retail places them:
+`0x40000000, 0x04000000, 0x10000000, 0x20000000, 0x08000000`. Ascending
+order compiled to the same size but put the bodies in memory in a different
+order, so every branch target shifted by one case. With the retail order the
+whole unit matched.
+
+Three wrappers fell out of the same struct discovery, all matched first try
+once the callee signature was right:
+`func_02033f40` (80 B, `u64 (V2 v, u32 a2)`), `func_02033f90`
+(72 B, `u32 (u32 a0, u32 a1)` building `v.a = a0` only) and
+`func_02033ef4` (76 B, three scalars into two half-initialised structs).
+`func_02033e40` (88 B) and `func_02033e98` (92 B) take two structs *by
+value* and are still 4 B short: retail homes both structs to the frame at
+`sp+8..sp+0x18`, and neither a local copy, an array copy, a volatile copy
+nor pointer parameters reproduce the homing.
