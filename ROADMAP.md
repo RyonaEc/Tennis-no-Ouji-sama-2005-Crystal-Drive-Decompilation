@@ -156,21 +156,28 @@ unit. This phase needs no new tooling and no new lever - only queue time.
 
 ## Phase 2 - the last SDK residue
 
-Three unmatched arm9 units agree with a prebuilt NitroSDK 2.0 RC3 object:
+Two of the three arm9 units that agree with a prebuilt NitroSDK 2.0 RC3 object
+are now matched; the third is a wall:
 
-| Unit | Size | Agreement | SDK symbol |
-|---|---:|---:|---|
-| `arm9 0x0202c4dc` | 1,436 B | 0.966 | `RtcCommonCallback` |
-| `arm9 0x0202dea8` | 804 B | 0.942 | `WmReceiveFifo` |
-| `arm9 0x02025388` | 384 B | 0.885 | `OS_InitThread` |
+| Unit | Size | Agreement | SDK symbol | Status |
+|---|---:|---:|---|---|
+| `arm9 0x0202c4dc` | 1,436 B | 0.966 | `RtcCommonCallback` | matched |
+| `arm9 0x0202dea8` | 804 B | 0.942 | `WmReceiveFifo` | matched |
+| `arm9 0x02025388` | 384 B | 0.885 | `OS_InitThread` | wall (L13667) |
 
-2,624 B. Partial agreement is normal (retail has relocations applied). Two recipes
-are proven: transcribe the SDK's own `asm void` body with the offsets restated
-numerically (`src/arm9/func_0202564c.c` is `OS_SaveContext`), or restate the SDK
-header's structs at retail's offsets and compile the body unchanged
-(`FSi_SeekDirCommand`, `PM_SetBackLightAsync`). The one remaining *exact* hit,
-`MBi_calc_sendblock` at `0x0203b2cc`, is an 8-byte fragment with no body - it is
-parked, not winnable.
+`OS_InitThread` branches its launcher-stack arm on `OSi_SYS_STACKSIZE`, which is
+`((int)SDK_SYS_STACKSIZE)` - an absolute linker symbol the game's LCF resolved to
+0. Retail keeps both arms because the value is only known at link time; a 0
+constant folds the branch away and an `extern` becomes a symbol load, so no C
+spelling in this tree reproduces it - the same wall `OS_GetInitArenaHi`
+(`src/arm9/func_02025e48.c`) already documents. Everything else in the body is
+mapped, so the unit is one linker-symbol decision away from being winnable.
+
+The proven recipe is to restate the SDK header's structs at retail's offsets,
+with the bss statics spelled as the project's `data_` symbols, and compile the SDK
+body unchanged (`RtcCommonCallback`, `WmReceiveFifo`, `FSi_SeekDirCommand`,
+`PM_SetBackLightAsync`). The one remaining *exact* hit, `MBi_calc_sendblock` at
+`0x0203b2cc`, is an 8-byte fragment with no body - it is parked, not winnable.
 
 Criterion: installed by `reg.py` with the digest unchanged. A partial `sdk.py` hit
 is provenance, never a match.

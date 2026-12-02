@@ -13663,3 +13663,9 @@ Reverted: unit, delinks, `configure.py ATOJ`, digest `OK`, counts back to
 2,105 / 213,148. So the arm9 data census is this: no carvable byte outside a
 symbol reference until the delinker exports interior symbols (Phase 6).
 L13167
+
+arm9 0x02025388 func_02025388
+libos.a(os_thread.o)+0x6790 OS_InitThread, 252/384; the stackLo arm branches on OSi_SYS_STACKSIZE = ((int)SDK_SYS_STACKSIZE), an absolute linker symbol the game's LCF resolved to 0, so no C spelling in this tree keeps both arms (a 0 constant folds the branch away, an extern becomes a symbol load) - same wall src/arm9/func_02025e48.c documents for OS_GetInitArenaHi. Everything else in the body is mapped against the SDK source and the retail literals (thread-info entry loop + max_entry/irqDepth, launcher-thread state/next/id/priority/profiler, stack top/bottom and both 32-bit stack checkwords, current-thread pointer store, join queue clear, OS_SetSwitchThreadCallback(NULL), OS_CreateThread of the idle thread and its priority/state fixup), so the unit is one linker-symbol decision away from being winnable.
+
+arm9 0x02032d00 func_02032d00
+PXI ring append: 192/180 at best; retail predicates the even/odd halfword merge off one shared load (ands/andeq/orreq, beq over the odd path) while mwcc branches both arms from every declaration/pointer spelling tried (build/cand/a9_32d00.c 220/180, a9_32d00b.c 192/180); remaining 12 B is branch layout, not a size or constant error
