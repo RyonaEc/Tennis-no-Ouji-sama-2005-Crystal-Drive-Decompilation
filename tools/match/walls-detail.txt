@@ -13689,3 +13689,53 @@ worse), every temp declaration order (x/y/d/m/amp), and u32 vs s16 externs for
 0205bf64. The only local instruction difference left is retail's `mov r6, r0` saving
 d*dir just before the 0204f770 call with `and r1, r1, #0xff` ahead of it, where b56
 keeps the product in r5 and moves it at the call.
+
+ov002 0x0208f38c STATUS 3 - respell confirms the plateau
+`respell.py ov002 0x0208f38c 608 build/cand/f_8f38c_v5.c` (99 variants, 91
+non-compiling: declaration order, init/assign, compound assign, volatile,
+signed counters, statement order, dead pads) ranks the base shape first at
+608 B; the only other 608 B variants are base+vol2/vol4 and they are not
+cheaper. So the two colouring 2-cycles (g r8<->sl, d r6 vs x r4) are not
+reachable by respelling, and the family stays parked at 608/608 with 138 of
+150 slots equal.
+
+ov002 0x0208f860 STATUS 6 - call arity confirmed, skeleton graft rejected
+Retail's 02057068 call site here also takes TWELVE arguments, with two zeros
+before the -0x4074 mode: r3 = 0, [sp] = 0, [sp+4] = -0x4074, [sp+8] = half,
+[sp+0xc] = 0x42000000, [sp+0x10] = 9, [sp+0x14] = *e, [sp+0x18] = e+0x12c,
+[sp+0x1c] = a0 (build/cand/ov2_8f860_j.c already passes them).
+Negative results, so a later pass does not repeat them:
+  * rebuilding the unit on the byte-exact 0x0208f38c skeleton
+    (build/cand/f_8f860_v2.c, same prologue/angle block/epilogue) is WORSE:
+    724 B, 152 of 186 slots, against j.c's 744 B / 158 - the loop body and the
+    d/zz/m block need j.c's own ordering;
+  * naming d*dir (dd/amp) changes nothing (744/158): the value is already live
+    across 0204f770, so pressure does not rise and b56 still keeps d in r6;
+  * respell.py over 400 variants tops out at 752 B with 147 differing slots
+    (order11+vol10), and no variant matches.
+Residue stays the documented `half` [0x28] / `d` [0x2c] spill pair (j.c does
+spill both, but at different points and with different reload order).
+
+ov004 0x0204e8a4 STATUS 2 - operand order solved, one register left
+The note above says C folds the two multiplies; the shape below keeps two
+`mul`s and, with the pointer-chain, also fixes retail's add operand order:
+    u8 *base = *(u8 **)data_ov004_020690a8;
+    s32 o1 = a0 * 0x220;
+    s32 o2 = a1 * 0x88;
+    u8 *p = base + o1;
+    p = p + o2;
+    if (*(s32 *)(p + 0xf0) != 0)
+        return base + 0xf0 + o1 + o2;
+    return 0;
+That is 64 B and now emits `add r0, r0, r2` exactly where retail does; the
+spelling `base + o1 + o2 + 0xf0` alone made mwcc canonicalise it to
+`add r0, r2, r0`. What is left is ONE value's colour: retail materialises
+0x220 in r3 and multiplies into r3, b56 materialises it in r2 and multiplies
+into ip (`mov r2,#0x220 / mul ip,r0,r2 / mov r3,#0x88 / mul r2,r1,r3`).
+Tried, all byte-identical: o1/o2 declaration order, constant-first
+(0x220 * a0), (u32) casts, u32 locals, an `s32 o[2]` array, assignment
+instead of initialisers, and both statement orders. permute.py with the
+declaration sweep plus 1,198 candidates (and 1,966 with --temps) stops at
+structural 0 / cost 20 - i.e. the instruction stream is right and only the
+register differs - so this is the same colouring-tie class as the ov002
+families, not a folding problem.
