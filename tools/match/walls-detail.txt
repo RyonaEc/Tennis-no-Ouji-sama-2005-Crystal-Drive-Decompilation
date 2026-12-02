@@ -13503,3 +13503,33 @@ arm9 0x02033e40 func_02033e40
 
 arm9 0x02033e98 func_02033e98
 92B func_02033e98 same squeeze as 0x02033e40 with a u64 return: retail homes both by-value V2 params to the frame, mwcc keeps one in the argument home area, so every shape tried (local/array/volatile copy, pointer params, u64 out, u32* out, variadic callee) lands on 84B.
+
+## 2026-12-02: ov005 0x0204f340 / ov009 0x0204db84 (140 B x2) re-checked
+
+The "packed halfword lerp" blocker is confirmed unreachable from C from a new
+angle: retail's body reads the two halves of the **spilled fourth register
+argument** (`ldrsh r4,[sp,#0x1e]` / `ldrh r5,[sp,#0x1c]` after
+`push {r0-r3}; push {r4,r5,lr}; sub sp,#4`), i.e. the callee consumes its 4th
+parameter as a packed `{u16 lo; s16 hi;}` pair while also using r0 as the struct
+pointer (`ldrh r4,[r0]`, `ldrh ip,[r0+2]`, stores through r0/r0+2). No C
+signature produces that frame: the `push {r0-r3}` argument-home only appears for
+an aggregate parameter, and then the fields are read from the memory home, not
+from `ldrsh` of the register home.
+
+Best hand draft (u32 v, arms masking `(v & 0xff)`): 176/180 B, 8 structural
+slots, weighted cost 615. Three independent residuals:
+1. `idx`/`n` keep r5/r4 where retail has r4/r5.
+2. Retail zero-extends `v` with `lsl #16 / lsr #16` where the draft masks with
+   `and #0xff`.
+3. Retail's wait loop is test-first with an **unconditional** `strh` and a leading
+   `b` over the body; mwcc emits the rotated loop with a predicated `strhne`.
+
+Sweeps this session did not close any of the three: exhaustive declaration
+order (720 orders) plus a 120 s anneal (`permute.py`) left all 8 slots; a `u16`
+parameter restructures the arms (164-196 B); `(u16)v`, `(v & 0xffff)` and
+`(u16)(...)` masks fold or restructure; volatile condition/store in the loop and
+`do{}while` / `for(;;)` / empty-`for` loop spellings all stay at 176 B or grow.
+
+An exact `asm void` transcription of the listing scores MATCH, but that is
+transcription, not recovered C (AGENTS.md), so it is not installable and the
+asmcheck ledger is unchanged.
