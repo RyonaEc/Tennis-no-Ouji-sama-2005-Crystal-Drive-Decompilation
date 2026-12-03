@@ -6944,3 +6944,38 @@ once the callee signature was right:
 value* and are still 4 B short: retail homes both structs to the frame at
 `sp+8..sp+0x18`, and neither a local copy, an array copy, a volatile copy
 nor pointer parameters reproduce the homing.
+
+## 2026-12-03 - a folded constant needs a `volatile` local, and where it must sit
+
+Three units were parked on a constant that retail keeps in a frame slot and b56
+constant-propagates away. The lever that moves it is `volatile` on the *local*
+(not on the pointers, and not a struct initialiser).
+
+`arm9 0x020203b8` (348 B, display/VRAM init) carried the clearest signal: retail
+stores `0` to `[sp]`, loads it straight back into `r0` and passes it to
+`func_020048e8`, and its frame is `sub sp, #0xc`. Progression measured on the
+shared harness (size / differing slots):
+
+- plain `u32 zero = 0;` passed as the argument: 328/348, 67 slots - b56 folds it.
+- `volatile u32 zero = 0;` at function scope: **348/348, 52 slots** - the size
+  becomes exact for the first time, so the constant does live in the frame.
+- the same `volatile` declaration moved *inside* the `else` arm, immediately
+  before its first use: 344/348, 43 slots - closer in slots but 4 B short, so
+  retail's declaration is function-scoped, not block-scoped.
+- `extern volatile u32` on the mode global with no cached copy: 352/348, 71 slots.
+- branch arms swapped so the `func_02026934` arm falls through (retail's `beq`
+  jumps to the `func_020048e8` arm, so the source is `if (mode != -1) { DMA-arm }`):
+  348/348, **49 slots** - the best state, `build/cand/f_203b8e.c`.
+
+The same trick on `ov002 0x020817b4` (288 B, pointer-chain call loop) went the
+other way: `volatile u32 mode = 5;` gave 280 B with 41 slots where the plain
+local gave 280 B with 35, so a volatile local is *not* the answer there. What the
+two units share is only the folded-constant symptom; the frames differ.
+
+Still open, and now known not to be the lever: `ov002 0x02086afc` (624 B field
+transposition). Retail copies six adjacent 4-byte groups byte by byte; b56 fuses
+each into `ldr`+`str`. Explicit per-byte statements, `for (k < 4)` loops,
+`volatile u8 *` on both pointers with a `volatile u16` pair (all 484 B) and
+`#pragma pack(1)` 4-byte struct assignments (460 B) all fail to keep the bytes
+apart, so the blocker is neither loop unrolling nor the volatile qualifier nor
+alignment.
