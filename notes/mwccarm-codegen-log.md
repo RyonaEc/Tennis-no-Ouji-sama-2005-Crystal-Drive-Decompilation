@@ -6979,3 +6979,27 @@ each into `ldr`+`str`. Explicit per-byte statements, `for (k < 4)` loops,
 `#pragma pack(1)` 4-byte struct assignments (460 B) all fail to keep the bytes
 apart, so the blocker is neither loop unrolling nor the volatile qualifier nor
 alignment.
+
+## 2026-12-03 - the same block-scoped `volatile` fixes a size, not only a frame
+
+After the arm9 display init matched, the identical shape was tried on
+`ov002 0x020817b4` (288 B, four chained pointer derivations and an 8-argument
+call) which had been parked at 280/288 on the folded constant `5`:
+
+- `u32 mode = 5;` at function scope: 280/288, 35 slots - folded away.
+- `volatile u32 mode = 5;` at function scope: 280/288, 41 slots - the slot moved
+  but the size did not.
+- `volatile u32 mode = 5;` **inside a block around the inner `for (j < 3)` loop**:
+  **288/288, 32 slots** - the first exact size for this unit.
+
+So a block-scoped volatile local is the lever that puts a constant argument in the
+frame here too, and it changes the size rather than only the slot count. The
+remaining residue is small and entirely frame/colouring: retail's frame is
+`sub sp, #0x3c` with the inner counter's initialiser at `[sp+0x10]` and the
+constant at `[sp+0x14]`, while the candidate uses `#0x44` with those two slots
+swapped; moving the counter's declaration into the same block (288/288, 32) and
+widening the outer counter to `u32` (284/288, 62) both leave it there.
+
+The general shape, now measured on two units: when retail stores a constant to a
+frame slot and reloads it at a call site, the C is a `volatile` local declared
+in the enclosing block immediately before the use, one declaration per argument.
