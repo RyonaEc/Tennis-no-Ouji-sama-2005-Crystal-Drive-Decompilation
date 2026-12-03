@@ -7003,3 +7003,31 @@ widening the outer counter to `u32` (284/288, 62) both leave it there.
 The general shape, now measured on two units: when retail stores a constant to a
 frame slot and reloads it at a call site, the C is a `volatile` local declared
 in the enclosing block immediately before the use, one declaration per argument.
+
+## 2026-12-03 — argument-register `ldm` means a struct passed by value
+
+`arm9 0x0201d7c0` (124 B) ends with a call whose second and third arguments
+are loaded by `add r1, r6, #0x74` / `add r0, r6, #0x30` / `ldm r1, {r1, r2}`.
+Every two-word spelling (`f(p, *(u32 *)(q+0x74), *(u32 *)(q+0x78))`, a `u32 *`
+local indexed `rp[0]`/`rp[1]`, two named `u32` locals) produced `ldr`/`ldr`:
+124 B for the plain form, 128 B for the pointer local, 140 B for a struct
+copy. The match came from declaring the pair as a struct and passing it **by
+value**:
+
+    typedef struct { u32 a; u32 b; } Pair;
+    extern u32 func_02029980(u8 *p_file, Pair pr);
+    func_02029980(q + 0x30, *(Pair *)(q + 0x74));
+
+`ldm` into the argument registers is AAPCS copying a small by-value aggregate,
+not two independent loads. Check callee arity against it before trusting the
+declared prototype in `annotate.py`.
+
+Two related facts from the same batch:
+
+- `arm9 0x0201c0c4` taught that a predicated early return tells you the
+  parameter's signedness: retail emitted `addlt`, which only `s32 key` produces
+  (`u32` gives `addlo`). The key is stored with `strb` and compared as signed.
+- `arm9 0x020209c8` (124 B) came out of `respell.py` as `base+stmt6` only after
+  the NitroSDK search placed it in `libgx.a(gx_vramcnt.o)`; the SDK source
+  (`build/cand/sdk/SDK20/.../gx/src/gx_vramcnt.c`) supplied the shape, with
+  `lcdc` at +0 and the second bank field at +0x14 of `gGXState.vramCnt`.
