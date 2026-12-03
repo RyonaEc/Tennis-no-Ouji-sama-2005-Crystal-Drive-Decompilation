@@ -7031,3 +7031,33 @@ Two related facts from the same batch:
   the NitroSDK search placed it in `libgx.a(gx_vramcnt.o)`; the SDK source
   (`build/cand/sdk/SDK20/.../gx/src/gx_vramcnt.c`) supplied the shape, with
   `lcdc` at +0 and the second bank field at +0x14 of `gGXState.vramCnt`.
+
+## 2.22 The unaligned-byte read is spelled out in the source (2026-12-03)
+
+A unit that reads a byte at an address whose parity the source cannot prove emits
+`add r0, sp, #0` / `add r1, r0, #7` / `ands r0, r1, #1` / `ldrhne r0, [r1, #-1]` /
+`andne r0, r0, #0xff00` / `asrne r0, r0, #8` / `ldrheq r0, [r1]` / `andeq r0, r0, #0xff`
+- a halfword read with a parity test, not a byte read.
+
+The telling reading is that a *plain* `*(u8 *)p` never produces it, however the pointer is
+spelled: `p[7]`, `*(u8 *)((u8 *)&b + 7)`, a `u32 addr = (u32)&a0 + 7` cast, a `volatile`
+pointer, a by-value `u8[16]` struct parameter and an integer-typed address all fold to
+`ldrb r0, [sp, #7]` (or `[r0, #7]`), 20 B against retail's 48 B. The fold does *not* depend
+on alignment analysis; mwcc simply lowers `*p` to `ldrb` when the parity is provable.
+
+The idiom appears only when the source spells the parity test itself, as
+`func_02032c38` (already matched) does:
+
+    u8 *s = ...;
+    (((u32)s & 1) ? (((*(u16 *)(s - 1)) & 0xff00) >> 8)
+                  : ((*(u16 *)s) & 0xff))
+
+With that spelling the count is exact even when parity is provably 1: retail keeps the
+branch, so the C keeps it. `func_02032b00` (48 B) is `&a0 + 7` plus `& 0x80` in that
+shape; `func_02032aa8` (88 B) is the same pair of reads over offsets 6 and 7, and needs
+*two* pointer locals (`s = &a0 + 7`, `q = &a0 + 6`) - one shared base folds the second
+`add r0, sp, #0`/`add r1, r0, #6` pair and lands 4 B short (84 B). Both are matched.
+
+So: `add r0, sp, #0; add r1, r0, #K` with `#K` odd is not a wall, and the `push {r0,r1,r2,r3}`
+in front of it is "take the address of a parameter" (any of the four, even unused ones).
+Search this class with `grep ldrhne` over the disassembly dumps.
