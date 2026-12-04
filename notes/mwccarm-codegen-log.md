@@ -7983,3 +7983,18 @@ loop, `strlo` inside the zero loop), and mwcc will not produce that from the obv
 pointer-and-limit formulation. Worth revisiting with the post-increment idiom made explicit
 (`*cur++` on both the table cursor and the destination), which is where the extra fifty bytes come
 from.
+
+`arm9 0x02034594` (116 B: build a `{buf, cap, pos}` record on the stack, hand it and a callback
+`func_02034608` to `func_0203465c`, then either terminate at the returned length or, when the result
+did not fit, overwrite the last byte) reaches **116/116, exact size, first attempt**. Only two things
+differ, both scratch-register choices:
+
+1. Retail zeroes the record's third word through `ip` (`mov ip, #0` ... `str ip, [sp, #8]`); mwcc
+   uses `r2`.
+2. The overflow path: retail forms `buf + cap` and stores at `[r1, #-1]` (`addne r1, r5, r4;
+   movne r2, #0; strbne r2, [r1, #-1]`); mwcc forms `cap - 1` first (`subne r0, r4, #1;
+   strbne r1, [r5, r0]`). Writing it as a pointer (`u8 *p = a0 + a1; p[-1] = 0;`) does not change
+   that.
+
+Both are the negative-offset-fold variant of the addressing class: the same bytes, chosen differently.
+This is the closest thing in the batch to a match without being one.
