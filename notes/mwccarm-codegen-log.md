@@ -7998,3 +7998,10 @@ differ, both scratch-register choices:
 
 Both are the negative-offset-fold variant of the addressing class: the same bytes, chosen differently.
 This is the closest thing in the batch to a match without being one.
+
+(`ov004 0x0204fb74`, 124 B box-overlap test: `r = (u8)((*(u16 *)(a0 + 2) & 0x3f) << 2)`, then
+`dy = a1[5] - a2[1]`, `dx = a1[4] - a2[0]`, reject on `dy +- (r << 12)` and `dx +- (r << 12)` against
+zero and `a2[3]`/`a2[2]`) comes to **144/124** on the first draft - twenty bytes over, with mwcc
+reordering the mask/shift chain and the two delta loads against retail's. Not yet narrowed further;
+the radius expression's three masks (`and 0x3f`, `and 0xff`, `lsl #2`, `and 0xff`) are the likely
+source of the extra instructions and are worth re-spelling as a `u8` temp.)
