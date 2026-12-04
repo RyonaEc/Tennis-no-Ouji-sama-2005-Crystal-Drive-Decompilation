@@ -7211,3 +7211,25 @@ takes the low nibble (`& 0xff` then `& 0xf`), so that part is `(u8)*(u16 *)(base
 The second half is a `u64 >> (0x34 - i)` with a runtime amount; retail has the rotate loop that
 mwcc emits for it, so keep `v` a real `u64` and shift by the expression, never test a bit of a
 truncated 32-bit value.
+
+## 2026-12-04 - the parity fetch is a macro, not a u16 cast
+
+Retail's byte fetches in `func_02031e80` (`ands addr,#1` / `ldrhne [addr,#-1]` / `andne #0xff00` /
+`asrne #8` / `ldrheq [addr]` / `andeq #0xff`) are **not** what mwcc generates for
+`*(u16 *)((u8 *)p + i)`: that spelling emits a plain `ldrh` and the unit collapses to 168-172 B.
+The parity pair only appears when the source writes it out itself, so the original is a packed-byte
+accessor, spelled as a macro so it inlines:
+
+    #define BYTE_AT(p, i)         (((u32)((p) + (i)) & 1)              ? ((*(u16 *)((p) + (i) - 1) & 0xff00) >> 8)              : (*(u16 *)((p) + (i)) & 0xff))
+
+With that macro the function compiles to 212 B (retail 296) and the fetch block matches retail one
+instruction at a time. Written as a `static` helper instead of a macro, mwcc keeps it out of line
+(`bl` per fetch) and the unit is 204 B - so it must be a macro.
+
+Candidates: `build/cand/m_31e80.c` (212, macro + `u64` shifted by `0x34 - i`), `build/cand/w_31e80_-.c`
+(224, while-loop with the min in the test), `build/cand/x_31e80.c` (236, explicit
+`hi/lo` rotate loop written in the source). The 212-236 B spread against 296 B is the 64-bit shift:
+mwcc emits the branchless `lsr` + `cond orr` sequence for `v >> (0x34 - i)`, while retail has the
+generic one-bit rotate loop (`lsr/lsr/orr lsl#31/mov/add/cmp/blt`). The source-written rotate loop
+gets the nested-loop layout (236 B) but the counter colouring differs, so the remaining work is that
+loop's shape, not the fetch.
