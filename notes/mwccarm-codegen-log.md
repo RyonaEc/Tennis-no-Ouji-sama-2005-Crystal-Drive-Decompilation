@@ -7567,3 +7567,11 @@ slot. With that, `build/cand/ov2_8f860_g.c` (728/756, frame 0x44, full tail matc
 callee-saved pointer roles rotated by one) is the best draft after seven levers, and the remaining
 `r8`/`sl` swap has resisted every source-side spelling tried: `volatile` locals (win), flag split,
 base copy, pointer inlining, base-first read, and two declaration reorders (all no).
+
+Looked at what `respell`'s `stmtN` candidates actually are: they are all permutations of the
+function's statement groups (up to five), generated per declaration ordering. So the 9-slot best on
+`ov004 0x0205a7b4` was a *combination* of a declaration reorder and a statement swap, not a single
+lever. Applied alone, the first such swap (call `func_ov004_0204db88` before the `p+0x14` store) gives
+18 differing lines - still short of a match, but this tells the next pass exactly what to do: hold one
+declaration order and enumerate the `stmtN` swaps on it, i.e. run `respell.py` and then re-run it on the
+output it prefers, rather than trying levers one at a time.
