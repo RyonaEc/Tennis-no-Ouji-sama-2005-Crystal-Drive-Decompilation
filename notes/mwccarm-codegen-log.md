@@ -7522,3 +7522,12 @@ than the 728 B draft's shape, so size alone is not the goal here. The wall index
 unit (L12349: "13-member 756B family, decode + 732/756 candidate + spill inventory"), i.e. an earlier
 pass had a 732 B candidate, so the current 728 B draft is one small step *behind* that and the next
 pass should start from the 732 candidate rather than from scratch.
+
+Precise residual of the battle-calc draft: of the four callee-saved values, three already agree in
+role - `sb` (`base + 0x1824`), `sl` (`base + 0x2e4 + a0*0x158`) and `fp` (the `(1 - 2*(b >> 1))`
+sign) - and the only mismatch is that retail puts the **global base in `r8`** while the draft puts it
+in `sl` and shifts the other two up. Both are callee-saved, so this is allocation order, not
+liveness: retail makes the base the *first* callee-saved value (used at 0x018 and again at 0xfb20),
+the draft makes it the third. The lever to try next is to make the base the first long-lived value in
+the function body - declare it and touch it only through a named pointer before any other callee-saved
+candidate appears - then let `sb`/`sl` fall out behind it.
