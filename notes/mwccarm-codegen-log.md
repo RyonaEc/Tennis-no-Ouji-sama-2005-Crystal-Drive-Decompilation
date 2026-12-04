@@ -7348,3 +7348,12 @@ unit (L13327: "scene setup: memset, two 0x0400000a RMWs, a fourteen-argument fun
 call, then a 0x22c0 block; exact 372/372 both members, residue is 31 allocation slots"), so the
 missing `-0x10`/`s32` detail was the only part not written down before; the allocation itself is
 the wall.
+
+`ov004 0x0205a7b4` (104 B scene teardown) reaches its exact size immediately with the plain
+literal form: `p = *(u8 **)data_ov004_020690a0 + 0x13a8; if (*(u32 *)(p + 0x18) != 0) func_0200647c(0);
+*(u32 *)(p + 0x18) = 0; if (*(u32 *)(*(u32 *)(p + 4) + 0x10) == 0) return;
+if (*(u32 *)(p + 0x14) != 0) *(u32 *)(p + 0x14) = 0; func_ov004_0204db88(*(u32 *)(p + 4));`
+(`!= 0`/`if (x)` and a `u32 z = 0` local all give 104 B). Remainder is a pure r0/r1 swap: retail
+keeps the cleared zero in r0 and the loaded `p+4` in r1, mwcc the other way. `respell.py` improves it
+to **9 differing slots** with `base+stmt1` (statement order), its best over 122 variants, while `base`
+and `base+split` stay at 11. Wall index already carries it (L13223).
