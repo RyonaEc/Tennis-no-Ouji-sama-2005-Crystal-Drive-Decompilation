@@ -7357,3 +7357,11 @@ if (*(u32 *)(p + 0x14) != 0) *(u32 *)(p + 0x14) = 0; func_ov004_0204db88(*(u32 *
 keeps the cleared zero in r0 and the loaded `p+4` in r1, mwcc the other way. `respell.py` improves it
 to **9 differing slots** with `base+stmt1` (statement order), its best over 122 variants, while `base`
 and `base+split` stay at 11. Wall index already carries it (L13223).
+
+`ov003 0x020960a4` (120 B register writer): the plain form - `ip = *(u8 **)data_ov003_020eb720;
+r1 = ip + 0x8700; if (*(u16 *)(r1 + 0x36) >= 4) { <8 halfword stores at ip+0x8600+0xc0/0xc2,
+r1+0x18 (0x1f4, 0x1f9, 0x1f4) and ip+0x16> } *(u16 *)(ip + 0x8736) += 1; return 1;` - compiles to
+**exactly 120 B** with all eight stores in retail's order; the remainder is 16 register-name slots
+(retail keeps the pointer in r1, the constants in r3/r2 and the loads in r0; mwcc rotates r3/r1/r2/r0).
+`respell.py` reaches the same 120 B with 16 slots (base, split, vol1) and nothing better over 20
+variants. Wall index already carries it (L253, "all 8 stores reproduce; only the tail counter differs").
