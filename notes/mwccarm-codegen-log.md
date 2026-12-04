@@ -7707,3 +7707,13 @@ the SDK/source route contributes nothing further. The live queue in the 92-200 B
 ov002 `0x02082034`, `0x0207b494`, `0x0207ff34`, `0x0208322c`, `0x02062dbc`, `0x02078208`,
 `0x0205bee4`, `0x020617d0`, `0x02063874`; ov003 `0x02082220`, `0x020c806c`, `0x020960a4`;
 ov004 `0x02050068`, `0x0205a7b4`, `0x0204cc48`, `0x0204fb74`, `0x0204d8ec`, `0x0205ac30`).
+
+New unit valued: `ov002 0x02082034` (92 B) - copies four `s16` entries of
+`data_ov002_020fc6e4` selected by a byte at `base + 0x36ac + 0x24` into
+`func_ov002_020848a0() + i*8 + 0x3c6`. Writing the `0x36ac` as a separate `u32 off` local and
+adding it in its own statement (rather than folding it into the expression) compiles to **exactly
+92/92 bytes**. Two residues remain, both already known: mwcc folds `0x36ac` into `#0x3000` +
+`[r1, #0x6d0]` where retail pools it (`ldr r1, [pc] = 0x36ac`), and it strength-reduces the store's
+`i * 8` into `add ip, ip, #8` where retail keeps `add r1, r0, lr, lsl #3`. Loading `&data` early and
+putting the byte read inside the loop are both already right. The unit is therefore in the same class
+as `0x02080ca4`/`0x020882d4` and gets the same lever.
