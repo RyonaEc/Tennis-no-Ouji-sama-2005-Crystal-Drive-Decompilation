@@ -7542,3 +7542,10 @@ exchange *which* value is first used in the body: retail touches the base first 
 the entry-byte access as `*(u8 *)(base + a0*0x158 + 0x2e6)` before any derived pointer is what puts
 the base in r8. The draft already declares `base` first but reads it through `entry`, so mwcc sees the
 *derived* pointer as the long-lived value and rotates the roles.
+
+Tried inlining every derived pointer so `base` is the only long-lived pointer (the rotation lever from
+the previous entry): `build/cand/ov2_8f860_m.c` drops to **724 B** and loses the `0x44` frame again
+(`sub sp, sp, #0x3c`), with `var3` at 354 differing lines. So the derived `entry`/`sl`/`sb`/`p24`
+locals are load-bearing: they are what keeps the frame at 0x44, and inlining them is the wrong
+direction. `build/cand/ov2_8f860_g.c` (728 B, frame 0x44, three callee-saved roles rotated) remains
+the best draft, and the next lever must keep those locals while changing only which one is read first.
