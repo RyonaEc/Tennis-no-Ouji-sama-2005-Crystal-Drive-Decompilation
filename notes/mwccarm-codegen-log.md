@@ -8033,3 +8033,36 @@ consecutive arguments. That is what produces the argument-block spill (`str r0/r
 `r3` before the call. This is the family whose 92-byte member `0x02033e98` was parked earlier on a
 frame difference - the sibling-plus-both-words shape is the one that reproduces retail's frame, so
 `0x02033e98` is worth re-attempting with exactly this structure.
+
+**Installed `arm9 0x02033e98` (92 B)** - the parked wall at L13504 - minutes after the 88-byte sibling,
+by the same body with the result returned as a **`u64`** instead of a `V2`:
+
+```c
+u64 func_02033e98(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)
+{
+    V2 v1;
+    V2 v2;
+    u64 out;
+
+    v1.a = a0;
+    v1.b = a1;
+    v2.a = a2;
+    v2.b = a3;
+    func_02033fd8(&out, v1, v2, a4);
+    return out;
+}
+```
+
+The wall record said "same squeeze as 0x02033e40 with a u64 return: retail homes both by-value V2
+params to the frame, mwcc keeps one in the argument home area, so every shape tried ... lands on
+84B". That conclusion was right about u64 and wrong about the *signature*: the missing piece was the
+five separate `u32` parameters. Taking `V2 v1, V2 v2` as two by-value struct parameters - the natural
+reading of the prototype - gives 108 B; taking four `u32` scalars and packing them into two locals
+gives exactly retail's frame, because the scalar parameters are homed once and then reloaded with
+`ldm` into the by-value registers. Returning a `V2` instead gives 108 as well; returning `u64` gives
+the two `ldr` reloads retail has.
+
+So the family rule is: **scalar parameters + locals for the structs**, and the return type decides
+between 88 (`u32`, first word) and 92 (`u64`, both words). Both members are now installed, and
+`src/arm9/func_02033ef4.c` / `func_02033f40.c` show the third and fourth member shapes (fill only
+`.a`) for comparison.
