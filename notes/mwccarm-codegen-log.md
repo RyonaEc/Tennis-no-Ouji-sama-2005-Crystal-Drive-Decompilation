@@ -8135,3 +8135,13 @@ right, and what is still missing is the *second* frame tier: retail also pushes 
 i.e. it spills the pair and works from memory rather than from `r3`. So the remaining question is
 what makes mwcc spill a by-value struct parameter it could keep in a register - the 40-byte gap is
 all spill handling.
+
+The spill lever that works is a **local copy of the by-value parameter**: `P q = p;` and then
+reading `q.x`/`q.y` takes the unit to **exactly 140/140** (from 100 without the copy). Taking the
+parameter's address instead (`P *pp = &p;`) is the wrong lever - it optimises away to 128.
+
+So the shape is now complete on size and wrong only in *where* the pair is spilled: retail pushes
+`{r4, r5, lr}` and reads the halves straight out of the **argument home** (`[sp, #0x1c]`,
+`[sp, #0x1e]`), while mwcc copies them to a fresh local two words lower (`[sp, #0x14]`,
+`[sp, #0x16]`, via two `strh`) and keeps only `{lr}`. The 140-byte draft is the reference; the
+remaining difference is a frame-placement tie, the same family as `arm9 0x02018330`.
