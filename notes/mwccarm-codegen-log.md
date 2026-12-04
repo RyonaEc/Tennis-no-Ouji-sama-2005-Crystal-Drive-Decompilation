@@ -7591,3 +7591,15 @@ different prologue), declaration after `*p = 1` with or without braces, with `= 
 (84, only the dead `bx lr`), trailing `return;` (84), `do/while (1)` (84), label + `goto`
 (84), `*p = 0; p--` (80, fold). `vprobe` also shows `1.2/sp2` assembles to 80 B from the
 declaration-after shape, but with the fold and shifted tail, so it is not retail's build either.
+
+New best-shaped unit in the queue: `ov004 0x0204e8a4` (64 B, pointer getter - `base + a0*0x220 +
+a1*0x88 + 0xf0` if the word there is non-zero, else 0). Writing it as a `!= 0 ? ptr : 0` ternary
+(or the same as an if/else into a `ret` local, or with a separate `off` local) converges to
+**exactly 64/64 bytes with one instruction out**: retail's `add r0, r0, r2` at 0x01c versus mwcc's
+`add r0, r2, r0`, a pure commutative operand-order tie (both encode the same result, different
+bytes). The symbolic term order (`base + a0 * 0x220 + a1 * 0x88`, or with the two products
+swapped) and the if/else-versus-ternary choice do not move it; the if-conversion ordering is
+already right (`addne` chain before `moveq`, which the ternary form produces and the if/else form
+does not). The unit also needs `extern u8 data_ov004_020690a8[];` at the top or it does not compile
+at all, and the pool word at 0x03c shows the unapplied relocation in the object (dsd applies it to
+retail's bytes). Recorded as a formulation wall, one instruction from a match.
