@@ -7673,3 +7673,16 @@ whatever the loop form, and the difference in retail has to be in the *index its
 simple linear induction of the counter there, because retail computes `base + i * 4` twice and never
 carries it. The remaining hypothesis to test is a non-linear index: derive it from the call's result
 or from a second field rather than straight from the counter, so no induction can be formed.
+
+Two more negatives this pass, both recorded so they are not retried:
+
+- `ov004 0x0204d980` (range classifier, wall L3533): writing the flag as two locals (`u32 ok = 1;`
+  and `u32 f = 0;` with `f = ok` in the range and `return ok` twice) is still **folded** by mwcc to
+  52 B - it sees through the flag and emits the direct two-compare form. Retail's `mov r0, #1; mov
+  r2, #0; ... movls r2, r0; cmp r2, #0; bxne lr` therefore needs a value the compiler *cannot*
+  fold: a volatile/global flag, or one whose assignment crosses a call.
+- `ov002 0x020882d4`: a non-linear index (`(i + 1) * 4 - 4`) breaks the induction but blows the
+  unit up to **96 B**, so the non-linear-index hypothesis is worse than the linear one, not better.
+
+Net: both units stay parked with their recorded residues; the flag needs to be non-foldable, and the
+loops still need an index that mwcc cannot turn into a pointer induction without extra instructions.
