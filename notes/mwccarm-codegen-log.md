@@ -8096,3 +8096,16 @@ So the source must keep a single epilogue - the `if` body form is right in inten
 converts it. This is the if-conversion class again, in the direction where retail *branches* and
 mwcc predicates, i.e. the opposite of the `0x0207ff34` case where matching the signed comparison
 made retail's `gt` come out.
+
+`ov008 0x0204cc94` (140 B: append a three-word record at
+`base + 0x2516c + sel*0x300 + count*12`, refusing when the per-selector count reaches 0x40, then bump
+`((u32 *)(base + 0x25164))[sel]`) is **136/140** on the first draft. The body is right; the missing
+four bytes are **two separate loads of the selector byte**: retail does `ldrb r5, [r3]` for the count
+index and a second `ldrb r4, [r3]` for the record-pointer index (`add r3, r4, #0x40` once, then two
+loads from it), where mwcc common-subexpression-eliminates the pair into one load. Both reads are
+textually present in the candidate (`cnt[*(u8 *)(base + 0x40)]` and `*(u8 *)(base + 0x40) * 0x300`),
+so this is the compiler proving them equal across the whole body - the same "two reads must stay
+two" wall as `ov002 0x020101f8` (pointer reload) and `arm9 0x02018330` (argument spill).
+
+That makes this the fourth unit in the batch sitting exactly four bytes under target, all for the
+same reason: a load mwcc refuses to repeat.
