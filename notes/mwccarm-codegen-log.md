@@ -7084,3 +7084,21 @@ counted loop.
 Before parking a unit whose epilogue is branched rather than predicated, compile one variant at
 `-O4,s`: if it lands at the retail size with the branches in place, the unit is a
 `#pragma optimize_for_size` unit, not a wall.
+
+## 2026-12-04 (second) - the parked 0x02032be8 loop-entry wall was a pragma unit
+
+`0x02032be8` (80 B) sat in `walls.txt` as "mwcc emits a movs/bxeq early-exit copy where retail
+branches" - the classic unrotated-while shape. It is the same `#pragma optimize_for_size` class as
+`0x02032db4`: with the pragma in front of the function, mwcc emits retail's rotated loop
+(`b test` at the entry, body at the top, `cmp`/`bne` at the bottom) with no predicated exit, and
+the unit is byte-exact at 80 B. The source is the obvious one - `while (n != 0)` printing in
+16-byte chunks through `p->f10(p, data_02041f50, k)` with `k = min(n, 0x10)`.
+
+The neighbouring `0x020376c4` (BCD digit increment, also parked) does **not** flip with the
+pragma: plain and pragma builds both land at 80 B with retail's `add r1, r0, #2` / `ldrsh [r1]`
+materialisation replaced by a folded `ldrsh r1, [r0, #2]`, and the loop branch moves by 4. The
+wall note's list of spellings stands.
+
+So the pragma is not limited to exit predication: it also controls loop rotation, which makes the
+"unrotated while" wall class a `#pragma optimize_for_size` candidate. Re-try a parked rotated-loop
+wall with the pragma before spending iterations on its source shape.
