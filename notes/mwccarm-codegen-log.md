@@ -8109,3 +8109,10 @@ two" wall as `ov002 0x020101f8` (pointer reload) and `arm9 0x02018330` (argument
 
 That makes this the fourth unit in the batch sitting exactly four bytes under target, all for the
 same reason: a load mwcc refuses to repeat.
+
+Tried the obvious lever on that: declaring the selector byte `volatile u8 *slot` so the three reads
+cannot be merged. It does force the extra loads - and overshoots to **144/140**, one load too many,
+because `volatile` also stops the compiler folding the counter's read-modify-write. So the shape is
+bracketed from both sides (136 without, 144 with) and the answer needs exactly one of the three
+reads to be non-mergeable, which no spelling tried so far expresses. Recorded as measured; the
+non-volatile 136 B draft stays the reference.
