@@ -7737,3 +7737,16 @@ helper and returns. Extending it to our unit (five args: `v1 = {a0, a1}`, `v2 = 
 `push {r0, r1, r2, r3}` + `push {r4, lr}` + `sub sp, sp, #0x10` because taking a parameter's
 address forces the whole register argument block to be saved. The element-by-element form is 108 B,
 so the target is a spelling that takes the address of one parameter without saving all four.
+
+Found the family of `arm9 0x0203a2e0`: it is the same `func_0203b6d0()`-accessor family as three
+*already matched* units listed in `tools/match/handwritten.txt` as "NitroSDK source, provenance
+comment in the file" - `src/arm9/func_0203b4b0.c`, `func_0203b4e4.c`, `func_0203b50c.c`. Their
+comment says the whole argument block is saved across the accessor call (`stmdb sp!, {r0, r1, r2, ip,
+lr}`), which is exactly what retail's `push {r0, r1, r3, ip, lr}` does here. But `sdk.py` finds no
+byte match for `0x0203a2e0` in 509 SDK objects ("no leading 8 bytes agree"), so its provenance
+cannot be established from the archive the way those three could, and writing it as `asm void` would
+be transcribing retail rather than recovering SDK source. C spellings fail the frame: with
+`u32 func(u32 a0)` reading the accessor's word once and using `a0` only at the end, mwcc emits
+**68 B** (or 72 with a `volatile` accessor) and never saves the argument block, because nothing in
+the source keeps the register arguments live across the call. The target is therefore a C spelling
+that keeps the parameter live across `func_0203b6d0()` - realistically an address-taken parameter.
