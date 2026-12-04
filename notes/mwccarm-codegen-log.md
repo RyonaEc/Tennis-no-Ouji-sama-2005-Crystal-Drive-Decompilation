@@ -7575,3 +7575,19 @@ lever. Applied alone, the first such swap (call `func_ov004_0204db88` before the
 18 differing lines - still short of a match, but this tells the next pass exactly what to do: hold one
 declaration order and enumerate the `stmtN` swaps on it, i.e. run `respell.py` and then re-run it on the
 output it prefers, rather than trying levers one at a time.
+
+`arm9 0x020376c4` (BCD digit increment, wall L8706) got a sharper record this pass. The
+`return`-inside-if shape with the counter pointer materialised *after* `*p = 1` reproduces
+**20 of 21 instructions exactly** - the entire body, both returns, the pre-indexed
+`strb r1, [r3], #-1` and the back-branch - and the only divergence is a **dead trailing
+`bx lr`** at 0x050 that mwcc b56 emits whenever the `p == start` block declares the pointer or
+ends in `return`, making the unit 84 B instead of 80. The two spellings that do compile to
+exactly 80 B are the ones that inline the counter address (`*(s16 *)(base + 2) += 1`), and they
+instead fold `ldrsh/strh` to `[r0, #2]` where retail materialises `add r1, r0, #2`.
+
+So the residue is a *trade*: declaring the pointer removes the fold but adds the dead
+epilogue. Variants measured: inline counter (80, fold), declaration before the loop (84,
+different prologue), declaration after `*p = 1` with or without braces, with `= x + 1` or `+= 1`
+(84, only the dead `bx lr`), trailing `return;` (84), `do/while (1)` (84), label + `goto`
+(84), `*p = 0; p--` (80, fold). `vprobe` also shows `1.2/sp2` assembles to 80 B from the
+declaration-after shape, but with the fold and shifted tail, so it is not retail's build either.
