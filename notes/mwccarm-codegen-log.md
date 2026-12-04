@@ -7531,3 +7531,14 @@ liveness: retail makes the base the *first* callee-saved value (used at 0x018 an
 the draft makes it the third. The lever to try next is to make the base the first long-lived value in
 the function body - declare it and touch it only through a named pointer before any other callee-saved
 candidate appears - then let `sb`/`sl` fall out behind it.
+
+The battle-calc's callee-saved residue is a **rotation**, not a missing value: the draft has all four
+in the same set as retail (r8/sb/sl/fp) but shifted one slot - the draft's `base` sits in `sl`, its
+`sl` pointer (`base + 0x2e4 + a0*0x158`) in `sb`, and its `sb` pointer (`base + 0x1824`) in `r8`,
+where retail has base in `r8`, the sl pointer in `sl` and the sb pointer in `sb`. That is exactly the
+`push {r4-r8,sb,sl,fp,lr}` frame with the three pointer roles rotated by one, so the lever is to
+exchange *which* value is first used in the body: retail touches the base first (`add r1, r8, r2` at
+0x020 for the entry byte) and only then builds `r6 = r8 + 0x2e4` and `sb = r8 + 0x1824`, so writing
+the entry-byte access as `*(u8 *)(base + a0*0x158 + 0x2e6)` before any derived pointer is what puts
+the base in r8. The draft already declares `base` first but reads it through `entry`, so mwcc sees the
+*derived* pointer as the long-lived value and rotates the roles.
