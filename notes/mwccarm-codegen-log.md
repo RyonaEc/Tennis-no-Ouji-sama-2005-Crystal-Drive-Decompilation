@@ -7912,3 +7912,12 @@ is **116/128** in both spellings tried - early return and if/else chain. Retail 
 mwcc merges that block with the else-arm's identical `& ~0x8000000` instead, which is what makes the
 result twelve bytes short. Same class as `0x0205bee4`: two arms that do the same clear have to be
 made non-comparable for retail's duplicate to survive.
+
+`ov002 0x0207c630` (128 B bit-scanner: reject unless the mask `a2` overlaps both `a0` and `a1`,
+collect the set bits 0..8 into a local `u32[9]`, then return one of them chosen by
+`func_ov002_02062dbc(n)`) reaches **128/128, exact size, on the first attempt**. Residue is the
+register assignment of the two counters: retail runs the index in `lr` and the count in `r4` with the
+return value pre-zeroed in `r5` (`mov r5, #0; mov r4, r5`), mwcc swaps them (`r4` index, `r0`
+count). Adding a `u32 res = 0;` local to force the `r5` pre-zero does produce retail's head
+(`mov r5, #0` at +0x8) but costs eight bytes overall (136/128), so the plain local is the closer
+shape. Same register-colour class as `0x02062dbc`.
