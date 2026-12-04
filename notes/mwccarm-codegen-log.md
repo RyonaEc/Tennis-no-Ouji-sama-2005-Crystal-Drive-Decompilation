@@ -7830,3 +7830,18 @@ loop written as `for (i = 0; i < *(u16 *)buf; i++) { if (i >= 8) break; ... }`. 
 callee-saved register (`push {r4, r5, lr}`, `sub sp, #0x54`) where retail keeps only `r4` and runs the
 index in `lr` with the buffer address in `r2` and the zero in `ip` - so the residue is the loop's
 register budget, not the addressing.
+
+**Installed `ov002 0x020617d0` (128 B)** - a swap over the `base+0x94` byte array: find the two
+indices `i` in 0..3 where `*(u8 *)(base + 0x94 + i) >> 1 == a0`, then swap those two bytes. It had
+been parked at L6851 and needed exactly two things beyond the parked draft, both already in the
+playbook but worth naming together because they are independent:
+
+1. **`u16 i`** for the loop counter, which produces the `lsl #0x10` / `lsr #0x10` pair on `i++`.
+   A `u32` counter compiles to a plain `add`.
+2. **`u8 n`** for the second counter, which produces `and r3, r1, #0xff` after the increment.
+3. The shift had to be unsigned: `((u32)*(u8 *)(base + i + 0x94)) >> 1`. Without the cast the byte
+   promotes to `int` and mwcc emits `asr #1`, four bytes of encoding away from retail's `lsr #1` -
+   the same trap already recorded for `ov002 0x02068c78`.
+
+Everything else about the draft was right, including the local `u8 idx[2]` buffer (retail reads
+`[sp]` and `[sp + 1]`) and the three-step copy that keeps the first byte in a temporary.
