@@ -8005,3 +8005,31 @@ zero and `a2[3]`/`a2[2]`) comes to **144/124** on the first draft - twenty bytes
 reordering the mask/shift chain and the two delta loads against retail's. Not yet narrowed further;
 the radius expression's three masks (`and 0x3f`, `and 0xff`, `lsl #2`, `and 0xff`) are the likely
 source of the extra instructions and are worth re-spelling as a `u8` temp.)
+
+**Installed `arm9 0x02033e40` (88 B)** - a `V2` wrapper over `func_02033fd8`, matched on the first
+attempt by modelling it on the already-matched siblings `src/arm9/func_02033ef4.c` and
+`func_02033f40.c`:
+
+```c
+u32 func_02033e40(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)
+{
+    V2 v1;
+    V2 v2;
+    V2 out;
+
+    v1.a = a0;
+    v1.b = a1;
+    v2.a = a2;
+    v2.b = a3;
+    func_02033fd8(&out, v1, v2, a4);
+    return out.a;
+}
+```
+
+The difference from the siblings is the whole point: they fill only `.a` of each `V2` (leaving `.b`
+to whatever was in the register), while this one fills **both** words of both structs from four
+consecutive arguments. That is what produces the argument-block spill (`str r0/r1/r2/r3` into
+`sp+8..sp+0x14` plus the fifth argument into `sp+4`) and the two `ldm` reloads into `r1:r2` and
+`r3` before the call. This is the family whose 92-byte member `0x02033e98` was parked earlier on a
+frame difference - the sibling-plus-both-words shape is the one that reproduces retail's frame, so
+`0x02033e98` is worth re-attempting with exactly this structure.
