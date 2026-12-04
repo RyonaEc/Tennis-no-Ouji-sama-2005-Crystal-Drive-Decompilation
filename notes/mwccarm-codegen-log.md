@@ -7717,3 +7717,12 @@ adding it in its own statement (rather than folding it into the expression) comp
 `i * 8` into `add ip, ip, #8` where retail keeps `add r1, r0, lr, lsl #3`. Loading `&data` early and
 putting the byte read inside the loop are both already right. The unit is therefore in the same class
 as `0x02080ca4`/`0x020882d4` and gets the same lever.
+
+`ov002 0x02082034` measured over four more spellings, all 92/92: a `u32 off` local added in its own
+statement (92, but the loop still reduces), a `(u8 *)((u32)base + off)` cast (100, the cast
+re-materialises), `q = &q[off]` (92, same residues), and `s32 off` (92, same). Every one keeps the
+same two residues - `0x36ac` folded into `#0x3000` + `[r1, #0x6d0]` instead of pooled, and the
+store's `i * 8` strength-reduced into `add ip, ip, #8` instead of `add r1, r0, lr, lsl #3`. So the
+shared lever for `0x02082034`/`0x02080ca4`/`0x020882d4` is not reachable from the expression side
+either: it needs a construct where the scaled index survives and the constant is pooled, which no
+plain C spelling tested so far produces under b56.
