@@ -7631,3 +7631,11 @@ remaining difference is register naming: retail keeps four live values (base in 
 target also `r2`). Retail's `ip` base is the giveaway that the base is only pointwise live in the
 source, so the next spelling to try touches the base twice through direct expressions rather than
 through a `p` local.
+
+Confirmed the `0x02068c78` residue as a genuine register-allocation tie: with the byte unsigned,
+both a `p` local and the fully pointwise `base + a0*0x158 + 0x2e6` spelling (and a `q` built in two
+statements) produce the same code - base in `r3`, byte reusing `r2`, target in `r2`, 3 live values -
+where retail uses `ip`, `r3`, `r1`, 4 live values. Declaration order and formulation do not move it,
+so it is parked at 64/64 with that one naming difference. The two `ov002` loops likewise hold their
+strength-reduction residue under `!= 4` and reordered index spellings, so `i * 8`/`i * 4` being
+scaled in retail and accumulated in mwcc is the whole of their gap.
