@@ -7102,3 +7102,25 @@ wall note's list of spellings stands.
 So the pragma is not limited to exit predication: it also controls loop rotation, which makes the
 "unrotated while" wall class a `#pragma optimize_for_size` candidate. Re-try a parked rotated-loop
 wall with the pragma before spending iterations on its source shape.
+
+## 2026-12-04 - the pragma also changes constant-address pool loads
+
+`ov003 0x0208a320` (184 B tile-fill) is the third shape the pragma flips. Its wall records
+`build/cand/ov3_8a320.c` at 188 B / 47 diffs, and the whole residue is one hoist: b56 keeps the
+constant else-block address `data_ov003_020e6fe4` in r5 (`ldr r5,[pc]` then four `mov r0,r5`), while
+retail emits four separate `ldr r0,[pc,#...]` from the same pool slot. With
+`#pragma optimize_for_size on` in front of the function the candidate compiles to exactly 184 B and the
+`a0 == 0` arm becomes retail's four separate pool loads:
+
+    func_02025c94(g + a2[1], 0x20);   /* retail: ldr r0,[pc] / add r0,r5,r0 each time */
+    func_02023f7c(g + a2[1], a1 << 5, 0x20);
+    func_02025c94(g + a2[0], 0x200);
+    func_02023df8(g + a2[0], a1 << 9, 0x200);
+
+Only the else arm still differs: mwcc hoists the plain constant address into r5 there
+(`ldr r5,[pc,#0x40]` + `mov r0,r5`) because nothing aliases it, while retail reloads the pool word
+four times. The if arm is safe because its source pointer is `g + a2[i]`, which the calls can alias, so
+mwcc reloads `a2[i]`; the else arm needs an expression the compiler cannot fold into one constant -
+route it through the pointer argument, or write the else body as a separate helper so its addresses are
+not CSE'd. So the lever's ordering is: pragma first (it fixes size, predication, rotation and pool
+loads), then only the remaining residue is source work.
