@@ -7940,3 +7940,17 @@ because the index is still live in the tail after the loop - and then uses `r4` 
 mwcc instead uses `r6` for the pointer and keeps the index-derived offset in `r4`, which costs four
 bytes (an extra `lsl`) and drops the pre-check copy. Introducing an explicit `u32 id = a0;` local
 does not change the role assignment. Register-role class.
+
+`ov002 0x0207b494` (112 B: for `i` in 0..1, skip when `*(s32 *)(base + 0x3694 + i*4) <= 0`,
+otherwise when `*(u8 *)(base + 0x36a6 + i) == 1` clear that byte and clear bit 1 of
+`*(u32 *)(base + 0x38)`) is **124/112** in both spellings - pointer locals and fully folded inline
+offsets. The body is certain and the difference is the **register budget**: retail uses only scratch
+registers (`lr` for the block pointer, `r1` for the flag word, `ip` for the counter, `r2`/`r3` for
+temps) and therefore saves exactly `{lr}`, while mwcc claims `r4` and `r5` (`push {r4, r5, lr}`) and
+pays 12 bytes. There are no calls in this unit, so nothing forces callee-saved registers - this is a
+colouring choice, not pressure, and it is the same class as `0x0204cc48` (148/124, extra `r5`).
+
+`ov002 0x0207c630` re-confirmed at **128/128** with `respell` over 400 variants: best is 28
+differing slots (shorter, 120 B), so no spelling of the counter roles improves on the plain draft.
+Wall note L13169 already describes this as "one instruction left", naming the second guard's mask
+register; that remains accurate.
