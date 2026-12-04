@@ -7432,3 +7432,13 @@ skeleton, with every pool word resolved to a symbol:
 The draft must be written against these facts; the tail's 12-argument call and the two
 `_s32_div_f` results are the parts that need care, and each of the 13 family members differs only in
 the pool constants (0x158/0x2e4/0x2e6/0x1744/0x1824/0x157c/0x2d0000/0x30000/0x42000000/9/0x64).
+
+The first draft of `ov002 0x0208f860`'s operand region (`build/cand/ov2_8f860_b.c`) compiles: the
+prologue through the flag adjustment - `base = *(u8 **)data_ov002_02102070`, `entry = base + a0*0x158`,
+`b = *(u8 *)(entry + 0x2e6)`, `fp = (s8)((1 - 2*(b >> 1)) << 24 >> 24)`, `sl = base + 0x2e4 +
+a0*0x158`, `p24 = base + 0x1744 + a0*0x38`, `func_ov002_0205bf64()`, `func_02034148(-0x4074) +
+0x157c`, `*(s32 *)(sl + 0x128)`, `(s16)func_ov002_02053468()`, `func_0205bee4(0x1e, sl)` and the
+`sl+0x4c & 4` / `sl+0x50` bit-pair adjustment - is **308 B** as a fragment with a synthetic return
+(retail's corresponding region is 0x10c = 268 B, so the fragment's epilogue and the ternaries add
+about 40 B). The rest of the function is the `0xb60b60b7` division by 360, the `0x64`-turn loop
+against `0x30000`, two `_s32_div_f` results and the 12-argument `func_ov002_02057068` tail.
