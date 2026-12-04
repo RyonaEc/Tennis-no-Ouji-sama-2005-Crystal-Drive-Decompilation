@@ -7694,3 +7694,16 @@ two-local flag (52). mwcc removes the materialised flag in every case, whereas r
 `mov r0, #1; mov r2, #0; ... movls r2, r0; cmp r2, #0; bxne lr`. So the flag in retail's source is
 not a plain local at all - it must be a value the folder cannot see through (an argument, a field, or
 the result of a call), which no range-classifier spelling can express. Parked.
+
+Re-ran `sdkmap.py arm9` with the queue at 196 functions / 123,696 B: the SDK avenue is now
+**exhausted** - exactly **one** exact SDK hit remains, `0x0203b2cc` (8 B, `libmb/mb_parent.o`,
+`MBi_calc_sendblock`, sdk_size 112). It is a *delink fragment*, not a matchable unit: its whole body
+is `cmp r1, #0; bxeq lr`, so when `r1 != 0` it falls through into the next delinked function - the
+delink split one SDK routine at an 8-byte boundary. No standalone C can express that, and the
+delinks/size definitions are not ours to change. So every remaining unmatched unit is game code, and
+the SDK/source route contributes nothing further. The live queue in the 92-200 B band has ~30 units
+(arm9 `0x02033e98`, `0x0203a2e0`, `0x02032ecc`, `0x020049a0`, `0x02033014`, `0x020340d8`,
+`0x020123e0`, `0x02034594`, `0x020366bc`, `0x02018330`, `0x02037788`, `0x020183ac`;
+ov002 `0x02082034`, `0x0207b494`, `0x0207ff34`, `0x0208322c`, `0x02062dbc`, `0x02078208`,
+`0x0205bee4`, `0x020617d0`, `0x02063874`; ov003 `0x02082220`, `0x020c806c`, `0x020960a4`;
+ov004 `0x02050068`, `0x0205a7b4`, `0x0204cc48`, `0x0204fb74`, `0x0204d8ec`, `0x0205ac30`).
