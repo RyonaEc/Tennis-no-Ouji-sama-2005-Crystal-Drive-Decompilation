@@ -7374,3 +7374,61 @@ form 56 B, and a `d = dst; *dst++ = c; if (*d == 0)` form 72 B. The remainder is
 (`subs`/`strb`/`subs`/`bne`) and the `n == 0` early exit, both of which mwcc folds away from this
 shape; needs the exact `strncpy` the SDK ships in its own source, or a hand-written loop where `dst` is
 written through a saved alias before the pointer advances.
+
+## 2026-12-04 - the ov002 battle-calc family head, fully symbolised
+
+`ov002 0x0208f860` (756 B, the `13x756` famsurvey group) is a battle-damage calc. Its annotated
+skeleton, with every pool word resolved to a symbol:
+
+    push {r4-r8,sb,sl,fp,lr}; sub sp,sp,#0x44
+    r2 = a0 * 0x158
+    base = *(u8 **)data_ov002_02102070
+    entry = base + a0 * 0x158
+    b = *(u8 *)(entry + 0x2e6)
+    sl = base + 0x2e4 + a0 * 0x158          (the r6+r2 add)
+    p24 = base + 0x1744 + a0 * 0x38         (0x1744 constant + 0x38 mla)
+    sb = base + 0x1824
+    fp = (s8)((1 - 2 * (b >> 1)) << 24 >> 24)
+    [sp+0x28] = (b >> 1) & 0xff
+    r = func_ov002_0205bf64()
+    r6 = ((s16)(r - 0x14)) << 16
+    r4 = func_02034148(0xffffbf8c) + 0x157c   (i.e. -0x4074)
+    [sp+0x2c] = *(u32 *)(sl + 0x128)
+    r7 = (s16)func_ov002_02053468()
+    r0 = func_0205bee4(0x1e, sl)
+    if (*(u32 *)(sl + 0x4c) & 4)
+        { v = *(u8 *)(p24 + 8); if (v == 2) r7 += r0; if (v == 0) r7 -= r0; }
+    else
+        { w = *(u16 *)(sl + 0x50); if (w & 0x10) r7 += r0; if (w & 0x20) r7 -= r0; }
+    (r7 = (s16)r7 throughout)
+    x = (r7 << 8) / 360                      (0xb60b60b7 magic, add + asr #8)
+    r1 = fp * x                              ; r0 = [sp+0x2c] * fp
+    r1 = ((s16)r1) & 0xff
+    [sp+0x2c] = r0
+    func_ov002_0204f770(r0, r1, &[sp+0x34])
+    if ([sp+0x28] == 1) r5 = -r5
+    if ([sp+0x34] < 0) r6 = -r6
+    else if (*(s32 *)sb < 0) r6 = -r6
+    func_ov002_020532e4(r6, r5, ...)
+    [sp+0x30] = [sp+0x34] * ret
+    fp = r5 - *(u32 *)(sb + 4)
+    r1 = 0x2d0000 - *(u32 *)(sb + 8); if (r1 < 0) r1 = 0
+    r0 = ((r4 >> 8) << 1)
+    func_ov002_0204f6ac(r0 * (r1 >> 8))
+    r6 = ret << 8
+    r5 = _s32_div_f(r6, r4); r7 = 0
+    loop: (u16 counter up to 0x64)
+        r2 = r5 * r4 + r4; r1 = r5 * r6 + r6
+        r3 = (r5 + 1) * r2; r3 = (r3 + (u32)r3 >> 31) >> 1; r3 = -r3
+        r3 = r1 + r3 + *(u32 *)(sb + 8)
+        if (r3 > 0x30000) continue; else break
+    if (r5 <= 0) r5 = 0xa
+    [sp+0x34] = [sp+0x30] / r5
+    [sp+0x38] = fp / r5
+    then a 12-argument func_ov002_02057068(0, 0xffffbf8c-relative words, 0x42000000, 9,
+    *(u8 *)sl, *(u16 *)(sl + 0x12c), a0, [sp+0x34], [sp+0x38], [sp+0x3c]) and
+    func_ov002_020780f8, then *(u32 *)(base + 0x38) &= ~1.
+
+The draft must be written against these facts; the tail's 12-argument call and the two
+`_s32_div_f` results are the parts that need care, and each of the 13 family members differs only in
+the pool constants (0x158/0x2e4/0x2e6/0x1744/0x1824/0x157c/0x2d0000/0x30000/0x42000000/9/0x64).
