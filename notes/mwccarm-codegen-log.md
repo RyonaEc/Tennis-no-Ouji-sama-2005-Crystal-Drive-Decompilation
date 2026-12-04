@@ -7485,3 +7485,15 @@ keeps two values in memory that the draft keeps in registers - the candidates ar
 (the `s30`/`s34` cents), all of which the draft already stores. Making the `ptr24` a `u8 *` local
 used only once and the flag read from memory (`volatile`) is the next spelling to try; the register
 naming will follow the frame.
+
+The frame lever worked: `volatile` on the three stack-resident locals (`s30`, `s38`, `s3c`) takes the
+battle-calc draft from 720 to **728 B** and, more importantly, makes the `sub sp, sp, #0x3c` line
+disappear from the `var3` diff - retail's `0x44` frame is now reproduced. So the original kept those
+three values in memory across the calls, and `volatile` is the spelling that forces it.
+
+The remaining 28 B are the prologue's register naming and one folded expression: retail keeps the
+global base in `r8` (the draft uses `sl`) and the entry byte in `r4` (the draft uses `r5`), and
+retail writes the flag twice (`lsr/lsl/sub/rsb`) where mwcc folds `bic`. The tail is unchanged and
+still matched block for block. Next pass: give the base its own `u8 *` local that is live from the
+first load to the final `base+0x38` access, which is what makes retail choose the callee-saved `r8`,
+and write the flag as its own two statements.
