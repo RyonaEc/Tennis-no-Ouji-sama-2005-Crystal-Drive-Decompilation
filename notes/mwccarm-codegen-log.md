@@ -7275,3 +7275,20 @@ only if the `i++` is the last statement before the test.
 State: `z2_u64.c` / `z2_hi64.c` (276) are the best two candidates, `ge` (248) has the h/l rotate,
 `m_31e80.c` (212) has the branchless shift, `x_31e80.c` (236) has the bias-free loop. The remaining
 20 B are the sb/sl push pair and the two-instruction 64-bit mask test.
+
+## 2026-12-04 - copying a matched sibling's spelling reaches the exact size
+
+`ov004 0x02050068` (100 B) is the same instance-table walk as the already-matched
+`src/ov004/func_ov004_02050154.c`, and writing it in the sibling's own spelling -
+`for (i = 0; i < *(s32 *)p; i++)`, `*(u32 *)(p + 0xc) == *(u32 *)(((u32 *)(p + 0x20))[i] + 0x98)`,
+`((void (*)(void))*(u32 *)(p + 8))()`, `*(s32 *)(p + 0x18) = -1` - compiles to exactly 100 B
+with retail's instruction order, whereas the earlier `for`/`while`/`do` spellings that tested a
+*separate count local* were 112-124 B. The one operand that mattered was the count: retail's
+`ldr r2, [r4]` / `mov ip, #0` / `cmp r2, #0` / `ble` is the `for` header's pre-test over the
+re-read `*(s32 *)p`, not a hoisted local plus a guard.
+
+The 100 B form still misses by 11 slots, and all of them are register *names*:
+retail keeps count in r2, i in ip, p[0xc] in r3 and the loaded value and call target in r1,
+while mwcc assigns r1/r3/r2/r0. `respell.py` reaches the same 100 B with 11 slots (base) and
+nothing better, so `0x02050068` is the same register-tie wall as its sibling would be: the
+instruction sequence is identical, only the encoding differs.
