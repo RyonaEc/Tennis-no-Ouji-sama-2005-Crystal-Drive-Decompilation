@@ -7329,3 +7329,14 @@ last instruction is not the store order - it is one of the block's constant stor
 (`str r1,[sp,#8]` with r1 = 1 in retail vs a reload in the draft). Next lever on this unit is the
 reg.py install attempt itself: the digest decides, and `var3` cannot judge the arm9 `asm void`
 call slots here.
+
+Resolution of the last instruction on `ov004 0x020579c0`: it was **not** an instruction. Retail passes
+`mvn r1,#0xf` (= `-0x10`) to `func_ov004_02052464`, while the draft passed `0xfff0` and mwcc loaded it
+from the pool (`ldr r1,[pc,#0x34]`). With `-0x10` in the call and the third parameter declared `s32`
+so it is not masked, the draft compiles to **exactly 372 B** (`build/cand/ov4_579c0_j.c`/`k.c`/`l.c`).
+
+`reg.py` then answered `pref func_ov004_020579c0 variant #0 (bytes differ, no build)` and `miss`: it
+refuses at the *object* gate before linking, and the object still differs in 31 slots, all register
+names (retail `lr`/`r5`/`r3`/`ip` versus the draft's assignment) plus the `buf`/`zero` store order.
+So `ov004 0x020579c0` needs its register colouring before `reg.py` will even try - `var3` cannot judge
+it here because the `bl` relocations show as pc-relative placeholders on the draft side.
