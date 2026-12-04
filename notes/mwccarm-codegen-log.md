@@ -7622,3 +7622,12 @@ Three small `ov002` units were valued this pass, two of them new to the record:
 
 Common lever for the two loops: express the index so mwcc keeps scaled addressing instead of a
 second induction variable.
+
+`ov002 0x02068c78` lost its shift-direction residue: the byte must be **unsigned** (`u32 c =
+*(u8 *)(...)`), not `u8`, because a `u8` promotes to `int` and `c >> 1` then compiles to `asr`
+where retail has `lsr`. With that one change the unit is 64/64 in both spellings and the *only*
+remaining difference is register naming: retail keeps four live values (base in `ip`, `mla` result in
+`r2`, byte in `r3`, target in `r1`) while mwcc keeps three (base in `r3`, byte reusing `r2` and the
+target also `r2`). Retail's `ip` base is the giveaway that the base is only pointwise live in the
+source, so the next spelling to try touches the base twice through direct expressions rather than
+through a `p` local.
