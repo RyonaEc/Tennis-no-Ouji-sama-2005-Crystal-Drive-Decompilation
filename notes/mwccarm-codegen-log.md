@@ -8145,3 +8145,13 @@ So the shape is now complete on size and wrong only in *where* the pair is spill
 `[sp, #0x1e]`), while mwcc copies them to a fresh local two words lower (`[sp, #0x14]`,
 `[sp, #0x16]`, via two `strh`) and keeps only `{lr}`. The 140-byte draft is the reference; the
 remaining difference is a frame-placement tie, the same family as `arm9 0x02018330`.
+
+**Family confirmed:** `ov009 0x0204db84` and `ov003 0x02052160` are the same 140-byte function -
+identical skeleton, and the same candidate reproduces the same numbers on both (`P q = p;` gives
+**140/140** on each; without the local copy both give 100). So the packed-pair frame-placement tie is
+worth **280 B** across two overlays, and any spelling that fixes the spill site lands both at once.
+
+That makes two multi-member families now open, both at exact size and both blocked on frame
+placement rather than on missing C: this pair (280 B) and the threshold-rounder trio (288 B, blocked
+on identical-arm merging). Together they are 568 B behind two single compiler decisions, which is
+where the remaining medium-band value sits.
