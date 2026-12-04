@@ -7453,3 +7453,20 @@ the `0x2d0000` clamp and the `func_ov002_0204f6ac((clamp >> 8) * ((r4 >> 8) << 1
 `func_ov002_0204f6ac`/`ret << 8` pair, the `_s32_div_f`, the `0x64`-turn loop against `0x30000`,
 the two final divisions by `r5` (`0xa` when `r5 <= 0`) and the twelve-argument
 `func_ov002_02057068` tail with `func_ov002_020780f8` and the `base+0x38 &= ~1` clear.
+
+The battle-calc family head now has a **complete draft**: `build/cand/ov2_8f860_e.c` closes the
+whole function - the operand region, the flag pair, the `(r7 << 8) / 360` conversion, both `f770` /
+`532e4` calls, `s30 = s34 * ret`, `fp = r5 - *(u32 *)(sb + 4)`, the `0x2d0000` clamp,
+`func_ov002_0204f6ac((clamp >> 8) * ((r4 >> 8) << 1)) << 8`, the `_s32_div_f` seed, the
+`0x64`-turn loop with the running `r2 += r4` / `r1 += r6` sums and the `r1 - (r5 * r2) / 2 +
+*(s32 *)(sb + 8)` body against `0x30000`, the `r5 <= 0 -> 0xa` guard, the two final divisions, the
+twelve-argument `func_ov002_02057068` with its eight stack words (`0`, `-0x4074`, `flag`,
+`0x42000000`, `9`, `*(u8 *)sl`, `*(u16 *)(sl + 0x12c)`, `a0`), `func_ov002_020780f8()`, and the
+`*(s32 *)(base + 0x38) & ~1` clear-and-return.
+
+It compiles to **720 B against retail's 756** - 36 B (nine instructions) short. That is the first
+complete first draft of any of the ov002 families, and the concrete list of what the last nine
+instructions must be is: the loop's `s16` truncation of the running sums, the exact `r3` rounding
+expression (`(x + (u32)x >> 31) >> 1` is `/ 2`, which a plain `(r5 * r2) / 2` may already match), and
+the return value if retail does not actually return the masked word. Next pass runs `var3` on this
+draft to get the exact diff instead of counting bytes.
