@@ -7603,3 +7603,22 @@ already right (`addne` chain before `moveq`, which the ternary form produces and
 does not). The unit also needs `extern u8 data_ov004_020690a8[];` at the top or it does not compile
 at all, and the pool word at 0x03c shows the unapplied relocation in the object (dsd applies it to
 retail's bytes). Recorded as a formulation wall, one instruction from a match.
+
+Three small `ov002` units were valued this pass, two of them new to the record:
+
+- `ov002 0x02068c78` (64 B) - a three-byte select/state setter keyed on the shared
+  `data_ov002_02102070` base (`c = *(u8 *)(base + a0*0x158 + 0x2e6)`, then
+  `*(u8 *)(base + 0x1e6c + (c >> 1) + 0x680..0x684) = {1, a0, 5}`). It compiles to **exactly
+  64/64 bytes**. The residue is register naming plus one shift direction: retail keeps the base in
+  `ip` and the byte in `r3` (four live values) while mwcc reuses `r2` for both (three live values),
+  and my `c >> 1` came out `asr` where retail has `lsr`, so the byte must be *unsigned* and the base
+  its own local.
+- `ov002 0x02080ca4` (68 B) - copies four `s16` entries from `data_ov002_020fc68c` into
+  `*(s16 *)(func_020848a0() + i*8 + 0x3e6)`. mwcc strength-reduces `i * 8` into a *second*
+  induction variable (76 B) where retail keeps a single counter and scales with `lsl #3`.
+- `ov002 0x020882d4` (76 B) - the same pattern over two `u32` slots at `+0x1c`, clearing each to
+  `-1` after `func_02006504(i)` when it is set. Same strength-reduction residue (80 B), with the
+  extra registers `r7`/`r8` instead of retail's single `r5`.
+
+Common lever for the two loops: express the index so mwcc keeps scaled addressing instead of a
+second induction variable.
