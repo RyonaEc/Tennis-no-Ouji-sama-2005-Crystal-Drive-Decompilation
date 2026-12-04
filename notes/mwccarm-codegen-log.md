@@ -7061,3 +7061,26 @@ shape; `func_02032aa8` (88 B) is the same pair of reads over offsets 6 and 7, an
 So: `add r0, sp, #0; add r1, r0, #K` with `#K` odd is not a wall, and the `push {r0,r1,r2,r3}`
 in front of it is "take the address of a parameter" (any of the four, even unused ones).
 Search this class with `grep ldrhne` over the disassembly dumps.
+
+## 2026-12-04 - `#pragma optimize_for_size` reproduces the branch-based epilogue, arm9 0x02032db4
+
+`0x02032db4` (280 B, the ex-memory/display write path) matched everywhere except the exits:
+retail branches every early return to one shared `add sp,#0x10 / pop {r4..lr} / bx lr` epilogue,
+while every source shape under the default `-O4,p` predicates it (`addeq sp / popeq / bxeq`,
+300 B). The witness that this was a build setting and not a source shape: the same candidate
+compiled with `-O4,s` emits retail's branches and lands at 280 B with every instruction in
+place. `-O4,s` is not a per-unit option in this build, but the source can ask for it:
+`#pragma optimize_for_size on` in front of the function, with the build still at `-O4,p`, gives
+280 B and a byte-exact unit.
+
+Two details. A matching `#pragma optimize_for_size off` after the function changes the result
+back to 312 B, so the pragma is written without a closing `off` (there is only one function in
+that file). And the source is otherwise the usual spelling for this shape: a named base pointer
+`u8 *base = (u8 *)0x027fff60` (an array index folds the `+0x1c` into the pool word), a `u16 c`
+local for the unaligned byte read (it keeps the per-arm `and 0xff00 / asr 8` and `and 0xff` in r0
+and puts the separate `lsl 16 / lsr 16 / and 0xff` at the call), and `while (n--)` for the
+counted loop.
+
+Before parking a unit whose epilogue is branched rather than predicated, compile one variant at
+`-O4,s`: if it lands at the retail size with the branches in place, the unit is a
+`#pragma optimize_for_size` unit, not a wall.
