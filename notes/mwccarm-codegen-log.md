@@ -7313,3 +7313,11 @@ building the block, so the block's first two words are the *addresses* of those 
 spills it instead of folding it. Also note the call-site targets in the draft diff came out
 shifted (func_02026af4 and func_0200fd40 are arm9 `asm void` entries called from ov004), so check
 the relocations with `objcheck.py` before installing anything from this draft.
+
+Follow-up on `ov004 0x020579c0`: giving `func_ov004_02053a00` ten explicit block arguments
+(the two array addresses in words 0/1, then 1, 0, 2, 1, 0, 0, 1 and `r4 + 0x178`) takes the draft
+from 340 to **376 B** against retail's 372 - one instruction over. The remaining diff is the store
+order of the two `u16[2]` arrays (retail writes `buf` at sp+0x2c before `zero` at sp+0x28 and keeps
+`mov r0,#2` before the stores) and register names, plus the call-site targets: the arm9 `asm void`
+entries `func_02026af4` / `func_0200fd40` show as pc-relative in this standalone compile, so check
+them with `objcheck.py` once the unit is installed rather than trusting `var3` for those slots.
