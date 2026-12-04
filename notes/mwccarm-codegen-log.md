@@ -7256,3 +7256,22 @@ Two more pieces of `func_02031e80` from the disassembly, both worth keeping:
 remaining 48 B are the register colouring of the rotate (retail's `sb`/`sl` pair vs mwcc's `ip`/`r8`)
 and the two-register push difference. `build/cand/x_31e80.c` (236) is the same source without the
 `- 0x3fe` bias and with `acc = acc * 2 + bit` in one statement - keep both for the regalloc pass.
+
+## 2026-12-04 - the checksum's rotate is a 64-bit rotate: 276 B
+
+The rotate is `v = (v >> 1) | (v << 63)` on a real `u64`, not two `u32` halves updated in place:
+that form takes `build/cand/z2_u64.c` from 248 to **276 B** against retail's 296, and it is the
+first spelling whose inner loop is a *single* accumulator rotate instead of a pair of shifted
+variables. `build/cand/z2_hi64.c` (same size) tests `v & (1ULL << 32)` instead of `v & 1`, which is
+what produces retail's `and r5,lr,ip` / `mov lr,#0` / `and r6,sb,#1` / `cmp/cmpeq` pair: retail ANDs
+both halves of the 64-bit value with the masks (0, 1), i.e. a 64-bit `& (1 << 32)`, not a 32-bit
+`& 1` (which would give masks (1, 0)).
+
+Two more details from the same pass: `if (acc > 9)` lowers to `subhi` while retail has `cmp r0,#0xa`
+/ `subhs`, so the source is `if (acc >= 10) acc -= 10;`; and retail's outer counter increments at
+the loop end (`add r8,r8,#1` at 0x1f80, after the mod-10 step), which the `while` form reproduces
+only if the `i++` is the last statement before the test.
+
+State: `z2_u64.c` / `z2_hi64.c` (276) are the best two candidates, `ge` (248) has the h/l rotate,
+`m_31e80.c` (212) has the branchless shift, `x_31e80.c` (236) has the bias-free loop. The remaining
+20 B are the sb/sl push pair and the two-instruction 64-bit mask test.
