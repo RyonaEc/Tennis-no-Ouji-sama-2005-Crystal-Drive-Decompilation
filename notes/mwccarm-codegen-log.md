@@ -7904,3 +7904,11 @@ retail uses `r3`), the class the playbook already says to record and move on fro
 
 So all three units previously listed as "waiting on the 0x0203b2cc boundary" - `0x02062dbc`,
 `0x02063874`, `0x0207c630` - are writable now; only `0x02062dbc` has been attempted.
+
+`ov002 0x02063874` (128 B: clear bit 27 of `*(u32 *)(base + 0x1744 + a0*0x38 + 0x24)` when
+`*(u8 *)(base + a0 + 0x4bbc) == 2`, otherwise set or clear it by `func_ov002_02062dbc(0x100) < 8`)
+is **116/128** in both spellings tried - early return and if/else chain. Retail if-converts the
+`== 2` block completely, including the exit (`addeq`, `ldreq`, `biceq`, `streq`, `popeq`, `bxeq lr`);
+mwcc merges that block with the else-arm's identical `& ~0x8000000` instead, which is what makes the
+result twelve bytes short. Same class as `0x0205bee4`: two arms that do the same clear have to be
+made non-comparable for retail's duplicate to survive.
