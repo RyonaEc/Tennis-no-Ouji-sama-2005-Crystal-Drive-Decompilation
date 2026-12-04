@@ -7793,3 +7793,14 @@ Two levers made it match, both worth reusing:
 The body is: `n = *(u8 *)(p + a0 + 0x30) + a1`, forced to 3 when `*(u8 *)(base + 0x8d) == 2`, then
 clamped to 0..3 and stored back to the same byte - a select/difficulty step clamp over the
 `data_ov002_02102070` block at `+0x3654`.
+
+`ov002 0x0208322c` (120 B dispatch through four tables at `base+0x4f60..0x4f6c`) reaches exactly
+120/120 with both table shapes - `u16 *t2; t2[i]` (stride 2) and `*(u16 *)((u8 *)t2 + i * 4)`
+(stride 4, the one retail uses) - and both land on the residue already parked at L13178: retail
+materialises `0x14` into `ip` at entry and the `0` / `0x6400000` pair late, while mwcc hoists the
+zero pair first. Two more spellings measured, same constant-hoisting wall; the matched sibling
+`0x02082fb0` has the same table shape but no live arguments, which is why it does not hit this.
+
+`ov002 0x0207fe78` is not a unit: the queue entry starts 0x18 bytes into the body that ends with
+`pop {r4, r5, lr}` at `0x0207fe88`, so it is a delink boundary fragment of the caller, not its own
+function - worth fixing in the delinks before it wastes another pass.
