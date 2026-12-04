@@ -7768,3 +7768,12 @@ save - `push {r0, r1, r2, r3}`, `sub sp, sp, #4`, then `orreq`/`streq`/`ldreq`/`
 block. So `&a0` forces a spill slot where retail needs a register save: the remaining difference is
 the frame kind, and the condition inversion written into the playbook does not change it (the
 if/else form compiles identically). Inverting the test (`== 0` first) makes it 100 B and worse.
+
+Tried to reproduce retail's *register* save on `arm9 0x0203a2e0` by widening the signature to four
+parameters (`a0..a3`, the unused ones referenced): mwcc drops the unused arguments entirely and
+compiles to **68 B** with no save at all. So the `push {r0, r1, r3, ip, lr}` / `pop` pair is not
+reachable by declaring more parameters - the saved set has to come from values the source genuinely
+uses across the call. Together with the `&a0` result (spill slot, 96 B) this brackets the frame
+question: a plain parameter gives no save (68 B), an address-taken parameter gives a stack spill
+(96 B, exact size), and retail's register push needs a fourth construction that neither spelling
+produces. Recorded as measured, not assumed.
