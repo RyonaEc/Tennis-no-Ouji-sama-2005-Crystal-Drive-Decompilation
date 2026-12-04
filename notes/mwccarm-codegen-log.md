@@ -7497,3 +7497,10 @@ retail writes the flag twice (`lsr/lsl/sub/rsb`) where mwcc folds `bic`. The tai
 still matched block for block. Next pass: give the base its own `u8 *` local that is live from the
 first load to the final `base+0x38` access, which is what makes retail choose the callee-saved `r8`,
 and write the flag as its own two statements.
+
+Splitting the flag into named `half`/`dbl` locals keeps the battle-calc draft at 728 B but shifts
+*every* register in the function (`var3` goes from ~120 differing lines to 327), so the split is the
+wrong direction; `base0 = *(u8 **)...; base = base0;` also stays at 728 B and changes nothing. The
+best draft remains `build/cand/ov2_8f860_g.c` at **728/756** with the `0x44` frame reproduced, and
+its residue is the prologue's register choice (retail `r8` for the base, `r4` for the entry byte) and
+the folded `bic` for the flag.
