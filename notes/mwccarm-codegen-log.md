@@ -7686,3 +7686,11 @@ Two more negatives this pass, both recorded so they are not retried:
 
 Net: both units stay parked with their recorded residues; the flag needs to be non-foldable, and the
 loops still need an index that mwcc cannot turn into a pointer induction without extra instructions.
+
+`ov004 0x0204d980` (wall L3533) is now measured over four more spellings and all fold: a `volatile`
+flag (52 B, no store emitted - the volatile local was still folded), an `if/else if` chain (52), an
+inverted-branch assignment (`if (c < 0x81 || c > 0x9f) f = 0; else f = 1;`, 36), and the earlier
+two-local flag (52). mwcc removes the materialised flag in every case, whereas retail keeps
+`mov r0, #1; mov r2, #0; ... movls r2, r0; cmp r2, #0; bxne lr`. So the flag in retail's source is
+not a plain local at all - it must be a value the folder cannot see through (an argument, a field, or
+the result of a call), which no range-classifier spelling can express. Parked.
