@@ -7815,3 +7815,18 @@ spelled - `u8 *pb = base + 0x2e4` used once, the address inlined, or `u32 pb = (
 So this is the addressing-fold class, four bytes short, and the lever is a spelling that makes the
 intermediate address live on its own (the playbook's "give the address its own pointer variable"
 does not move it here because only one read uses it).
+
+`ov003 0x02082220` (96 B: pick a numerator/denominator by two thresholds, then
+`_s32_div_f(num * a1, den)` and truncate to `s16`) is **80/96**. Retail keeps the assignments in all
+three arms - `cmp #0x5a; movlt r3,#0x1e; movlt r2,#0x3c; blt L`, then `cmp #0xb4` with an if-converted
+`movlt`/`movge` pair that assigns the *same* two values in both arms. Writing the three arms in C
+gives mwcc a merge of the identical branches (one `movlt`/`movge` pair, 80 B): the arms have to be
+made non-comparable for the 96-byte shape to survive, and no spelling tried so far does that. The
+values are 30/60 with an `a1 < 0x5a` / `a1 < 0xb4` split, i.e. a tenths/second rounding helper.
+
+`ov004 0x0204cc48` (124 B: fill a 0x50-byte buffer, then for `i < buf[0]` and `i < 8` write a zero
+and `data_ov004_020682c4 + buf[i+1]*16` into `base + i*8 + 0x13e8 / +0x13ec`) is **148/124** with the
+loop written as `for (i = 0; i < *(u16 *)buf; i++) { if (i >= 8) break; ... }`. mwcc saves an extra
+callee-saved register (`push {r4, r5, lr}`, `sub sp, #0x54`) where retail keeps only `r4` and runs the
+index in `lr` with the buffer address in `r2` and the zero in `ip` - so the residue is the loop's
+register budget, not the addressing.
