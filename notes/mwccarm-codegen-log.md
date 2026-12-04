@@ -8126,3 +8126,12 @@ after `push {r0-r3}`, `push {r4, r5, lr}`, `sub sp, #4`, the two sources are `ld
 and `ldrsh r4, [sp, #0x1e]` - both inside the *fourth* argument's slot (`sp+0x1c` is `r3`). So the
 fourth parameter is a **packed pair of halfwords in one register**, not two separate arguments, and
 the unit must be written with that pair as a struct. That is the piece the first draft lacked.
+
+Confirmed the signature: writing the fourth parameter as `typedef struct { u16 x; s16 y; } P` and
+taking it **by value** produces retail's `push {r0, r1, r2, r3}` exactly (the `s16` half is what
+gives the `ldrsh` and the `u16` half the `ldrh`). That draft is 100/140 - the argument block is now
+right, and what is still missing is the *second* frame tier: retail also pushes `{r4, r5, lr}` and
+`sub sp, #4`, then re-reads both halves out of the homed argument slot (`[sp, #0x1c]`, `[sp, #0x1e]`),
+i.e. it spills the pair and works from memory rather than from `r3`. So the remaining question is
+what makes mwcc spill a by-value struct parameter it could keep in a register - the 40-byte gap is
+all spill handling.
