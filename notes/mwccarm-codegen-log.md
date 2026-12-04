@@ -7340,3 +7340,11 @@ refuses at the *object* gate before linking, and the object still differs in 31 
 names (retail `lr`/`r5`/`r3`/`ip` versus the draft's assignment) plus the `buf`/`zero` store order.
 So `ov004 0x020579c0` needs its register colouring before `reg.py` will even try - `var3` cannot judge
 it here because the `bl` relocations show as pc-relative placeholders on the draft side.
+
+`respell.py` on the exact `ov004 0x020579c0` source: 63 variants, 32 refused, best stays at
+**31 differing slots / 372 B** (`base`, `expand`, `split`, `vol2`, `vol3`, `vol4`) - no declaration
+order, split, expand or volatile variant changes the allocation. The wall index already carries this
+unit (L13327: "scene setup: memset, two 0x0400000a RMWs, a fourteen-argument func_ov004_02053a00
+call, then a 0x22c0 block; exact 372/372 both members, residue is 31 allocation slots"), so the
+missing `-0x10`/`s32` detail was the only part not written down before; the allocation itself is
+the wall.
