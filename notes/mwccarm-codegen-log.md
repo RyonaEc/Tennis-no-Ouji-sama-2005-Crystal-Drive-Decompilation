@@ -7876,3 +7876,31 @@ both (verified by running var3 on each). So the branch-merge residue at `0x02082
 units (192 B) once the three identical arms stop being foldable, which raises the value of solving
 that one shape considerably. Search for more members by running the same candidate against other
 `ov003` 96-byte entries before writing a new body.
+
+**Correction - calling a gap unit does not block a caller.** `ov002 0x02062dbc` was written off
+earlier in this log as blocked because it calls `func_0203b2cc`, the 8-byte fragment at the end of
+`_s32_div_f` (which is 0x20c bytes at 0x0203b0c0, ending exactly at 0x0203b2cc). That was wrong: a
+matched C unit may call a delinked gap - the gap keeps its assembly at the same address and the call
+resolves - and `var3` masks relocation bytes anyway. Written properly it comes to
+**124/124, exact size, on the first attempt**:
+
+```c
+    u8 *base = *(u8 **)&data_ov002_02102070;
+    u8 *cnt = (u8 *)(base + 0xc);
+    u64 r;
+
+    *(u32 *)(base + 8) = *(u32 *)(base + 8) * 1103515245 + 12345;
+    *cnt = *cnt + 1;
+    if (*cnt > 4)
+        *cnt = 0;
+    r = func_0203b2cc((*(u32 *)(base + 8) >> 16) >> (*cnt + 3), a0);
+    return (u32)(r >> 32) & 0xff;
+```
+
+The `u64` return is the key detail: retail reads `and r0, r1, #0xff` **after** the call, i.e. the
+*high* word of a 64-bit result, so the callee returns `u64` and the source shifts by 32. Residue is a
+pure register tie (`base` in `lr` where retail uses `r2`, and the `0x3039` constant in `r2` where
+retail uses `r3`), the class the playbook already says to record and move on from.
+
+So all three units previously listed as "waiting on the 0x0203b2cc boundary" - `0x02062dbc`,
+`0x02063874`, `0x0207c630` - are writable now; only `0x02062dbc` has been attempted.
