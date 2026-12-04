@@ -7470,3 +7470,18 @@ instructions must be is: the loop's `s16` truncation of the running sums, the ex
 expression (`(x + (u32)x >> 31) >> 1` is `/ 2`, which a plain `(r5 * r2) / 2` may already match), and
 the return value if retail does not actually return the masked word. Next pass runs `var3` on this
 draft to get the exact diff instead of counting bytes.
+
+`var3` on the complete battle-calc draft (`ov2_8f860_e.c`/`f.c`, 720/756) gives the exact remaining
+diff, and it is concentrated in the prologue, not the tail: retail reserves `0x44` of stack where the
+draft reserves `0x3c` (two spill slots fewer), retail keeps the global base in `r8` and the entry byte
+in `r4` where the draft uses `sl` and `r5`, and retail's `fp` is `(1 - 2*(b >> 1))` built from
+`lsr/lsl/sub/rsb` while mwcc folds the same value to `bic r4,r5,#1; rsb` even when the source writes
+`(b >> 1) << 1` in a named local. Every later block (`f770`, `532e4`, `f6ac`, the `0x64` loop, the
+12-argument `57068`) is present in both sides.
+
+So the next lever on this family head is the frame: retail's two extra stack slots mean the original
+keeps two values in memory that the draft keeps in registers - the candidates are `[sp+0x24]` (the
+`base + 0x1744 + a0*0x38` pointer), `[sp+0x28]` (the `(b >> 1) & 0xff` flag) and `[sp+0x30]`/`[sp+0x34]`
+(the `s30`/`s34` cents), all of which the draft already stores. Making the `ptr24` a `u8 *` local
+used only once and the flag read from memory (`volatile`) is the next spelling to try; the register
+naming will follow the frame.
