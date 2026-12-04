@@ -7124,3 +7124,20 @@ mwcc reloads `a2[i]`; the else arm needs an expression the compiler cannot fold 
 route it through the pointer argument, or write the else body as a separate helper so its addresses are
 not CSE'd. So the lever's ordering is: pragma first (it fixes size, predication, rotation and pool
 loads), then only the remaining residue is source work.
+
+## 2026-12-04 - two negative results worth keeping
+
+`ov002 0x02082034` (92 B strided s16 copy). The wall only records 92 (natural), 96 (byte read
+hoisted) and 112 (byte read inlined). A fourth spelling measures 100 B: writing the destination as
+`p + 0x3c6 + i * 8` and the source as `table + i * 2 + (*(u8 *)(*(u8 **)data + 0x36ac + 0x24) << 3)`
+makes mwcc fold `0x36ac + 0x24` into `+0x3000` then `[#0x6d0]` (retail keeps the pooled `add 0x36ac`
+and reads `[+0x24]` afterwards) and strength-reduce both indices into r5/r4 accumulators with a third
+r6 counter, which costs r5/r6 in the push and the two `add` increments. Splitting the base into its own
+pointer `q = *(u8 **)data + 0x36ac` does not stop the accumulators and costs more (108 B). So this
+wall is two residues at once: the folded base offset and the strength-reduced index pair.
+
+`ov003 0x02082220` (96 B, three identical arms) and its twins. Writing the three arms as `return`
+statements instead of assignments gives 100 B plain and 88 B with the pragma, so the pragma does
+tail-merge the returns, but neither reaches retail's three separate `mov` pairs plus the shared tail.
+The remaining duplicate for the parked form stays what the wall already records: an invisible
+difference in the else arm's two stores (all textually identical arms are merged into one branch pair).
