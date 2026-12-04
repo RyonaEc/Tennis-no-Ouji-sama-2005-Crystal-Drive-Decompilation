@@ -7969,3 +7969,17 @@ assignment order inside the arms (`num` before `den`) does not prevent the merge
 Until someone finds a spelling that keeps the arms distinct, these three are the best-understood
 wall in the queue: body known exactly, size known exactly, 16 bytes of pure branch structure apart,
 three units at a time.
+
+`arm9 0x020049a0` (112 B) is an autoload-style block copier over the `BuildInfo` table at
+`0x02004b00`: walk `[cur, end)` in triples `{dst, len, zeroLen}`, copy `len` bytes from
+`BuildInfo[2]` into `dst` a word at a time, zero `zeroLen` bytes after it, then zero the
+`[BuildInfo[3], BuildInfo[4])` range and tail-call `AutoloadCallback`. **`sdk.py` finds no exact hit**
+(best 8/112, `libos.a os_valarm.o` and `libmb.a mb_parent.o` share only the opening), so this is game
+code modelled on the SDK's autoload, not SDK object code - it cannot be sanctioned as `asm void`.
+
+The first C draft is **164/112**: retail keeps the whole thing in seven caller-saved registers with
+post-increment `ldr rX, [rY], #4` addressing throughout (`ldrmi`/`strmi` predicated inside the copy
+loop, `strlo` inside the zero loop), and mwcc will not produce that from the obvious
+pointer-and-limit formulation. Worth revisiting with the post-increment idiom made explicit
+(`*cur++` on both the table cursor and the destination), which is where the extra fifty bytes come
+from.
