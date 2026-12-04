@@ -7549,3 +7549,14 @@ the previous entry): `build/cand/ov2_8f860_m.c` drops to **724 B** and loses the
 locals are load-bearing: they are what keeps the frame at 0x44, and inlining them is the wrong
 direction. `build/cand/ov2_8f860_g.c` (728 B, frame 0x44, three callee-saved roles rotated) remains
 the best draft, and the next lever must keep those locals while changing only which one is read first.
+
+Reading the entry byte through `base` before the derived locals (`ov2_8f860_n.c`/`o.c`) keeps 728 B but
+pushes `var3` from ~120 to 327 differing lines, because the whole prologue re-colours. So the
+declaration order of `g` - base, entry, sl, sb, p24, then `b` - is the one that gives the smallest
+residue, and moving the base's first use earlier is the wrong direction too.
+
+Conclusion for this unit: `build/cand/ov2_8f860_g.c` at 728/756, frame 0x44, full tail matched, and
+three callee-saved pointer roles rotated by one slot, is the best draft after five levers
+(`volatile` locals: win; flag split, base copy, pointer inlining, base-first read: no win). The next
+lever should change *only* the role of the `r8` slot without moving any first use - e.g. give the
+`base + 0x1824` pointer its own early read and let the base's own last use move to the end.
