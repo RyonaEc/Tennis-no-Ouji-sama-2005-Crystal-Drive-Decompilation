@@ -7560,3 +7560,10 @@ three callee-saved pointer roles rotated by one slot, is the best draft after fi
 (`volatile` locals: win; flag split, base copy, pointer inlining, base-first read: no win). The next
 lever should change *only* the role of the `r8` slot without moving any first use - e.g. give the
 `base + 0x1824` pointer its own early read and let the base's own last use move to the end.
+
+Declaring the `base + 0x1824` pointer first (or before `sl`) keeps 728 B but re-colours the prologue
+too (`var3` 323 lines) and leaves the base in `sl`, so declaration order is not what decides the `r8`
+slot. With that, `build/cand/ov2_8f860_g.c` (728/756, frame 0x44, full tail matched, three
+callee-saved pointer roles rotated by one) is the best draft after seven levers, and the remaining
+`r8`/`sl` swap has resisted every source-side spelling tried: `volatile` locals (win), flag split,
+base copy, pointer inlining, base-first read, and two declaration reorders (all no).
