@@ -7954,3 +7954,18 @@ colouring choice, not pressure, and it is the same class as `0x0204cc48` (148/12
 differing slots (shorter, 120 B), so no spelling of the counter roles improves on the plain draft.
 Wall note L13169 already describes this as "one instruction left", naming the second guard's mask
 register; that remains accurate.
+
+**The threshold-rounding family has THREE members, not two.** `ov003 0x02082220`, `ov003 0x020c806c`
+and `ov005 0x0205ac30` are the same 96-byte function: identical instruction sequence, and the one
+candidate compiles to the same 80/96 with the same diff against all three (var3 run on each). One
+source shape is therefore worth **288 B**, the largest single prize identified in this batch.
+
+The body is: pick `num`/`den` as 0x3c/0x1e by the `a1 < 0x5a` / `a1 < 0xb4` split, bail when
+`den == 0`, then `num * a1 / den` through `_s32_div_f` truncated to `s16`. The blocker is that the
+three arms assign *identical* constants, so mwcc merges arms 2 and 3 into one `movlt`/`movge` pair
+(80 B) while retail keeps four separate predicated moves plus the `blt` (96 B). Swapping the
+assignment order inside the arms (`num` before `den`) does not prevent the merge - tried, still 80.
+
+Until someone finds a spelling that keeps the arms distinct, these three are the best-understood
+wall in the queue: body known exactly, size known exactly, 16 bytes of pure branch structure apart,
+three units at a time.
