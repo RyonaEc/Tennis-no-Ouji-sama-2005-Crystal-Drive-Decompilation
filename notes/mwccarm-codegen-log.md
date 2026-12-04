@@ -7657,3 +7657,11 @@ is *after* the call), i.e. mwcc carries the address across `func_02006504` where
 `q[i + 7]` without the separate-declaration split is 80 B. So the target for the next pass is a
 spelling where the store's address is not dominated by the load's - the two accesses must be
 independent expressions so the call kills the first one.
+
+The full code for the 72 B form shows mwcc did not carry the address at all - it strength-reduced the
+whole index into a *pointer induction* (`add r5, r5, #4` with `[r5, #0x1c]`), emitting one fewer
+`add` than retail's two `add r0, r6, r5, lsl #2`. So the gap on `0x020882d4` is not the expression
+but the *loop form*: with the same mwcc b56 retail kept scaled addressing and no induction, so the
+original loop must be shaped differently - a `do { } while` whose counter increments in a different
+place, or a counter that is also used for the call argument in a way mwcc cannot fold. That is the
+next lever for both `ov002` loops (`0x020882d4`, `0x02080ca4`), which share it.
