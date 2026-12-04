@@ -8085,3 +8085,14 @@ So the remaining work in these bands is bounded by exactly two things: delink bo
 repairing (`0x0203b2cc`, `0x0203aeb8`, `ov002 0x0207fe78`) and the identical-arm merge, which now
 accounts for four units (`ov003 0x02082220`, `ov003 0x020c806c`, `ov005 0x0205ac30`, and this 16-byte
 stub) and is worth 304 B.
+
+`arm9 0x02033014` (112 B: read `*(volatile u16 *)0x04000204`, hand it back through `a0[0]`, write
+`(v & 0xffe3) | 0xf` back to the register, call `func_02033170(1)`, and on success fill `a0[1]`,
+`a0[2]` and two more registers) is **116/112** in two spellings - early `return` and a plain `if`
+body. Everything matches except the guard's shape: retail emits a single `beq` to the **shared
+epilogue** (`beq 0x203306c`, then one `pop`/`bx lr`), while mwcc emits an if-converted early exit
+(`popeq {r4, lr}; bxeq lr`) and then a second copy of the epilogue, which is the extra four bytes.
+So the source must keep a single epilogue - the `if` body form is right in intent but mwcc still
+converts it. This is the if-conversion class again, in the direction where retail *branches* and
+mwcc predicates, i.e. the opposite of the `0x0207ff34` case where matching the signed comparison
+made retail's `gt` come out.
