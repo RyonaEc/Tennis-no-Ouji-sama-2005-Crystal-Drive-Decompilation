@@ -7504,3 +7504,14 @@ wrong direction; `base0 = *(u8 **)...; base = base0;` also stays at 728 B and ch
 best draft remains `build/cand/ov2_8f860_g.c` at **728/756** with the `0x44` frame reproduced, and
 its residue is the prologue's register choice (retail `r8` for the base, `r4` for the entry byte) and
 the folded `bic` for the flag.
+
+Searched the whole queue for byte-identical duplicates of an already-matched source unit (2,117
+source-backed units vs 1,677 queued, hashed at each address with `fastmatch.retail`): **zero hits**.
+So no queued unit can be installed by copying an existing `src/` file verbatim - every remaining
+unit needs its own constants even when its skeleton matches another, which is exactly why the
+`famsurvey` groups (identical skeleton, different pool words) must be matched one member at a time and
+then substituted per function, never copied.
+
+Reproduce it with: parse each `config/ATOJ/**/delinks.txt` for `src/<mod>/<name>.c:` headers followed
+by `.text start:.. end:..` (that yields the 2,117 matched), read the queue from
+`tools/match/true_fresh.txt`, and compare `sha1(retail(mod, addr, size))` per size.
