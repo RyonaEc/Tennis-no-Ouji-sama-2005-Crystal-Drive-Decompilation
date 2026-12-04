@@ -7759,3 +7759,12 @@ branch shape: mwcc if-converts the whole body (`orreq`, `streq`, `ldreq`, `mvneq
 live - which was the whole point - and the remaining difference is the if-conversion of the
 `v & 0x100` test, which the playbook says is inverted by writing the large branch first and the small
 one in the `else`.
+
+`arm9 0x0203a2e0` now has two 96/96 spellings (`&a0` read through `*ap` with an early return, and the
+same with an if/else into a `ret` local). Both reach exact size but both keep the *stack* form of the
+save - `push {r0, r1, r2, r3}`, `sub sp, sp, #4`, then `orreq`/`streq`/`ldreq`/`mvneq`/`addeq sp`/
+`ldmeq`/`bxeq lr` if-converted - whereas retail saves the *incoming* registers with
+`push {r0, r1, r3, ip, lr}` / `pop` around the accessor call and branches to an out-of-line second
+block. So `&a0` forces a spill slot where retail needs a register save: the remaining difference is
+the frame kind, and the condition inversion written into the playbook does not change it (the
+if/else form compiles identically). Inverting the test (`== 0` first) makes it 100 B and worse.
