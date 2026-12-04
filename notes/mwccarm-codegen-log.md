@@ -7845,3 +7845,13 @@ playbook but worth naming together because they are independent:
 
 Everything else about the draft was right, including the local `u8 idx[2]` buffer (retail reads
 `[sp]` and `[sp + 1]`) and the three-step copy that keeps the first byte in a temporary.
+
+`ov002 0x0205bee4` (128 B: derive a per-record byte, gate it on `a1[0xd1] == 0` and a
+`(p[2] + 0xd9) & 0xff > 1` test, clamp to 2, then return `a0 * (2 - n) / 2` as an `s16`) is
+**124/128**. mwcc if-converts the first arm to `movne r1, #0`; retail instead branches
+(`bne` to a block that does `mov r1, #0` then `b` to the merge), because its first arm assigns in a
+place the compiler keeps as a block. Four bytes, if-conversion class - the same lever as
+`ov002 0x0207ff34` in reverse, where the *signed* comparison changed which arm got predicated.
+
+`ov002 0x02062dbc` and `ov002 0x02063874` both call `func_0203b2cc`, the 8-byte unmatchable delink
+fragment, so neither can be completed before that boundary is fixed.
