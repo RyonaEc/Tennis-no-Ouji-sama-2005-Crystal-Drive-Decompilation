@@ -7162,3 +7162,23 @@ Two more walls measured on the pragma and unchanged by it:
   64 B, residue one commutative add (`add r0,r2,r0` where retail has `add r0,r0,r2`) plus the
   o1/o2/0x88 register colouring; mwcc interleaves the constant loads where retail sets both up
   before the two muls. A pointer-local form (`p = b + o1 + o2; return p + 0xf0`) folds to 48 B.
+
+## 2026-12-04 - two more walls advanced to their last remaining class
+
+`ov004 0x0204e8a4` (64 B strided getter) moved off the add encoding: writing the sum through an
+accumulator, `u8 *p = b + o1; p = p + o2;`, makes mwcc emit retail's `add r0,r0,r2` (the plain
+`b + o1 + o2` expression had produced the commutative `add r0,r2,r0`). What remains is the constant
+setup only: retail emits `mov r3,#0x220; mov r2,#0x88; mul r3,r0,r3; mul r2,r1,r2` (both constants
+live first, the mul results overwriting the constant registers), mwcc emits
+`mov r2,#0x220; mul ip,r0,r2; mov r3,#0x88; mul r2,r1,r3` (it reuses the dead 0x220 register for the
+second result, which forces the 0x88 load between the muls). Tried on top of the accumulator form:
+`u32 o1/o2` locals, one-line `= o1, o2`, separate assignment statements, a `c0/c1` constant-pair, and
+`respell.py` (4 variants, best 2 differing slots). So this is the register-allocation class.
+
+`ov004 0x0204d980` (60 B Shift-JIS lead test) is the *opposite* predication direction from the
+pragma. Our build always folds `if (hit) return 1; if (range) return 1;` to direct
+`movls r0,#1; bxls lr` pairs at 52 B. Retail keeps 1 in r0 and the hit flag in r2 from the top and
+returns through `bxne lr` / `bxls lr` without rematerialising. Tried: `s32 hit = 0` plus early
+returns; a hoisted `s32 res = 1` returned twice; `u32 res`; `res` assigned later; both range orders;
+a ternary chain. All 52 B. So this wall needs a source whose return value mwcc keeps in r0 across both
+tests - the value is `1` in both returns, and the compiler still rematerialises it per arm here.
