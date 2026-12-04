@@ -8116,3 +8116,13 @@ because `volatile` also stops the compiler folding the counter's read-modify-wri
 bracketed from both sides (136 without, 144 with) and the answer needs exactly one of the three
 reads to be non-mergeable, which no spelling tried so far expresses. Recorded as measured; the
 non-volatile 136 B draft stays the reference.
+
+`ov009 0x0204db84` (140 B) decoded but not yet close: it adds a delta pair into two packed
+halfword fields of the struct at `a0` - low byte of `a0[0]` from `(u16)(a2 - arg4)`, low nine bits of
+the halfword at `a0+2` from `(u16)(a1 - arg3)` - and bails when `a0` is null. The first draft is
+**108/140** because retail opens with `push {r0, r1, r2, r3}`, which means the source takes the
+address of an argument (or receives a struct by value). Decoding the frame settles the signature:
+after `push {r0-r3}`, `push {r4, r5, lr}`, `sub sp, #4`, the two sources are `ldrh r5, [sp, #0x1c]`
+and `ldrsh r4, [sp, #0x1e]` - both inside the *fourth* argument's slot (`sp+0x1c` is `r3`). So the
+fourth parameter is a **packed pair of halfwords in one register**, not two separate arguments, and
+the unit must be written with that pair as a struct. That is the piece the first draft lacked.
