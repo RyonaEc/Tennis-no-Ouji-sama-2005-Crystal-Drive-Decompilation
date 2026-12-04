@@ -7639,3 +7639,13 @@ where retail uses `ip`, `r3`, `r1`, 4 live values. Declaration order and formula
 so it is parked at 64/64 with that one naming difference. The two `ov002` loops likewise hold their
 strength-reduction residue under `!= 4` and reordered index spellings, so `i * 8`/`i * 4` being
 scaled in retail and accumulated in mwcc is the whole of their gap.
+
+The strength-reduction gap on `ov002 0x020882d4` has two measured edges now, and neither is the
+match: the `u8 *` spelling (`base + i * 4 + 0x1c`) is **80 B**, 4 over, because mwcc duplicates the
+induction (`add r6, r6, #4`); a typed field pointer (`u32 *q = (u32 *)(base + 0x1c); q[i]`) is
+**72 B**, 4 too *short*, because mwcc materialises `base + 0x1c` once (`add r6, r0, #0x1c`) and then
+uses two scaled addressing modes, where retail recomputes `base + i * 4` twice (`add r0, r6, r5,
+lsl #2`) and folds `+0x1c` into both load and store. `q[i + 7]` on a `u32 *` of the base is worse
+(80 B, needs a stack frame and an extra `r7`). So the target spelling computes the *indexed* address
+twice and keeps `base` (not `base + 0x1c`) as the long-lived pointer - the same shape as
+`0x02080ca4`, where retail also scales `i * 8` with `lsl #3` and adds `#0x300` afterwards.
