@@ -7182,3 +7182,32 @@ returns through `bxne lr` / `bxls lr` without rematerialising. Tried: `s32 hit =
 returns; a hoisted `s32 res = 1` returned twice; `u32 res`; `res` assigned later; both range orders;
 a ternary chain. All 52 B. So this wall needs a source whose return value mwcc keeps in r0 across both
 tests - the value is `1` in both returns, and the compiler still rematerialises it per arm here.
+
+## 2026-12-04 - Ghidra unblocks the arm9 296 B checksum (func_02031e80)
+
+The parked "packed-nibble / 64-bit" wall had no source shape. Ghidra (`dump7.bat`, project
+ATOJ9, `-noanalysis`, dump_decomp.py) gives it: it is a **mod-10 checksum over six bytes**, and the
+trick that parked it is that the bytes are fetched through *unaligned `u16` reads*:
+
+    len = func_02032aa8(a0, a1);                       /* ((byte[7] & 0x7f) << 4) + (byte[6] >> 4) */
+    hi  = ((u8)*(u16 *)(base + 6) & 0xf) | 0x10;       /* base = (u8 *)&a0 */
+    v   = hi;                                          /* 56-bit value in a u64 */
+    for (i = 5; i >= 0; i--)
+        v = (v << 8) | (u8)*(u16 *)(base + i);
+    if (len > 0x35) len = 0x35;
+    acc = 0;
+    for (i = 0; i < len; i++) {
+        acc = acc * 2 + (v >> (0x34 - i) & 1);
+        if (acc > 9) acc -= 10;
+    }
+
+Ghidra shows retail's byte fetches as the aligned-halfword + mask/shift pair
+(`ands r,addr,#1` / `ldrhne [addr,#-1]` / `andne #0xff00` / `asrne #8` / `ldrheq [addr]` / `andeq
+#0xff`), i.e. mwcc's lowering of an **unaligned halfword load**: the source really reads
+`*(u16 *)((u8 *)&a0 + i)` and truncates to `u8`. Writing `p[i]` on a `u8 *` emits a plain `ldrb`
+instead and the unit collapses to 168-172 B against retail's 296 B. The byte offset +6 read also
+takes the low nibble (`& 0xff` then `& 0xf`), so that part is `(u8)*(u16 *)(base + 6) & 0xf`.
+
+The second half is a `u64 >> (0x34 - i)` with a runtime amount; retail has the rotate loop that
+mwcc emits for it, so keep `v` a real `u64` and shift by the expression, never test a bit of a
+truncated 32-bit value.
