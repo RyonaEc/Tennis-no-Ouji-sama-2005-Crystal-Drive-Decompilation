@@ -7649,3 +7649,11 @@ lsl #2`) and folds `+0x1c` into both load and store. `q[i + 7]` on a `u32 *` of 
 (80 B, needs a stack frame and an extra `r7`). So the target spelling computes the *indexed* address
 twice and keeps `base` (not `base + 0x1c`) as the long-lived pointer - the same shape as
 `0x02080ca4`, where retail also scales `i * 8` with `lsl #3` and adds `#0x300` afterwards.
+
+Spelling the indexed address explicitly - `*(u32 *)((u8 *)(q + i) + 0x1c)` with `q = (u32 *)base` -
+is the closest yet at **72 B** (4 short) and it even swaps the counter/base roles into `r6`/`r5`, but
+mwcc still emits the `add` once where retail emits `add r0, r6, r5, lsl #2` twice (the store's copy
+is *after* the call), i.e. mwcc carries the address across `func_02006504` where retail recomputes it.
+`q[i + 7]` without the separate-declaration split is 80 B. So the target for the next pass is a
+spelling where the store's address is not dominated by the load's - the two accesses must be
+independent expressions so the call kills the first one.
