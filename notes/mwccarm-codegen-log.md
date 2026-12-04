@@ -7292,3 +7292,24 @@ retail keeps count in r2, i in ip, p[0xc] in r3 and the loaded value and call ta
 while mwcc assigns r1/r3/r2/r0. `respell.py` reaches the same 100 B with 11 slots (base) and
 nothing better, so `0x02050068` is the same register-tie wall as its sibling would be: the
 instruction sequence is identical, only the encoding differs.
+
+## 2026-12-04 - first draft of the ov004 scene-init family head
+
+`ov004 0x020579c0` (372 B, family of 2) is a scene init: `obj = *(u8 **)data_ov004_020690a0`,
+`p = obj + 0x934`, `func_02026af4(p, 0, 0x10)` (the SDK's asm memset), `*(s32 *)(p + 4) = -1`,
+then `if (func_ov004_02053510(r4 + 0x178) == 0)` sets DISPSTAT (`0x0400000a`, `& 0x43 | 0x18c`,
+then `& ~0x40`), fills nine stack words (`sp..sp+0x24`) and calls `func_ov004_02053a00` with
+`data_ov004_02063ac8` and `*(u32 *)(r4 + 0x18)` in r0/r1 and the nine words as five stack args,
+then clears `r4 + 0x22c0` (`func_ov004_020528c0`/`c8`, memset 0xac), `func_ov004_02057864(0x340, p)`,
+`func_ov004_020576bc(0x340, func_0200fd40())`, DISPCNT `& ~0x1f00 | 0x1e00` and
+`func_ov004_02052464(r4 + 0x35f0, 0xfff0, 0, 0x1e)`, returning 1.
+
+First draft `build/cand/ov4_579c0_a.c` compiles to 340 B. Its gaps: retail reserves 0x34 of
+stack where the draft reserves 0x1c, because retail *materialises* the nine stack words (sp, sp+4 ...
+sp+0x24) as a literal argument block, and the draft passes five of them in registers. Retail also
+zeroes a `u16[2]` at sp+0x28 and copies `data_ov004_02063ac4`'s two `u16`s to sp+0x2c *before*
+building the block, so the block's first two words are the *addresses* of those arrays
+(`sp+0x28`, `sp+0x2c`), not values. The draft must pass the block as a struct/array so mwcc
+spills it instead of folding it. Also note the call-site targets in the draft diff came out
+shifted (func_02026af4 and func_0200fd40 are arm9 `asm void` entries called from ov004), so check
+the relocations with `objcheck.py` before installing anything from this draft.
