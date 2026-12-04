@@ -8066,3 +8066,22 @@ So the family rule is: **scalar parameters + locals for the structs**, and the r
 between 88 (`u32`, first word) and 92 (`u64`, both words). Both members are now installed, and
 `src/arm9/func_02033ef4.c` / `func_02033f40.c` show the third and fourth member shapes (fill only
 `.a`) for comparison.
+
+Follow-up survey after the two `func_02033fd8` wrappers landed:
+
+- **The wrapper family is complete.** `grep` for callers finds six files and all six are matched
+  sources now: `0x02033e40`, `0x02033e98`, `0x02033ef4`, `0x02033f40`, `0x02033f90` and
+  `0x02033fd8` itself. There is no seventh member waiting.
+- **`famsurvey.py arm9` reports 0 groups** - arm9 has no unmatched identical-skeleton pairs left, so
+  the batch-a-few-at-once trick has no targets there.
+- **The tiny band (8-40 B) is four entries and none is writable C:** `arm9 0x0203b2cc` (the known
+  fragment at the end of `_s32_div_f`), `arm9 0x0203aeb8` (12 B that falls into `0x0203aec4` - a
+  fragment, same class as `ov002 0x0207fe78`), `arm9 0x02033cb0` (8 B of `udf #0xffff; bx lr`, an
+  abort trap, not expressible as C), and `ov003 0x02050f2c` (16 B whose two arms both `return 0`;
+  mwcc folds it to `mov r0, #0` for 8 B - the same identical-arm merge that blocks the 288-byte
+  threshold family).
+
+So the remaining work in these bands is bounded by exactly two things: delink boundaries that need
+repairing (`0x0203b2cc`, `0x0203aeb8`, `ov002 0x0207fe78`) and the identical-arm merge, which now
+accounts for four units (`ov003 0x02082220`, `ov003 0x020c806c`, `ov005 0x0205ac30`, and this 16-byte
+stub) and is worth 304 B.
