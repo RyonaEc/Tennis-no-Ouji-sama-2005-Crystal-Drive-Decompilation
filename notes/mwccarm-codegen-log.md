@@ -7869,3 +7869,10 @@ still keeps the literal in a register. Residue class: the argument's spill, plus
 one at random) is **blocked**, not hard - it calls `func_ov002_02062dbc`, which calls the
 `func_0203b2cc` fragment. That makes three queue entries (`0x02062dbc`, `0x02063874`, `0x0207c630`)
 waiting on one 8-byte delink boundary.
+
+**Family confirmed:** `ov003 0x02082220` and `ov003 0x020c806c` are the same function - same 96-byte
+skeleton, both 96 B, and the same candidate compiles to the same 80/96 with the same diff against
+both (verified by running var3 on each). So the branch-merge residue at `0x02082220` is worth *two*
+units (192 B) once the three identical arms stop being foldable, which raises the value of solving
+that one shape considerably. Search for more members by running the same candidate against other
+`ov003` 96-byte entries before writing a new body.
