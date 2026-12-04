@@ -7665,3 +7665,11 @@ but the *loop form*: with the same mwcc b56 retail kept scaled addressing and no
 original loop must be shaped differently - a `do { } while` whose counter increments in a different
 place, or a counter that is also used for the call argument in a way mwcc cannot fold. That is the
 next lever for both `ov002` loops (`0x020882d4`, `0x02080ca4`), which share it.
+
+The loop-form hypothesis was tested and is *wrong*: `for`, `while` and `do { } while (++i < 2)`, with
+the increment in the body or in the condition, and with `s32` or `u32` counters, all compile to the
+same **72 B** with the pointer-induction shape (`add r5, r5, #4`). So mwcc strength-reduces the index
+whatever the loop form, and the difference in retail has to be in the *index itself* - it is not a
+simple linear induction of the counter there, because retail computes `base + i * 4` twice and never
+carries it. The remaining hypothesis to test is a non-linear index: derive it from the call's result
+or from a second field rather than straight from the counter, so no induction can be formed.
