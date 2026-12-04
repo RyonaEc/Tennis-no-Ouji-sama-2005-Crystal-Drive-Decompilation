@@ -7931,3 +7931,12 @@ ordering at the top**: retail loads the table pointer (`ldr r2, [pc]`) *after* t
 `mov r4,#0` before `ldr lr,[pc] = 0x2d5`, while mwcc hoists both pooled loads above the compare.
 Declaring `tab` after the guard and assigning it there (`tab = data_ov004_020625c0;`) moves the
 declaration order but not the hoist. Addressing/hoist class, eight bytes.
+
+`arm9 0x020123e0` (116 B: reject index `> 0xc`, then require all four bytes at
+`data_0203bf70 + id*8` to pass `func_02010150`, and return whether
+`data_0203bf74[id*8]` passes `func_0200ff30`) is **112/116** in both spellings tried. Retail opens
+with `mov r6, r0` - it copies the parameter into a callee-saved register *before* the bound check,
+because the index is still live in the tail after the loop - and then uses `r4` for the pointer.
+mwcc instead uses `r6` for the pointer and keeps the index-derived offset in `r4`, which costs four
+bytes (an extra `lsl`) and drops the pre-check copy. Introducing an explicit `u32 id = a0;` local
+does not change the role assignment. Register-role class.
