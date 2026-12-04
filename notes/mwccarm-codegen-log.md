@@ -7141,3 +7141,24 @@ statements instead of assignments gives 100 B plain and 88 B with the pragma, so
 tail-merge the returns, but neither reaches retail's three separate `mov` pairs plus the shared tail.
 The remaining duplicate for the parked form stays what the wall already records: an invisible
 difference in the else arm's two stores (all textually identical arms are merged into one branch pair).
+
+## 2026-12-04 - where the pragma does not reach
+
+The tile-fill wall `ov003 0x0208a320` is the pragma's exact-size case (184 B) but not a match: the
+if arm becomes retail's four separate `ldr r0,[pc]` pool loads, while the else arm still keeps the
+constant `data_ov003_020e6fe4` in r5 (`ldr r5,[pc]` + four `mov r0,r5`) and mwcc shares one
+`pop/bx lr` epilogue where retail duplicates it in both arms. Spellings measured, all False:
+plain 188, pragma-on 184, `return`-early 184/188, `(volatile u8 *)` and `(u8 *)` casts 184/188, a
+pointer local for the constant (one `ldr` + four uses) 184. So the pragma fixes pool loads but not
+(a) a constant the compiler CSEs into a register and (b) tail duplication - under size optimisation
+mwcc shares the epilogue where retail duplicates it. Both need the source, not the build setting.
+
+Two more walls measured on the pragma and unchanged by it:
+- `ov004 0x0204d980` (60 B Shift-JIS lead test): every spelling is 52 B, pragma on or off. Retail
+  keeps the hit flag in r2 across both range tests and predicated returns (`bxne`/`bxls`); mwcc emits
+  direct branches. The pragma makes branches *more* likely, so it is the wrong lever here.
+- `ov004 0x0204e8a4` (64 B strided getter): `b = *(u8 **)data...; o1 = a0 * 0x220; o2 = a1 * 0x88;
+  if (*(u32 *)(b + o1 + o2 + 0xf0)) return (u32 *)(b + 0xf0 + o1 + o2); return 0;` reaches exactly
+  64 B, residue one commutative add (`add r0,r2,r0` where retail has `add r0,r0,r2`) plus the
+  o1/o2/0x88 register colouring; mwcc interleaves the constant loads where retail sets both up
+  before the two muls. A pointer-local form (`p = b + o1 + o2; return p + 0xf0`) folds to 48 B.
