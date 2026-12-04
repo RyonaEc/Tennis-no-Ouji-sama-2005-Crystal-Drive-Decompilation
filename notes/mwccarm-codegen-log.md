@@ -7321,3 +7321,11 @@ order of the two `u16[2]` arrays (retail writes `buf` at sp+0x2c before `zero` a
 `mov r0,#2` before the stores) and register names, plus the call-site targets: the arm9 `asm void`
 entries `func_02026af4` / `func_0200fd40` show as pc-relative in this standalone compile, so check
 them with `objcheck.py` once the unit is installed rather than trusting `var3` for those slots.
+
+Ordering pass on `ov004 0x020579c0`: writing the block as a `struct { u32 w[10]; }` passed by
+value costs 412 B (mwcc stages the struct and copies it), and moving the `zero`/`buf` store order
+around inside the `if` (buf first, zero first, block assignments first) all stay at 376 B. So the
+last instruction is not the store order - it is one of the block's constant stores being rematerialised
+(`str r1,[sp,#8]` with r1 = 1 in retail vs a reload in the draft). Next lever on this unit is the
+reg.py install attempt itself: the digest decides, and `var3` cannot judge the arm9 `asm void`
+call slots here.
