@@ -7515,3 +7515,10 @@ then substituted per function, never copied.
 Reproduce it with: parse each `config/ATOJ/**/delinks.txt` for `src/<mod>/<name>.c:` headers followed
 by `.text start:.. end:..` (that yields the 2,117 matched), read the queue from
 `tools/match/true_fresh.txt`, and compare `sha1(retail(mod, addr, size))` per size.
+
+`respell.py` on the battle-calc draft (400 variants, 228 refused) finds spellings that compile to
+**exactly 756 B** - `order11+vol9` and its neighbours - but at **149 differing slots**, far worse
+than the 728 B draft's shape, so size alone is not the goal here. The wall index already carries this
+unit (L12349: "13-member 756B family, decode + 732/756 candidate + spill inventory"), i.e. an earlier
+pass had a 732 B candidate, so the current 728 B draft is one small step *behind* that and the next
+pass should start from the 732 candidate rather than from scratch.
