@@ -7442,3 +7442,14 @@ a0*0x158`, `p24 = base + 0x1744 + a0*0x38`, `func_ov002_0205bf64()`, `func_02034
 (retail's corresponding region is 0x10c = 268 B, so the fragment's epilogue and the ternaries add
 about 40 B). The rest of the function is the `0xb60b60b7` division by 360, the `0x64`-turn loop
 against `0x30000`, two `_s32_div_f` results and the 12-argument `func_ov002_02057068` tail.
+
+The battle-calc draft now covers the function up to the `func_ov002_0204f6ac` call and the
+`r6 = ret << 8` stage (`build/cand/ov2_8f860_c.c`): the operand region, the `sl+0x4c & 4` /
+`sl+0x50` flag pair, the `(r7 << 8) / 360` conversion, the `fp` products, the first
+`func_ov002_0204f770(out-param)` call, the `flag == 1` and `s34 < 0` / `sb < 0` negations, the
+`func_ov002_020532e4(r6, r5, &s34, s2c)` call, `s30 = s34 * ret`, `fp = r5 - *(u32 *)(sb + 4)`,
+the `0x2d0000` clamp and the `func_ov002_0204f6ac((clamp >> 8) * ((r4 >> 8) << 1))` call. That is
+**468 B** of the 756 B unit in one compilable function. The remaining ~288 B are the second
+`func_ov002_0204f6ac`/`ret << 8` pair, the `_s32_div_f`, the `0x64`-turn loop against `0x30000`,
+the two final divisions by `r5` (`0xa` when `r5 <= 0`) and the twelve-argument
+`func_ov002_02057068` tail with `func_ov002_020780f8` and the `base+0x38 &= ~1` clear.
