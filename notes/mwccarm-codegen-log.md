@@ -7365,3 +7365,12 @@ r1+0x18 (0x1f4, 0x1f9, 0x1f4) and ip+0x16> } *(u16 *)(ip + 0x8736) += 1; return 
 (retail keeps the pointer in r1, the constants in r3/r2 and the loads in r0; mwcc rotates r3/r1/r2/r0).
 `respell.py` reaches the same 120 B with 16 slots (base, split, vol1) and nothing better over 20
 variants. Wall index already carries it (L253, "all 8 stores reproduce; only the tail counter differs").
+
+`arm9 0x020366bc` (116 B) is a strncpy-shaped copy, but `sdk.py` finds no exact member (best 13/116,
+`mi_stream.o`) so it is game code. Its retail shape re-reads the byte *through the destination pointer*
+(`mov ip, lr` / `strb r3, [lr], #1` / `ldrb r3, [ip]` / `cmp r3, #0`), which no natural
+`(*dst++ = *src++) != 0` spelling produces: the plain array form is 84 B, the `while ((*dst++ = *src++))`
+form 56 B, and a `d = dst; *dst++ = c; if (*d == 0)` form 72 B. The remainder is the zero-fill tail
+(`subs`/`strb`/`subs`/`bne`) and the `n == 0` early exit, both of which mwcc folds away from this
+shape; needs the exact `strncpy` the SDK ships in its own source, or a hand-written loop where `dst` is
+written through a saved alias before the pointer advances.
