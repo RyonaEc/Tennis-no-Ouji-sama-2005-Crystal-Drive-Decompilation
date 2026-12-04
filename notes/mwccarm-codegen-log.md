@@ -7804,3 +7804,14 @@ zero pair first. Two more spellings measured, same constant-hoisting wall; the m
 `ov002 0x0207fe78` is not a unit: the queue entry starts 0x18 bytes into the body that ends with
 `pop {r4, r5, lr}` at `0x0207fe88`, so it is a delink boundary fragment of the caller, not its own
 function - worth fixing in the delinks before it wastes another pass.
+
+`ov002 0x02078208` (124 B: set `flags |= 1` at `base+0x1e6c`, seed three bytes at +4/+5/+6,
+then blit `data_ov002_02100a94[b*0x30] + 0x20` at 0xe0/0x20) is **120/124** in three spellings.
+The missing instruction is retail's `add r3, r3, #0x2e4` before the `mla`: retail computes
+`pb = base + 0x2e4` as its own value and then `p = pb + a0*0x158` through the multiply-accumulate,
+which also leaves the later read unfolded as `ldrb r2, [r2, #1]`. mwcc folds the `+0x2e4` into the
+mla addend and into the byte offset (`[r1, #0x2e5]`), whichever of the three ways the base is
+spelled - `u8 *pb = base + 0x2e4` used once, the address inlined, or `u32 pb = (u32)base + 0x2e4`.
+So this is the addressing-fold class, four bytes short, and the lever is a spelling that makes the
+intermediate address live on its own (the playbook's "give the address its own pointer variable"
+does not move it here because only one read uses it).
