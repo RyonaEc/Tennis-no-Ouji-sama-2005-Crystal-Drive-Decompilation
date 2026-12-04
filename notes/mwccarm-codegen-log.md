@@ -7233,3 +7233,26 @@ mwcc emits the branchless `lsr` + `cond orr` sequence for `v >> (0x34 - i)`, whi
 generic one-bit rotate loop (`lsr/lsr/orr lsl#31/mov/add/cmp/blt`). The source-written rotate loop
 gets the nested-loop layout (236 B) but the counter colouring differs, so the remaining work is that
 loop's shape, not the fetch.
+
+## 2026-12-04 - the checksum's bias and loop order (248 B, was 236)
+
+Two more pieces of `func_02031e80` from the disassembly, both worth keeping:
+
+1. The length has a **-0x3fe bias**: retail loads the pool word `0xfffffc02` and does
+   `add r1, r0, r1`, i.e. `len = func_02032aa8(a0, a1) - 0x3fe`. Skipping it loses the load, the
+   add and the whole register setup (4 instructions).
+2. The mod-10 loop body multiplies **before** the rotate: retail has `lsl r0,r0,#1` at 0x1f38,
+   before the inner rotate loop, then `addne r0,r0,#1` after it, so the source is
+   `acc <<= 1; <rotate>; if (h & 1) acc++; if (acc > 9) acc -= 10;` and not `acc = acc*2 + bit;`.
+3. The loop test is at the bottom (`b 0x1f84` jumps to it first) and computes the min *in the test*:
+   `while (i < (len > 0x35 ? 0x35 : len))`.
+4. The inner rotate uses two shifts and a copy (`lsr sb,sb,#1` / `lsr r5,lr,#1` /
+   `orr sb,sb,lr,lsl#31` / `mov lr,r5`), because `l` stays live for retail's later
+   `and r5,lr,ip` test, so `h = (h >> 1) | (l << 31); l >>= 1;` is right but both halves must be
+   assigned in separate statements.
+
+`build/cand/y2_31e80.c` implements 1-4 and reaches 248 B with the same block order as retail
+(fetch block matching, `acc<<1` before the rotate, the min-in-the-test while at the bottom); its
+remaining 48 B are the register colouring of the rotate (retail's `sb`/`sl` pair vs mwcc's `ip`/`r8`)
+and the two-register push difference. `build/cand/x_31e80.c` (236) is the same source without the
+`- 0x3fe` bias and with `acc = acc * 2 + bit` in one statement - keep both for the regalloc pass.
