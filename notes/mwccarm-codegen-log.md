@@ -7726,3 +7726,14 @@ store's `i * 8` strength-reduced into `add ip, ip, #8` instead of `add r1, r0, l
 shared lever for `0x02082034`/`0x02080ca4`/`0x020882d4` is not reachable from the expression side
 either: it needs a construct where the scaled index survives and the constant is pooled, which no
 plain C spelling tested so far produces under b56.
+
+Found a *matched sibling* for `arm9 0x02033e98`: `src/arm9/func_02033ef4.c` (already matched) is the
+same V2-out-parameter wrapper over `func_02033fd8(void *out, V2 v1, V2 v2, u32 flags)`, so the idiom
+is known rather than guessed - `V2` is a two-u32 struct and the wrapper fills two V2s, calls the
+helper and returns. Extending it to our unit (five args: `v1 = {a0, a1}`, `v2 = {a2, a3}`,
+`flags = a4`, returning the whole `out`) is closest at **96 B** with the struct-cast form
+(`v2 = *(V2 *)&a2; v1 = *(V2 *)&a0;`). The residue is the *frame*: retail uses `stmdb sp!, {lr}` +
+`sub sp, sp, #0x24` and spills the five incoming args individually, while mwcc emits
+`push {r0, r1, r2, r3}` + `push {r4, lr}` + `sub sp, sp, #0x10` because taking a parameter's
+address forces the whole register argument block to be saved. The element-by-element form is 108 B,
+so the target is a spelling that takes the address of one parameter without saving all four.
