@@ -7921,3 +7921,13 @@ return value pre-zeroed in `r5` (`mov r5, #0; mov r4, r5`), mwcc swaps them (`r4
 count). Adding a `u32 res = 0;` local to force the `r5` pre-zero does produce retail's head
 (`mov r5, #0` at +0x8) but costs eight bytes overall (136/128), so the plain local is the closer
 shape. Same register-colour class as `0x02062dbc`.
+
+`ov004 0x0204d8ec` (128 B binary search over a `{u16 key, u16 value}` table at
+`data_ov004_020625c0`, bounded by `*(u16 *)(data_ov004_020630c0 + 0x54)`, default `0x6b`) is the
+cleanest shape of the batch and still lands **136/128** in three spellings. The reconstruction is
+certain - `cmp r0,r1; bhi` guard, `(lo + hi) / 2` with the `add r1,r1,r1,lsr #31` sign fixup, the
+`ldrheq` table hit, and the `sublo`/`addhs` bracket moves - and the whole difference is **load
+ordering at the top**: retail loads the table pointer (`ldr r2, [pc]`) *after* the guard, and orders
+`mov r4,#0` before `ldr lr,[pc] = 0x2d5`, while mwcc hoists both pooled loads above the compare.
+Declaring `tab` after the guard and assigning it there (`tab = data_ov004_020625c0;`) moves the
+declaration order but not the hoist. Addressing/hoist class, eight bytes.
