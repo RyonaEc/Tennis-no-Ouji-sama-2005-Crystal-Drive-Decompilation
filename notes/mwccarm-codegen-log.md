@@ -7855,3 +7855,17 @@ place the compiler keeps as a block. Four bytes, if-conversion class - the same 
 
 `ov002 0x02062dbc` and `ov002 0x02063874` both call `func_0203b2cc`, the 8-byte unmatchable delink
 fragment, so neither can be completed before that boundary is fixed.
+
+`arm9 0x02018330` (124 B: align `size - a1` down by `a2`, refuse when the result is below the
+capacity word, optionally zero-fill `size - n` bytes through `func_020048e8`, then store and return
+the new size) is **116/124** in two spellings. Retail keeps the flag test as a `u16` truncation
+(`and #0xff`, `lsl #16`, `lsr #16`, `ands #1`) and - the missing four bytes - spills the zero-fill
+argument to the stack before the call (`mov r0,#0; str r0,[sp]; ldr r0,[sp]`), which needs the
+function's `sub sp, sp, #4` to be a real slot. Taking `&z` to force that spill does not do it: mwcc
+still keeps the literal in a register. Residue class: the argument's spill, plus a register rotation
+(`size` in `r3` where mwcc picks `r0`).
+
+`ov002 0x0207c630` (128 B bit-scanner: collect the set bits of a mask into a local array, then pick
+one at random) is **blocked**, not hard - it calls `func_ov002_02062dbc`, which calls the
+`func_0203b2cc` fragment. That makes three queue entries (`0x02062dbc`, `0x02063874`, `0x0207c630`)
+waiting on one 8-byte delink boundary.
