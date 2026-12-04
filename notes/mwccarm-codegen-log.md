@@ -7750,3 +7750,12 @@ be transcribing retail rather than recovering SDK source. C spellings fail the f
 **68 B** (or 72 with a `volatile` accessor) and never saves the argument block, because nothing in
 the source keeps the register arguments live across the call. The target is therefore a C spelling
 that keeps the parameter live across `func_0203b6d0()` - realistically an address-taken parameter.
+
+The address-taken parameter does force the argument-block save: `u32 *ap = &a0;` and reading through
+`*ap` both times takes `arm9 0x0203a2e0` to **exactly 96/96 bytes**. The residue then moves to the
+branch shape: mwcc if-converts the whole body (`orreq`, `streq`, `ldreq`, `mvneq`, `addeq sp`,
+`ldmeq`, `bxeq lr`) and adds `sub sp, sp, #4`, where retail keeps a plain branch to a second block
+(`bne`, then `orr`/`str`/`mvn`/`add`/`bx lr`, then the out-of-line call). So the parameter now stays
+live - which was the whole point - and the remaining difference is the if-conversion of the
+`v & 0x100` test, which the playbook says is inverted by writing the large branch first and the small
+one in the `else`.
