@@ -7777,3 +7777,19 @@ uses across the call. Together with the `&a0` result (spill slot, 96 B) this bra
 question: a plain parameter gives no save (68 B), an address-taken parameter gives a stack spill
 (96 B, exact size), and retail's register push needs a fourth construction that neither spelling
 produces. Recorded as measured, not assumed.
+
+**Installed `ov002 0x0207ff34` (116 B)** - the first unit of this batch to land, digest unchanged.
+Two levers made it match, both worth reusing:
+
+1. The guard is compared **signed, not for equality**: retail emits `addgt sp`/`ldmgt sp!`/`bxgt lr`,
+   so the source is `if (*(s32 *)(p + a0 * 4 + 0x40) > 0) return;`. Written as `!= 0` the same code
+   comes out with `ne` instead of `gt` - same size, four bytes different - which is exactly the kind
+   of residue that looks like a register or scheduling wall but is a single comparison operator.
+2. The byte is read **before** the guard (`u8 c = *q;` above the `if`), which is why retail's
+   `ldrb r2, [r3, r0]` sits between the `cmp` and the if-converted early return - the compiler
+   hoisted the load across the branch. Reading it after the guard produced the same shape only
+   because the compiler speculated; declaring it first is what makes the hoist explicit.
+
+The body is: `n = *(u8 *)(p + a0 + 0x30) + a1`, forced to 3 when `*(u8 *)(base + 0x8d) == 2`, then
+clamped to 0..3 and stored back to the same byte - a select/difficulty step clamp over the
+`data_ov002_02102070` block at `+0x3654`.
