@@ -13,11 +13,11 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 | Metric | Matched | Total | Progress |
 |---|---:|---:|---|
-| Code | 221,992 B | 1,841,700 B | 12.05% `███░░░░░░░░░░░░░░░░░░░░░` |
-| Functions | 2,136 | 3,806 | 56.12% `█████████████░░░░░░░░░░░` |
-| Fuzzy match | 12.05% | n/a | `███░░░░░░░░░░░░░░░░░░░░░` |
+| Code | 222,904 B | 1,841,700 B | 12.10% `███░░░░░░░░░░░░░░░░░░░░░` |
+| Functions | 2,138 | 3,806 | 56.17% `█████████████░░░░░░░░░░░` |
+| Fuzzy match | 12.10% | n/a | `███░░░░░░░░░░░░░░░░░░░░░` |
 | Data | 630,724 B | 801,936 B | 78.65% `███████████████████░░░░░` |
-| Complete units | 4,425 | 5,069 | 87.30% `█████████████████████░░░` |
+| Complete units | 4,427 | 5,070 | 87.32% `█████████████████████░░░` |
 
 ## By module
 
@@ -30,12 +30,12 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 | OV005 | 8.36% (11,948 / 142,964 B) | 71 / 166 (42.8%) | 8.36% | 87.59% (323,324 / 369,132 B) | 327 / 369 |
 | OV006 | 9.56% (700 / 7,324 B) | 5 / 16 (31.2%) | 9.56% | 80.25% (136,836 / 170,504 B) | 102 / 114 |
 | OV008 | 38.98% (4,264 / 10,940 B) | 42 / 55 (76.4%) | 38.98% | 93.33% (448 / 480 B) | 62 / 69 |
-| OV009 | 22.06% (5,468 / 24,788 B) | 36 / 61 (59.0%) | 22.06% | 99.68% (9,940 / 9,972 B) | 73 / 88 |
+| OV009 | 25.74% (6,380 / 24,788 B) | 38 / 61 (62.3%) | 25.74% | 99.68% (9,940 / 9,972 B) | 75 / 89 |
 | OV001 | 5.41% (752 / 13,904 B) | 6 / 21 (28.6%) | 5.41% | 61.79% (4,864 / 7,872 B) | 26 / 35 |
 | OV010 | 5.09% (1,280 / 25,144 B) | 10 / 33 (30.3%) | 5.09% | 99.92% (47,864 / 47,904 B) | 62 / 70 |
 
 ## Against the whole ROM
 
-2,136 of 3,806 functions (56.12%) and 221,992 of 1,841,700 code bytes (12.05%) are matching C; the rest are still delinked assembly.
+2,138 of 3,806 functions (56.17%) and 222,904 of 1,841,700 code bytes (12.10%) are matching C; the rest are still delinked assembly.
 
 630,724 bytes of `.data` are matching C definitions; the rest of the data sections are still raw bytes in the delinked image.
