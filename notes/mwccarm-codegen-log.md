@@ -8155,3 +8155,64 @@ That makes two multi-member families now open, both at exact size and both block
 placement rather than on missing C: this pair (280 B) and the threshold-rounder trio (288 B, blocked
 on identical-arm merging). Together they are 568 B behind two single compiler decisions, which is
 where the remaining medium-band value sits.
+
+## 2026-12-05 - three levers that close an exact-size unit
+
+Three units that had been sitting at exact size with a handful of differing slots closed on the
+first attempt once the *control-flow shape* was written the way retail lays it out, rather than by
+respelling declarations. All three are installed and the digest is unchanged.
+
+**Nest the `if`s so the failure paths come last in source order** (`ov003 0x020588bc`, 276 B).
+The first draft wrote `if (a() != 1) return fail1(); if (b() != 1) return fail2(); body;` and b56
+kept each early return as an inline block, branching *over* it (`beq` + duplicated epilogue, 276 B
+but every slot shifted after the first call). Retail branches *forward* past the whole body to two
+epilogues parked at the end, `fail2` before `fail1`. Writing the body as
+
+```c
+if (a() == 1) {
+    if (b() == 1) { ...body...; return r; }
+    return fail2();
+}
+return fail1();
+```
+
+puts the success path in the fall-through and both failures after it in exactly that order, and the
+unit matches byte for byte. The lever is the *order the failing returns appear in the source*, not
+the nesting itself.
+
+**A switch that shares one call assigns a local and breaks** (`ov002 0x02082a74`, 292 B). Returning
+the call from each case made b56 duplicate the whole call in every case (596 B). Assigning the case
+constant to a local, `break`, and calling once after the switch gives 292/292. Two details decide
+the jump table: the case bodies are emitted in *source* order, so the labels have to be listed in
+target-value order to reproduce retail's table, and the default arm is `return a0` (the argument
+passes through untouched, so it never goes near the shared call).
+
+**Reload a field after a call instead of keeping a local live across it** (`arm9 0x02028774`,
+276 B). `n` was read once and reused after the second call, which forces it into a callee-saved
+register and pushes `{r4, r5, r6, lr}`. Retail re-reads the same field and keeps `n` in `r2`, so the
+prologue is `{r4, lr}`-sized. Writing `*(u8 *)(p + 0x14 + *(u32 *)(p + 0x10)) = 0;` instead of
+`... + n` reproduces it. Any unit where a local is used both before and after a call is worth
+checking for this: the reload is often what retail wrote.
+
+## 2026-12-05 - the medium band is nearly all allocation ties
+
+Screening the live queue by prologue pressure (`build/pick.py`) shows the shape of what is left.
+Every unmatched unit below 236 B is already a recorded wall, and the first unparked unit is 236 B.
+Four units tried this pass came out at *exact size* on the first or second draft and then stopped on
+the allocator:
+
+- `ov002 0x020d629c` (240 B): retail needs five callee-saved (`p` r5, selector r6, mode r4, flag
+  r7) and a 0xc frame; b56 shares r6 between mode and the flag and reuses r4 for the selector, so
+  it needs four and a 0x10 frame. The frame difference is a *consequence* of the push count, not a
+  separate problem.
+- `ov002 0x02074f3c` (272 B): retail hoists the constant 0x160 into r8 before the call and keeps
+  seven values live; b56 rematerialises it with `add r1, r1, #0x160` and needs six.
+- `arm9 0x020175dc` (276 B): retail interleaves the three `data_02042b60` stores with the two
+  `data_02042b24`/`data_02042b18` stores in source order; b56 clusters all three to the same base.
+- `arm9 0x02034230` (280 B): both `return -1` exits are if-converted by b56 (`mvnne`/`mvneq` plus a
+  predicated epilogue, 264 B) where retail branches the first to the second's inline block. Nesting
+  the `if`s and a result variable both stay predicated; this is the same class as the `0x02032ecc`
+  epilogue note - a constant early return is predicable by construction and the source cannot move
+  it.
+
+None of these is a missing-C problem any more. The bytes are known; the allocator disagrees.

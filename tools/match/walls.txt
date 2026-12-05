@@ -530,6 +530,14 @@ arm9 0x02021000 276B func_02021000 276 B display-mode setter, one s32 arg idx, c
 
 arm9 0x02031e80 296B func_02031e80 296 B mod-10 checksum: all six pieces of retail's shape are now reproduced (macro parity fetch, -0x3fe length bias, acc<<=1 before the rotate, 64-bit rotate v=(v>>1)|(v<<63), 64-bit mask test v&(1<<32), acc>=10, counter last); best candidates z2_u64.c/z2_hi64.c at 276 B, z2_ge.c at 248; respell/permute/vprobe make no change and vprobe shows the branchless-shift form at 212 B on both installed builds, so the last 20 B are a register-allocation tie on the sb/sl pair (retail pushes 8 registers, mwcc 6) L13822
 
+ov002 0x020d629c 240B func_ov002_020d629c 240/240 B exact on first draft (build/cand/d629c_b.c); residue is one colouring rotation: retail p=r5, sel=r6, mode=r4, ret=r7 with push {r4,r5,r6,r7,lr} and frame 0xc, b56 p=r5, sel=r4 (reusing q's register) and mode->ret=r6 with push {r4,r5,r6,lr} and frame 0x10 (the frame follows the push count). Preloading the selector before the guard gives 236, the single-exit forms 240/236/244. respell 112 variants plateau at 43 slots L13825
+
+ov002 0x02074f3c 272B func_ov002_02074f3c 272/272 B exact on first draft (build/cand/74f3c_a.c); seven values live across the func_ov002_02077974 call (a0,a1,a2,a3,slot,h,const 0x160). Retail hoists 0x160 into r8 before the call (push 8 regs, frame 0x10); b56 rematerialises it as add r1,r1,#0x160 and needs six saved regs (frame 0xc). Body, stack argument and the s16[3] local all reproduce L13828
+
+arm9 0x020175dc 276B func_020175dc 276/276 B exact on first draft (build/cand/175dc_a.c); retail interleaves the three data_02042b60 writes with the data_02042b24 and data_02042b18 writes in source order, b56 clusters all three to the same base (strh +6, str +0, strh +4). respell plateaus at 33 slots; every other instruction matches L13831
+
+arm9 0x02034230 280B func_02034230 280 B; b56 if-converts both constant early returns (mvnne/mvneq plus a predicated epilogue) giving 264, nested-if and result-variable spellings give 260, both still predicated. Retail branches the first test to the second return's inline -1 block (mvn r0,#0 / pop / bx at 0x02034264). Same class as 0x02032ecc: a constant early return is predicable by construction L13834
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
