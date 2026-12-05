@@ -8216,3 +8216,37 @@ the allocator:
   it.
 
 None of these is a missing-C problem any more. The bytes are known; the allocator disagrees.
+
+## 2026-12-05 - the `data_ov003_020eb720 + 0xb8dc` colouring family
+
+Three ov003 functions derive the same two pointers from the same bss global
+(`u8 *g = data_ov003_020eb720; u8 *p = g + 0xb8dc;`) and all three reproduce at
+the retail byte count with every instruction in retail's slot, differing only in
+which of the two pointers gets the lower register:
+
+| unit | size | retail | b56 | residue |
+|---|---|---|---|---|
+| `0x020b9f38` (and twin `0x020d8950`) | 352 B | g=r5, p=r4 | g=r4, p=r5 | 7 slots + the i-tail schedule |
+| `0x020c1b30` | 288 B | g=r1, p=r0 | g=r0, p=r1 | 16 slots |
+| `0x020d64b0` | 296 B | g=r5, p=r4 | g=r4, p=r5 | 16 slots |
+
+In each prologue retail emits `ldr rA,[pc]` for the global's address, `ldr rB,[pc]`
+for the offset, then dereferences into rA - with rA the *higher* register and the
+offset constant in the lower one; b56 always gives the first-defined value the
+lower register. Tried and no effect: assignment order of the two definitions,
+separate declarations then assignment, `u32 offset` temp, `&g[0xb8dc]`, inline
+`g + 0xb8dc + off` expressions (drops the frame), a dead leading `u32` parameter,
+deriving `p` from the global before `g`. `respell.py` over 50 variants could not
+beat the colouring residue on `0x020d64b0`. Treat a two-pointer prologue of this
+shape as a known colouring wall and check the prologue before writing the body.
+
+## 2026-12-05 - identical arms merge; statement order is the only lever
+
+`ov003 0x02050e18` (276 B) is an if-ladder whose arms all assign the same two
+constants. Two adjacent identical arms merge into one compare (16 B short), and
+the only spelling found that stops the merge is writing the second arm's two
+assignments in the opposite order - which then emits its predicated pair as
+`(r3, ip)` where retail has `(ip, r3)`, so the unit lands at 276/276 with exactly
+two order-different slots. Hex vs decimal literals, the comma operator, a nested
+`else { if ... }`, three separate `if`s (284 B) and a `&&` range condition (276 B,
+block relocated) all fail to reproduce retail's two compares.
