@@ -569,6 +569,8 @@ ov003 0x020b9f38 352B func_ov003_020b9f38 352B twin pair (this one and 0x020d895
 
 ov003 0x020d8950 352B func_ov003_020d8950 352B twin of 0x020b9f38, identical body except the guard constant (0xffb8) and the copy base offset (0xbc). Same residue: g/p register colours swap (g r5 vs r4) with all other instructions in place; see the 0x020b9f38 note for the four formulations tried. L13892
 
+ov003 0x020c1b30 288B func_ov003_020c1b30 288B, 72 ins, 288/288 bytes and every instruction in retail's slot except the g/p register colours. Body: u8 *g = data_ov003_020eb720; u8 *p = g + 0xb8dc; if (*(u16*)(p+0x28)) { for (i=0;i<12;i++) if (*(u16*)(g+0xadfa)) (*(u16*)(g+0xadfa))--; } else { for (i=0;i<12;i++) if (*(u16*)(g+0xadfa) < 0x80) (*(u16*)(g+0xadfa))++; } *0x04001000 = (*0x04001000 & ~0x1f00) | 0x800; x = *(s16*)(p+0x44); v = x*(x<<6); v = v/2/8; v = (v<<13)>>16; if (v>0x100) v=0x100; *(u16*)(g+0xae04)=v; *(u16*)(g+0xae06)=0; if (*(s16*)(p+0x44)) (*(s16*)(p+0x44))--; return 0; -- the divide chain is exactly v/2/8 (writing v/2; v/8 merges into one /16 and misses). Residue: retail keeps g in r1 and p in r0, b56 gives g r0 and p r1 (and the writeback ldrsh becomes pre-indexed ldrshne [r1,#0x44]! instead of addne+ldrshne). Eight formulations tried: p declared first, g/p swapped in declaration, separate declarations, u32 offset temp, &g[0xb8dc], inline g+0xb8dc+off expressions, dead u32 parameter, p derived from the global before g. Same shape as the 0x020b9f38 twin: retail colours the later-defined pointer lower. L13895
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
