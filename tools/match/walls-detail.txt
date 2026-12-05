@@ -13879,3 +13879,6 @@ Register-allocation tie: display-register switch reconstruction reaches exact 32
 
 ov002 0x02083f8c func_ov002_02083f8c
 Nested early-return switch on base[0x8e] over a byte counter in a bss struct (q = base+0x36ac, p = q+5+a0, s = q+5+(a0==0)). Reached 304/312 bytes; b56 folds q+5 into the ldrb addressing ([r2,r0]) where retail materialises the pointer, and hoists the (a0==0) compare later than retail's slot 3, so the shape diverges before the switch.
+
+arm9 0x02021114 func_02021114
+364 B sparse switch over 0..0x70 that writes bytes to 0x04000240/241/244/245/246; source shape solved (p[0]=~a0&(p[0]|p[2]), p[2]=a0, case groups 3->1, 2, 70->30->10, 50, 60->20, 40) and the diff is exactly 7 words: the pointer base lands in r3 instead of r1, p[0] in r1 instead of r3, and the p[0] store sinks below the p[2] store. Tried split temporaries, if/else and declaration orders; all three flip the base into ip instead. Register-coloring tie.
