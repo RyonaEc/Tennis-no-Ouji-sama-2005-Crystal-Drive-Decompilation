@@ -563,6 +563,8 @@ ov002 0x02083f8c 312B func_ov002_02083f8c Nested early-return switch on base[0x8
 
 arm9 0x02021114 364B func_02021114 364 B sparse switch over 0..0x70 that writes bytes to 0x04000240/241/244/245/246; source shape solved (p[0]=~a0&(p[0]|p[2]), p[2]=a0, case groups 3->1, 2, 70->30->10, 50, 60->20, 40) and the diff is exactly 7 words: the pointer base lands in r3 instead of r1, p[0] in r1 instead of r3, and the p[0] store sinks below the p[2] store. Tried split temporaries, if/else and declaration orders; all three flip the base into ip instead. Register-coloring tie. L13883
 
+ov003 0x020b7cf0 292B func_ov003_020b7cf0 292B screen-setup: if ((u16)(*(u16*)(g+0x86c2)+0xffbc) <= 1) fill 0x89e8 (0x400), then for i<16 copy 0x20 from g+0xb8dc+0x50+(slots[i]<<5) to 0x05000200+i*0x20; then two 0x1ff/0x1ff0000 packed writes to 0x04000014 and 0x0400001c and a tail call to func_ov003_020540fc. Source shape settled (build/cand/b7cf0.c, 280/292, 70 vs 73 ins) but mwcc caches p+i*4+0x10 in r7 across the first call and pushes sl for the palette base, so the body carries a 7th callee-saved register where retail keeps 6 (g r8, p r7, i r6, dst r5, 0x20 r4, palette sb). Indexing form and precomputed destination both produce the same 280B allocation. Register-pressure tie. L13886
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
