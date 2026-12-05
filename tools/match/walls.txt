@@ -565,6 +565,10 @@ arm9 0x02021114 364B func_02021114 364 B sparse switch over 0..0x70 that writes 
 
 ov003 0x020b7cf0 292B func_ov003_020b7cf0 292B screen-setup: if ((u16)(*(u16*)(g+0x86c2)+0xffbc) <= 1) fill 0x89e8 (0x400), then for i<16 copy 0x20 from g+0xb8dc+0x50+(slots[i]<<5) to 0x05000200+i*0x20; then two 0x1ff/0x1ff0000 packed writes to 0x04000014 and 0x0400001c and a tail call to func_ov003_020540fc. Source shape settled (build/cand/b7cf0.c, 280/292, 70 vs 73 ins) but mwcc caches p+i*4+0x10 in r7 across the first call and pushes sl for the palette base, so the body carries a 7th callee-saved register where retail keeps 6 (g r8, p r7, i r6, dst r5, 0x20 r4, palette sb). Indexing form and precomputed destination both produce the same 280B allocation. Register-pressure tie. L13886
 
+ov003 0x020b9f38 352B func_ov003_020b9f38 352B twin pair (this one and 0x020d8950, identical 88 ins): guard (u16)(*(u16*)(g+0x86c2)+K)<=1 (K=0xffc1 / 0xffb8), t = data_ov003_020dc6d4[*(u16*)(g+0xb636)%30], two 0x400 fills at g+0x89e8 (func_02025c94/func_02026a50) and g+0x8de8 (func_02025c94/func_02023eb8), a 0x20 copy from g+0xb8dc+D+(t<<5) (D=0x380 / 0xbc) to 0x05000260+i*0x20, then the usual 0x1ff/0x1ff0000 writes to 0x04000014/0x0400001c and a tail call. Source shape settled and byte-count identical (352/352, all 88 instructions in the same slots, both twins) but retail colours g=r5 and p(g+0xb8dc)=r4 where b56 insists on g=r4/p=r5, which also re-slots the 0f0-0f8 triple in the tail. Four formulations tried (initialised declarations, separate declarations, split destination, inline expression); the cast variant does not compile under C89 and the inline one grows to 356B. Register-coloring tie worth 704B across the pair. L13889
+
+ov003 0x020d8950 352B func_ov003_020d8950 352B twin of 0x020b9f38, identical body except the guard constant (0xffb8) and the copy base offset (0xbc). Same residue: g/p register colours swap (g r5 vs r4) with all other instructions in place; see the 0x020b9f38 note for the four formulations tried. L13892
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
