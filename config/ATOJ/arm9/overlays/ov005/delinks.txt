@@ -1055,3 +1055,7 @@ src/ov005/func_ov005_0204f6dc.c:
 src/ov005/func_ov005_0205a988.c:
     complete
     .text       start:0x0205a988 end:0x0205aae0
+
+src/ov005/func_ov005_0205a670.c:
+    complete
+    .text       start:0x0205a670 end:0x0205a7ec
