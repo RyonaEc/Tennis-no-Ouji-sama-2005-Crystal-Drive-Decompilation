@@ -546,6 +546,8 @@ ov002 0x02097b44 312B func_ov002_02097b44 3-member 312B family (0x02097b44/0x020
 
 ov002 0x020771ac 300B func_ov002_020771ac 2-member 300B family (0x020771ac/0x020772d8) plus 304B siblings 0x02076e0c/0x02076f3c. Shape decoded end to end: an 8-argument display-list builder that seeds three 0x20-byte entries at sp+0 / sp+8 / sp+0x28 with 0204da1c(a,0/1/2), stores 0204d488() at +0xa, 0x7fff at +0x18, a5/a6 bytes at +0x1a/+0x1b, 0x1000 at +0x38/+0x3c, a2/a3/0 at +0x30/+0x32/+0x34, flushes entry 0 with 0204db10, then loops *(u16*)(a0+2) times copying each 0x18-byte record (s16 x/y at +0x10/+0x12, 8<<[+0x16] and 8<<[+0x17] into +0x14/+0x16, bytes +0x14..+0x17 into +0x1c..+0x1f, a4+[+0xc] at +0x20, a5 at +0x24), flushing entry 1 per iteration and entry 2 after. build/cand/771ac_h0.c is exact 300/300 with SEVEN differing slots only, all one r4/r5 2-cycle: retail add r4,sp,#8 + mov r5,#8 + mov r0,r4 + lsl r1,r5,r1; b56 emits the same four with r4 and r5 exchanged, because it gives the loop-invariant constant 8 the lower callee-saved register and the buf+8 call argument the higher. Hoisting buf+8 to function scope moves the add into the prologue, declaring it in the loop body lands the add at the right slot (38) but not the register, and u32/u16 sh variants change nothing. Two levers that DID work and are reusable: the loop bound must be spelled ((Hdr*)a0)->count, since *(u16*)(a0+2) makes b56 hoist the address and costs 4 B; and the a6/a7 stores at +0x1a/+0x1b must be written in ascending offset order to keep retail's ldr order. L13880 L13846
 
+ov002 0x020b3e64 336B func_ov002_020b3e64 2x336B identical (ov002 0x020b3e64, 0x020f29c4). 0x158-stride record update with a result variable: r=0; if (flags&8) { ...; r=1; } return r; - friendly shape that reaches EXACT 336/336 with the full instruction sequence matching (cand b3e64_k/o). Residual 13 slots are one callee-saved pairing: retail dy=r8 and first-call result=r4 (V3 stack-copy temp=lr), b56 dy=r4 and result=r8 (temp=r8). Both are valid allocations that do not overlap, so no source spelling can force the pairing; declare-order experiments (sub first = 17 slots, dx before dy = 13) are already folded into the best candidate. Levers that mattered: 'u32 sub' declared BEFORE rec (55->17), pb8 = rec+0xb8 declared in the PROLOGUE before the guard (36->13 at that point), dx assigned before dy. L13849
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
@@ -609,7 +611,7 @@ ov002 0x0204d488 ?B - . L607
 arm9 0x0204ded0 ?B - ov006 204B - bisection tree reproduces exactly; 200B/204B, 29 diff. L913
 ov008 0x0204f440 ?B - `, so the object held a literal where retail holds a relocation L3937
 arm9 0x02050104 ?B - and friends there, so none of those names can disappear. L11269
-ov003 0x02052160 ?B - . L313
+ov003 0x02052160 ?B - . L13851
 ov003 0x0205299c ?B - and the 0x027c0000 family) the typed-struct lever from playbook 3.14... L11102
 arm9 0x0205a670 ?B - initialiser) transcribes to 380 B with 76-86 differing slots. The L11812
 ov002 0x0205fe04 ?B - ) the reason no spelling reaches retail's shape: mwcc always fuses L11077
