@@ -538,6 +538,8 @@ arm9 0x020175dc 276B func_020175dc 276/276 B exact on first draft (build/cand/17
 
 arm9 0x02034230 280B func_02034230 280 B; b56 if-converts both constant early returns (mvnne/mvneq plus a predicated epilogue) giving 264, nested-if and result-variable spellings give 260, both still predicated. Retail branches the first test to the second return's inline -1 block (mvn r0,#0 / pop / bx at 0x02034264). Same class as 0x02032ecc: a constant early return is predicable by construction L13834
 
+ov003 0x020d7880 292B func_ov003_020d7880 292/292 B exact on first draft (build/cand/d7880_c.c); shape fully decoded: guard on (u16)(*(u16*)(base+0xb8dc)+0xfff9) <= 1, the two counter updates, the two-call GX path chosen by p[0xc]/p[0x10], then DISPCNT, base+0xae04 = 0 and 0x0400101c = that & 0x1ff. Residue is only the tail's register rotation: retail materialises base+0xae00 into r1 before ldr r3,=0x04001000 with the zero in r0 and DISPCNT in r3/r2; b56 orders add/ldr r2 the other way. Naming the 0xae04 pointer as a local costs 8 B (300), statement order makes no difference L13837
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
