@@ -302,6 +302,15 @@ empty names so a file never ends up with two conflicting `extern`s.
   or LICENSE commit still moves `HEAD`, and a report left behind on an older
   commit makes the published numbers look stale. Push, then upload, in the same
   breath - including when the batch changed no source at all.
+- **The upload token is on disk, and uploading is not optional.** The ByteMatch
+  token lives in `.bytematch_token` at the repository root, which is gitignored
+  and must never be committed, echoed or pasted anywhere (this repository is
+  public). Read it at use time:
+  `BYTEMATCH_TOKEN="$(cat .bytematch_token)" python tools/upload_report.py --commit $(git rev-parse HEAD)`.
+  Every turn that lands a matched function - and every push - ends with the
+  report uploaded against the pushed commit, after `ninja sha1` still says OK.
+  If the token file is missing, say so in one line and carry on with the code
+  work; never skip the upload silently.
 
 ## When something goes wrong
 

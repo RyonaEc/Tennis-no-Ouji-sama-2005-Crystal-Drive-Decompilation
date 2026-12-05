@@ -19,3 +19,6 @@ compile_commands.json
 # Python
 __pycache__/
 *.pyc
+
+# Local ByteMatch upload token (never commit)
+.bytematch_token
