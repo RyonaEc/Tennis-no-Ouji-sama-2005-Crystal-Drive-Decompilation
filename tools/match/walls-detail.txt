@@ -13912,3 +13912,6 @@ func_02027868 (0x118) queue-subsystem init: exact 280/280 size; only residue is 
 
 ov002 0x0207fff0 func_ov002_0207fff0
 func_ov002_0207fff0 (0x118) HP-regen tick: best spelling build/cand/ov2_7fff0_a.c is 276/280 -- mwcc CSEs 'p + a0*4' into one callee-saved r4 across the two func_ov002_02089a6c calls, while retail keeps p in r6, cur in r4 and recomputes the address in r0 after the calls (one extra add). Declaring p and letting 0x3654 inline both fail (276 and 300). Switch is cases 2/0xa -> d*5/4 and 3/0xb -> d*3/2; clamp is signed against 0x640000 then 0.
+
+ov004 0x020511c0 func_ov004_020511c0
+func_ov004_020511c0 (0x128) frame-advance state machine: build/cand/ov4_511c0_c.c is exact 296/296 and differs only in callee-saved colouring across five long-lived values (retail prev->r6, m->r7, s74->sb, s78->r8, s98->r5; mwcc prev->sb, m->r5, s74->r8, s78->r7, s98->r6). Structure needed: a single return 0 at the end (putting the body inside the timer test) so the two zero exits share one block instead of being if-converted, and the 0xa0/0xa2 counter increments written through local s16 pointers to get retail's materialised 'add r3, r4, #0xa0' address.
