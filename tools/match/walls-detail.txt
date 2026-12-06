@@ -13906,3 +13906,6 @@ ov002 0x020589f4 func_ov002_020589f4
 
 arm9 0x02027580 func_02027580
 func_02027580 (0x134) queue-enqueue retry loop: exact 308/308 size; best spelling build/cand/arm9_27580_t1.c differs in 17/70 words -- the tail block (0x4c/0x50 increments, zeroing 0x38/0x3c) and the wrap store keep a different address-register allocation (retail r1=&0x4c r0=&0x50; mwcc r0=&0x4c r3=&0x50, plus mwcc hoists the &0x50 load above the wrap store). Levers found: s32 for 0x48/0x4c for signed compares, and 'if (++data_02049048 > 8)' gives retail's str/cmp/movgt/strgt shape.
+
+arm9 0x02027868 func_02027868
+func_02027868 (0x118) queue-subsystem init: exact 280/280 size; only residue is the node-link loop, where retail computes the value with mla(i,0x18,base) and walks a separate store pointer (str rX,[rY],#0x18) while mwcc strength-reduces the value into an accumulator (add rX,rX,#0x18) in every spelling tried: struct p->next = &s[i] with p++, u32* a[i*6] = &a[(i+1)*6], u8* base + i*0x18 with a do-while pre-increment counter (retail's cmp #0xff/blt shape), and a separate walking pointer. The tail (single func_020276e8(1) call kept in a variable, then v+4 = 0x1a, v+8 = data_0204ab60, func_020276b4, func_02027580(1)) matches.
