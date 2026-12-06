@@ -581,6 +581,8 @@ arm9 0x02027580 308B func_02027580 func_02027580 (0x134) queue-enqueue retry loo
 
 arm9 0x02027868 280B func_02027868 func_02027868 (0x118) queue-subsystem init: exact 280/280 size; only residue is the node-link loop, where retail computes the value with mla(i,0x18,base) and walks a separate store pointer (str rX,[rY],#0x18) while mwcc strength-reduces the value into an accumulator (add rX,rX,#0x18) in every spelling tried: struct p->next = &s[i] with p++, u32* a[i*6] = &a[(i+1)*6], u8* base + i*0x18 with a do-while pre-increment counter (retail's cmp #0xff/blt shape), and a separate walking pointer. The tail (single func_020276e8(1) call kept in a variable, then v+4 = 0x1a, v+8 = data_0204ab60, func_020276b4, func_02027580(1)) matches. L13910
 
+ov002 0x0207fff0 280B func_ov002_0207fff0 func_ov002_0207fff0 (0x118) HP-regen tick: best spelling build/cand/ov2_7fff0_a.c is 276/280 -- mwcc CSEs 'p + a0*4' into one callee-saved r4 across the two func_ov002_02089a6c calls, while retail keeps p in r6, cur in r4 and recomputes the address in r0 after the calls (one extra add). Declaring p and letting 0x3654 inline both fail (276 and 300). Switch is cases 2/0xa -> d*5/4 and 3/0xb -> d*3/2; clamp is signed against 0x640000 then 0. L13913
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
