@@ -8294,3 +8294,17 @@ already-matched units do -
 instead of `extern u8 *data_ov002_02102070;`. Both units then matched with 3 and 6 slots
 (masked, all of them pool/branch words). For 0x02079a44 the post-call reload has to stay a
 reload: `rec = *(u8 **)data_ov002_02102070 + g[0x6f] * 0x158;`, not `g + ...`.
+
+## An if/else chain that retail lays out backwards
+`func_ov002_02062f68` is a call sequence with three flag tests. Written the natural way
+(`if (f & 0x12) small(); else big();`) b56 inverted the test and inlined the big block, so
+every branch target and pool moved (47 slots). Writing the negation -
+`if (!(f & 0x12)) { big } else { small }` - gave retail's `bne` forward to the small block
+and byte-exact layout. Same rule as the playbook entry: write the large branch first when
+retail's small branch is a branch-away.
+
+## Signed vs unsigned shift and compare
+`func_ov002_0204e058`: `u32 d` for `func(...) << 8` gave `bhs` where retail has `bge`; `s32 d`
+fixed it. `o[0x32] = -1` on a `u8 *` became `mov r0,#0xff`; `*(s8 *)(o + 0x32) = -1` gave
+retail's `mvn r0,#0`. And `a * a + b * b` emitted `b*b` at the addend slot; retail wants the
+addend in the first term, so the winning source is `b * b + a * a`.
