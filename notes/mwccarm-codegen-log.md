@@ -8259,3 +8259,15 @@ Both spellings appear in retail in the same family (ov002 0x020b7ee8 uses the
 direct compare, 0x020b41a8 keeps the subtraction), so the 4-byte difference
 decides the spelling: when a candidate is exactly one instruction long, check
 the compare first.
+
+## Record-family coloring: base as u32, d before vx (2026-12-09)
+
+In the ov002 0x158 record family, `u8 *base = (u8 *)data_...[0];` gives b56
+base in a callee-saved register where retail keeps it in the low caller-saved
+r3. Declaring `u32 base = data_...[0];` and casting only at the pointer adds
+fixes that, and declaring `s32 d;` before `s32 vx;` fixes the vx register.
+Together they closed ov002 0x020cb838 (15 slots -> MATCH).
+
+Also: `if (*(u8 *)(rec + 2) < 2)` is the spelling that gives retail's `bhs`
+skip-over-fixup; the `>= 2` form compiles to `blo` with the fixup on the other
+side.
