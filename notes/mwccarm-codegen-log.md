@@ -8271,3 +8271,11 @@ Together they closed ov002 0x020cb838 (15 slots -> MATCH).
 Also: `if (*(u8 *)(rec + 2) < 2)` is the spelling that gives retail's `bhs`
 skip-over-fixup; the `>= 2` form compiles to `blo` with the fixup on the other
 side.
+
+## Cross-module twins: check crosstwin.py before decoding
+Three functions in ov002 are byte-identical to the already matched func_ov002_020a838c (296 B):
+0x020ac4d0, 0x020d1374, 0x020e26d0. The same source matches all four after three edits only:
+flag mask (`& 4` / `& 8` / `& 0x10`), the sub-command byte (0x2f / 0x2e / 0x33) and the
+`rec[0xd1]` byte (3 / 4 / 5). The return value stays 1 in every copy - a changed
+`return` constant shows up as the *store* constant differing, not the final `mov r0`.
+Run `tools/match/crosstwin.py` first; it turns three decodes into three renames.
