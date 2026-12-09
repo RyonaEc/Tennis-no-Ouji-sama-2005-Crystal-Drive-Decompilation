@@ -36,10 +36,10 @@ tennis_ATOJ.nds: OK
 
 | | Matching C | Total | Share |
 |---|---:|---:|---:|
-| Functions | 2,196 | 3,806 | 57.70% |
-| Code | 241,376 B | 1,841,700 B | 13.11% |
+| Functions | 2,197 | 3,806 | 57.72% |
+| Code | 241,892 B | 1,841,700 B | 13.13% |
 | Data | 630,724 B | 801,936 B | 78.65% |
-| Units | 4,485 | 5,119 | 87.60% |
+| Units | 4,486 | 5,119 | 87.63% |
 
 The badges above use objdiff's stricter pair, `matched_functions` and `matched_code`, which
 now agree with the complete counts exactly: every one of the 4,457 units scores 100%, so a
@@ -51,7 +51,7 @@ digest unchanged, and objdiff scores it (`data_02042240`, 36 B). Adding a source
 `python tools/configure.py ATOJ` re-run because `build.ninja` only lists sources known at
 configure time.
 
-The remaining 1,610 functions are still delinked assembly. Complete units compile with
+The remaining 1,609 functions are still delinked assembly. Complete units compile with
 `mwccarm` 1.2/b56 - build 56, `Runtime Built: Sep 16 2004`, the single build retail used -
 link at the original addresses, and leave the ROM digest unchanged. [PROGRESS.md](PROGRESS.md) has the fuller breakdown - code,
 functions, fuzzy match, data and a per-module table - and `python tools/match/progress.py`
