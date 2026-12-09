@@ -8279,3 +8279,18 @@ flag mask (`& 4` / `& 8` / `& 0x10`), the sub-command byte (0x2f / 0x2e / 0x33) 
 `rec[0xd1]` byte (3 / 4 / 5). The return value stays 1 in every copy - a changed
 `return` constant shows up as the *store* constant differing, not the final `mov r0`.
 Run `tools/match/crosstwin.py` first; it turns three decodes into three renames.
+
+## Register-allocation tie: read the global as an array of pointers
+`func_ov002_02079b5c` and `func_ov002_02079a44` both came out 280/288 bytes with every
+instruction right and only the three live pointers rotated across r4/r5/r6 (retail keeps the
+record pointer in the highest register, b56 in the lowest). Declaration order, initialiser
+order, `u32 *` vs `u8 *` and a separate `sel` local all left the rotation. The lever that
+flipped it: declare the global as an array and load the pointer through a cast, as the
+already-matched units do -
+
+    extern u8 data_ov002_02102070[];
+    u8 *g = *(u8 **)data_ov002_02102070;
+
+instead of `extern u8 *data_ov002_02102070;`. Both units then matched with 3 and 6 slots
+(masked, all of them pool/branch words). For 0x02079a44 the post-call reload has to stay a
+reload: `rec = *(u8 **)data_ov002_02102070 + g[0x6f] * 0x158;`, not `g + ...`.
