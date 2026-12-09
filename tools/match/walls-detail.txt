@@ -14009,3 +14009,11 @@ Best candidate build/cand/a9_40d8_e.c is 112 B with 15 real slots: mwcc turns
 i*0x4c into a loop-carried pointer (`addlt r4, r4, #0x4c`) or fuses it into
 `mlalt` (a9_40d8_f.c), and puts i and the 0x4c constant in the wrong registers.
 Also needs i in r4 (ret in r5) where every spelling swaps them.
+
+=== arm9 0x02018ee8 (148 B) - rotated callee-saved allocation
+Best candidate build/cand/a9_8ee8_b.c is exactly 148 B with 13 real slots (the
+`!= 0` form puts the `return 0` out of line, which the `== 0` form does not).
+Retail keeps a0 in r4, a1 in r7, a2 in r6 and the pointer in r5; every spelling
+tried (u8*/u32 params, u16*/u32 counter, locals in any order) gives a0 in r7,
+a1 in r6, a2 in r5 and the pointer in r4 - one register too high all round.
+respell.py tried 46 variants with no improvement. Register-allocation tie.
