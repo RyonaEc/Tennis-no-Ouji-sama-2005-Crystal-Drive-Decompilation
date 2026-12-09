@@ -13066,9 +13066,7 @@ arm9 0x02023df8 func_02023df8
   (h, src, base+off, size) and the memcpy sibling call -- matches byte for
   byte. Sibling 0x02023e58 is the same code with 0x6400000.
 
-arm9 0x0202e4a4 func_0202e4a4
 464 build/cand/arm9_2e4a4_best.c
-arm9 0x0202e4a4 func_0202e4a4
 464 build/cand/arm9_2e4a4_best.c
   NOTE (2026-11-28): WM_Init, transcribed from wm/ARM9/src/wm_system.c. The
   body is complete and the unit is exactly 464 bytes with retail's frame
@@ -13964,7 +13962,6 @@ arm9 0x020085ec func_020085ec
 arm9 0x02010440 func_02010440
 388 B, per-id gate table: for (i = 0x12; i < 0x1b; i++) skip when func_020101b4(i) is non-zero, else a switch on i whose table is dense from 0x12 (cases 0x12, 0x13 and 0x17 are empty and must be written out, or b56 bases the table at 0x14 and drops 8 bytes). Bodies in retail memory order: 0x18 (*(u32*)(obj+0x10) >= 0x107ac0), 0x16 (same field >= 0x62e080), 0x19 (*(u16*)(obj+2) >= 0x3e8), 0x1a (bit0 of *(u32*)st set, st[0xb] not 0xb and not 0x25, *(u32*)(st+0x13c) <= 0x10a3), 0x14 (func_0200fd58() <= 0x697bb, unsigned), 0x15 (*(u16*)(obj+4) >= 0xa); each calls func_02010198(i, 1). Tail: func_02005958(0, 0). build/cand/a9_0440_g.c is 388/388 with only 7 differing slots: retail puts 0x62e080 in r5, 0x107ac0 in r6 and 0x10a3 in r4, b56 rotates them (pool words move with them). Tried case order permutations (8/31/28/32/21 slots), named u32 locals with three declaration/assignment orders (all 7). Everything else, including the whole switch body order and both branch senses, is identical. Next: force the constant-to-register assignment.
 
-arm9 0x0202e4a4 func_0202e4a4
 464 B, arm9 setup routine with error codes: guard on the u16 flag data_0204b6e8 (non-zero -> 3), set it to 1, then reject a0 == 0, a1 > 3 and (a0 & 0x1f) != 0 (each clears the flag and returns 6), then func_02027d68, func_02027f4c(0xa, 1) == 0 clears the flag and returns 4, then func_02025c5c(a0, 0x1700), func_02026934(a1, a0, 0, 0x1700), the p[1]/p[3]/p[4] buffer linking through *(u32*)data_0204b6ec, func_0202de8c, the u16 store at +0x960 and u32 0 at +0x13c, a 0x10-iteration func_0202e9c4((u16)i, 0, 0), func_020259c0(data_0204b6f0, data_0204b704, 0xa), a 0xa-iteration func_02025914(data_0204b6f0, q, 1) walking data_0204b780 in 0x100 steps, func_02027f74(0xa, func_0202dea8) and return 0. build/cand/a9_e4a4_c.c is 464/464 with only 12 differing slots: retail holds the walking buffer pointer in r6 and the counter in r7, b56 swaps them (the pool words move with them). Needed shapes: s32 counter (retail uses blt, not blo) and a walking u8 *q local (the index form loses the 4-byte frame and comes out 440). Tried declaration orders, comma-update/while/!= loops, base+index forms and u16/u32 pointer types; all 12. Next: force the pointer into r6.
 
 arm9 0x02005e3c func_02005e3c
