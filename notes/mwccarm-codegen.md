@@ -2644,3 +2644,25 @@ left the two pool loads swapped.
 
 Related: `gm += 8` on a `u8 *` produced `add r7, r4, #8` (a fresh temporary),
 while `gm = (u8 *)((u32)gm + 8)` produced retail's in-place `add r4, r4, #8`.
+
+### 2.141 A computed value is scheduled where the source assigns it, not where it is declared
+
+`func_02018330` (124 B) ends with `func_020048e8(0, np, pos - np)`.  Declaring
+`u32 sz = pos - np;` with the other locals, or passing `pos - np` inline in the
+call, both put the `sub` right before the `bl` - 10 slots from retail.  Retail
+runs the `sub` in the middle of the flag-mask sequence, between the `ldr` and
+the `and`.  The winning shape declares `u32 sz;` with the locals but assigns it
+**after** the early `return 0;`:
+
+```c
+    u32 sz;
+
+    if (np < *(u32 *)a0)
+        return 0;
+    sz = pos - np;
+```
+
+The same function also shows the widening pair: `(u16)(*(u32 *)(a0 - 4) & 0xff)`
+gives retail's `ldr / and #0xff / lsl #16 / lsr #16 / ands #1`.  Writing the
+load as `*(u8 *)` gives a single `ldrb` and loses 8 bytes, and writing
+`(u8)(*(u32 *)...)` in a `u16` local folds the widening away.
