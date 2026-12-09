@@ -8250,3 +8250,12 @@ assignments in the opposite order - which then emits its predicated pair as
 two order-different slots. Hex vs decimal literals, the comma operator, a nested
 `else { if ... }`, three separate `if`s (284 B) and a `&&` range condition (276 B,
 block relocated) all fail to reproduce retail's two compares.
+
+## Compare spelling: direct compare vs subtraction (2026-12-09)
+
+`if (v.x > *(s32 *)(rec + 4))` emits `cmp r1, r0` (one instruction), where
+`if (v.x - *(s32 *)(rec + 4) > 0)` emits `sub r0, r1, r0` + `cmp r0, #0` (two).
+Both spellings appear in retail in the same family (ov002 0x020b7ee8 uses the
+direct compare, 0x020b41a8 keeps the subtraction), so the 4-byte difference
+decides the spelling: when a candidate is exactly one instruction long, check
+the compare first.
