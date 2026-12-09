@@ -2608,3 +2608,24 @@ predicated moves in the other order.  Before spending more spellings on a unit w
 this shape, look for a per-function `#pragma` (optimization level) that reproduces
 retail's separate `movlt`/`movge` pairs, or park it - the values are provably equal,
 so no source-level difference can survive to the instruction stream.
+
+## 2.139 Switch body order in the source sets the body layout in the binary
+
+`arm9 0x02020d44` (516 B, matched) is a 16-case switch over the A7 backup
+registers `0x04000240`-`0x04000243`.  Written with the cases in numeric order the
+unit came out at 668 B: b56 emits each arm separately and the table in arm order.
+Retail emits its arms in the order **5, 9, 10, 11, 13, 8, 12, 4, 14, 6, 2, 15, 7,
+3, 1**, and several arms *enter the middle of another arm's body* (case 3 jumps
+to the tail of case 7; case 12 falls into case 4).  Writing the cases in exactly
+that order and expressing the shared tails as real `case N:` fall-throughs
+(`case 15: ... case 7: ... case 3: ... case 1: ... break;`) reproduced both the
+arm layout and the table entries on the first try, at the exact size.
+
+So: read the jump-table entries with `annotate.py` (`add pc,pc,rN,lsl #2` at A
+means entry i is at `A+8+i*4`), write down the arm addresses in *address* order,
+translate each to its case value, and list the cases in that order.  A case whose
+target lies inside another arm is a fall-through in the source, not compilers
+magic.  Then `tools/match/respell.py` closed the last 5 slots with a pure
+statement-order change: the winning source declares the two old values (`u16 b`
+for `+0`, then `u16 a` for `+8`) *before* the `~a0` mask, and writes the masked
+`(b | a)` value first, the new value second.
