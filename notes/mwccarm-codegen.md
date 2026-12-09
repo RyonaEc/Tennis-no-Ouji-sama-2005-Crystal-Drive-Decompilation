@@ -2629,3 +2629,18 @@ magic.  Then `tools/match/respell.py` closed the last 5 slots with a pure
 statement-order change: the winning source declares the two old values (`u16 b`
 for `+0`, then `u16 a` for `+8`) *before* the `~a0` mask, and writes the masked
 `(b | a)` value first, the new value second.
+
+### 2.140 A sparse `switch` sorts its compare chain by value but keeps the pool in source order
+
+`func_02018500` compares a 32-bit chunk tag against `0x46415442`, `0x46494d47`
+and `0x464e5442`.  b56 always emits the chain in ascending value order
+(`lr`, `ip`, `r3`), so the compare order tells you nothing about the source.
+The constant *pool* does: the three `ldr rX, [pc, #...]` loads come out in the
+order the case labels appear in the source.  Retail loads `r3` (largest),
+`ip`, `lr` (smallest), so the source lists the cases as BTAF, BTNF, GMIF -
+neither ascending nor the order the bodies sit in memory.  Writing the cases
+in that order was the last 4 slots of a 348-byte function; every other order
+left the two pool loads swapped.
+
+Related: `gm += 8` on a `u8 *` produced `add r7, r4, #8` (a fresh temporary),
+while `gm = (u8 *)((u32)gm + 8)` produced retail's in-place `add r4, r4, #8`.
