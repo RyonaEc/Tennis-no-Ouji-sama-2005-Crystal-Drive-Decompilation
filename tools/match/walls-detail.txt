@@ -13991,3 +13991,21 @@ first argument is a 0/1 flag; retail emits `cmp r0,#0; moveq r0,#0; ldr;
 movne r0,#1` while every spelling tried (`x?1:0`, `x==0?0:1`, `if/else`,
 `b=0; if(x) b=1;`, `x!=0`, ternary in a variable) gives movne before moveq or
 an unconditional `mov r0,#0`. permute.py found no improving state.
+
+=== arm9 0x0202a4e4 (140 B) - frame 0x4c and a register spill
+Decoder work is done (family of 0x0202a45c, 8 args, two ternary pairs choosing
+the table bounds, struct at sp+4 cleared by func_02029c8c, func_02029a00 called
+with -1 as the 5th argument, then 0x20 bytes from a0, then the id stored at
+a0+0x20 and return 1). Best candidate build/cand/a9_a4e4_b.c is 148 B: mwcc
+rounds the frame up from 0x48 to 0x50 and never emits retail's 0x4c (swept the
+array size 0x10..0x13 and several declaration orders), and it spills a0 to sl
+where retail keeps it in sb, so the whole allocation shifts. Not started.
+
+=== arm9 0x020340d8 (112 B) - mwcc strength-reduces the index multiply
+Retail walks a 0x4c-byte table from data_02042690: for i = 1..2, test bits
+10..12 of the word at +4, call func_02034230 and keep -1 in a flag, then
+`p = base + i * 0x4c` (a real `mul`, constant 0x4c in r6) and stop when p == 0.
+Best candidate build/cand/a9_40d8_e.c is 112 B with 15 real slots: mwcc turns
+i*0x4c into a loop-carried pointer (`addlt r4, r4, #0x4c`) or fuses it into
+`mlalt` (a9_40d8_f.c), and puts i and the 0x4c constant in the wrong registers.
+Also needs i in r4 (ret in r5) where every spelling swaps them.
