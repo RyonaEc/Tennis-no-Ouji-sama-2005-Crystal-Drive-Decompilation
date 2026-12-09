@@ -5165,3 +5165,7 @@ src/arm9/func_0200f818.c:
 src/arm9/func_02018330.c:
     complete
     .text       start:0x02018330 end:0x020183ac
+
+src/arm9/func_020183ac.c:
+    complete
+    .text       start:0x020183ac end:0x0201842c

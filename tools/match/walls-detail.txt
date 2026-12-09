@@ -13981,3 +13981,13 @@ arm9 0x02034594 func_02034594
 
 arm9 0x0201617c func_0201617c
 132 B, compacts a 0xc0-byte-element array after removing index a0: n = *(s32*)data_02042b00; if (a0 >= n) return; then for (i = a0 + 1; i < *(s32*)data_02042b00; i++) func_02026a50(&r[i], &r[i-1], 0xc0) with r = (Rec*)data_02042fa0, then func_02025c94(data_02042fa0, 0x600) and the counter decrement. Two levers matter: a0 and n are SIGNED (retail uses popge/bge, u32 gives pophs/bhs), and the copy must be a do/while with the `i < n` pre-test outside the loop (build/cand/a9_617c_k.c), because a plain `for` gives 128 B with a different pointer form. That candidate is exactly 132/132 with the whole loop identical; the remaining 3 slots are the final `*(s32*)data_02042b00 = *(s32*)data_02042b00 - 1`, where retail keeps the address in r0 and the value in r1 and b56 swaps them. Tried: a local n assignment, `-= 1`, a `s32 *cnt` local, and double casts; permute found no improving state. Next: make r0 hold the counter address after the func_02025c94 call.
+
+=== arm9 0x0202a45c (136 B) - 1 slot: if-conversion arm order
+Exact size 136 B with build/cand/a9_a45c_k.c (free the hdr array to 0x44 so the
+frame is 0x4c, pass the id as a 2-word struct so the call site is
+`add r1,sp,#0; ldm r1,{r1,r2}`, and hoist the 4th argument into a local `p8`
+so retail's early `ldr r3,[r5,#8]` lands in the right place). The last call's
+first argument is a 0/1 flag; retail emits `cmp r0,#0; moveq r0,#0; ldr;
+movne r0,#1` while every spelling tried (`x?1:0`, `x==0?0:1`, `if/else`,
+`b=0; if(x) b=1;`, `x!=0`, ternary in a variable) gives movne before moveq or
+an unconditional `mov r0,#0`. permute.py found no improving state.
