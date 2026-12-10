@@ -14510,3 +14510,9 @@ ov003 0x020b6e5c func_ov003_020b6e5c
 
 ov002 0x020b1888 func_ov002_020b1888
 424B 0x158-record: candidate 400B; retail keeps a0->r6, prod->r1, g+rec->r4, id->r8, s->r4, row mla r3, row2 r5, tbase r1(g+0x1934 pool); guard ands/lsr/movne/moveq pred return; pred orr-ret stores at four sites; our form rotates (a0 r7/prod r5) and pools differ; needs precompute order 0x1824 before 0x1934 kept
+
+ov004 0x020576bc func_ov004_020576bc
+424B number-to-glyph: candidate 380B/97 slots; buf[32] sp 0x80, %10 buf[i]=v%10 v/=10 loop (smull 0x66666667), sign buf 11; tail loop p[0]=8 p[1]=0x75-k p[2]=(a0+buf[k])|0x3000 via ldrh! post-inc; v abs rsblt/movge; regs rotate r6/r5 vs r4/r6; tail sched 44B short
+
+ov002 0x020c8368 func_ov002_020c8368
+424B 0x158-record clean: candidate 420B/97 slots (4B short); Vec3 tmp copy via *(Vec3*)stack gives ldm/stm; retail a0->sb, prod r3, p r7, flags r2 from [p+0xd8], id r8 [g+prod+0x2e6], tab ip=data_ov002_020fb544+id*0x34 half at +8 cmp +0x14; pred orr flag stores [p+0x98]; our form rotates (push misses r5/sb); r6v uninit in cand = [s+0xaa]+8 spill
