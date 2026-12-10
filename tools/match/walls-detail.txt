@@ -14359,3 +14359,12 @@ ov002 0x020b3fb4 func_ov002_020b3fb4
 
 ov002 0x020c4c7c func_ov002_020c4c7c
 368B: decode skipped in this batch (not read). Parked as placeholder; no candidate compiled.
+
+ov002 0x02068cb8 func_ov002_02068cb8
+372B: void f(s32 a0, s32 a1, s32 a2, s32 a3). push{r4-r8,sb,sl,lr} sub sp,#0x28. g=*data_2070(r4); idx=a3>>4 (asr r5); b=g+0x1e6c(r7); w=*(b+0x688)*0x44; rb=b+0x6d4+w (r5 then r6=rb+w... rec=rb+w at d14 add r6,r5,r4). func_0201fd00(buf=sp, sin=*(s16*)(data_0203d908 + (r8+1)*2), cos=*(s16*)(... + r8*2)) blx asm declare (register u32*, register u32, register u32). buf[0]=0x1000, buf[1]=0; *(u16*)rec(r5 base!)=0x32; *(u16*)(rec+2)=a2 (r8 over idx); v=func_02062dbc(2); *(u16*)(rec+4)=(2v-1)*0x83; *(u16*)(rec+6)=*(u16*)(sp+0x48) stack arg?? buf is 0x48 bytes into frame; *(rec+0xc)=a0<<5; *(rec+0x10)=a1<<5; *(rec+0x14)=0x333; *(rec+0x18)=0x199; v=func_02062dbc(0x100); *(rec+0x1c)=(v<<12)/100+0x800 magic (0x80808081); rec+8/+0xa=0; *(Buf12*)(rec+0x20)=buf 9 words ldm/stm; if *(b+0x688)>=0x3f { *(b+0x688)=a2; return hs } *(b+0x688)++ (pooled 0x688 reload). Seed try_68cb8 a 356B/79diff (idx via (idx*2+1)*2 index fold + two stores order). Parked.
+
+ov002 0x02086da0 func_ov002_02086da0
+372B: s32 f(void?). push{r4-r8,sb,sl,fp,lr} sub sp,#0x14. g=*data_2070(sb); sl=g+0x47d0; [sp+0xc]=0, [sp+0x10]=0x7e; r7=0x3c, r6=5, r5=0x6400000 presets. if r8(==0)? always first: branches on g[0xc1]==1 (path A) / g[0xc3]==1 (path B via ef0) / else (path C at e70 same chain with 0x90): chain ldr r0,[r4]=g; r3=g+0x4000; t0=*(r3+0xf6c); ip=*(r3+0xf68); r0=*(u16*)(t0+0x8c/0x94); r1=*(r3+0xf64); r3=*(r3+0xf60); r0=*(u16*)(ip+r0*4); ip=r0*4... *(u16*)(r1+ip); r1=r3+ip*0x14 mla. Three near-identical chains (0x8c/0x94/0x90). Join at ea8 not read. Complex. Decode only; no candidate compiled. Parked.
+
+ov003 0x020af558 func_ov003_020af558
+372B: s32 f(void). push{r4-r8,lr}. g=*data_020eb720(r7); t=func_0200fd40()(r6). if *(u16*)(g+0x897e)<0x10: (*(g+0x897e))++ predicated ldrhlo/addlo/strhlo. if *(u16*)(g+0x8986)!=0: -- predicated. if *(u16*)(g+0x8736) <6 (bhs 670): loop i=r5 u16 <0x1b: rec=g+0x9fe8+i*0x1c; *(u32*)(r2=*(rec+0x10))|=0x400; func_02052100(*(rec+0x10), (u16)*(rec+0), (u16)*(rec+4)). else (670) loop i<0x1c: func_02052100(*(g+i*0x1c+0x9ff8), 0, 0xc0). between: r3=g+0xa2dc; *(r3+0x10)|=0x400; if t>=0 func_02052100(*(r3+0x10),0,0xc0) else func_02052100(*(r3+0x10),(u16)*(r3+0),(u16)*(r3+4)). return 0. Decode only (head+tail read); no candidate compiled. Parked.
