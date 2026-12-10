@@ -14380,3 +14380,15 @@ ov003 0x0205e87c func_ov003_0205e87c
 
 ov003 0x0209ebd4 func_ov003_0209ebd4
 376B: s32 f(s32 a0). push{r4-r6,lr} sub sp,#8. [sp]=0x7fff strh. g1=*data_020eb720(r5); g2=*data_020eb724(r6); if a0==0: func_02021280(2); *(u16*)0x0400000a = (*(u16*)0x0400000a & 0x43) | 0x1f18; *(u16*)0x0400000e likewise | 0x1d90; &3/|3 on e; bic3 on a; bic3 on *(0x0400000c). if a0==1: func_020240b4(g2+0xc200,0,0x200); func_020269d0(sp,0x05000000,2); func_020236f4(); func_02023610(); func_020269d0(g2+0xc400,0x06010040,0xc000); loop lr=0,r3=0,r2=0,ip=r2: r0=ip+r3; ip++ ... (mid). else join ed14. Decode only; no candidate compiled. Parked.
+
+ov003 0x0204cdf0 func_ov003_0204cdf0
+380B: s32 f(s32 a0). stmdb sp!,{lr} sub sp,#4 (push{lr} shape). dst=0(src r2) mov r2,#0; mov r1,r2 (dst=0 copy before first cmp!); else-if chain 13 cases on a0: 0xe,0xf,0x10,0x11,0x12,0x13,0x14,0x15,0x17 -> dst=0x50000 src=0xc0000; 0x1a -> dst=0x9c000; 0x16 -> src=0xc8000; 0x18 -> dst=0x80000; 0x64 -> dst=0x100000 (src 0xc0000 all). Each: cmp a0,#k; ldreq r0,[pc]=data_020eb724; ldreq r0,[r0]; addeq r2,r0,#srcOff; addeq r1,r0,#dstOff; beq cf30. Tail cf30: if (src!=0 && dst!=0) { func_02026d54(src,dst); return 1 } return 0. Seed try_cdf0 a (else-if, dst first) 380B exactly/83diff: init order (retail mov r2,#0/mov r1,r2 before first cmp) + tail branch target cf30 vs cf34. b switch 408B/99diff (jump table). Parked.
+
+ov002 0x02071458 func_ov002_02071458
+380B: s32 f(s32 a0). push{r4-r8,sb,sl,fp,lr} sub sp,#0xc. [sp]=0; sl=a0; r5=g=*data_2070; r4=g+0x1824; fp=data_0203d908; r0=func_02077974(r4? actually (void*)?, 0x24, func_02071090, r3=0, [sp]=0...) args sched: r1=0x24, r3=r2=0, str [sp]. if r0==0 beq 15a4 (cleanup). sb=r0+0x10; *(sb+0x1c)=a0; *(sb+0x20)=0; *(sb+0x18)=(*(r4+0xb8)&2); r6=idx=0; div-by-6: smull 0x2aaaaaab asr#1 (r6/6) r8; if (a0-0x146) unsigned >1 (bhi 1518) else func_02062dbc(0x10)... mid/tail not read. Complex. Decode only; no candidate compiled. Parked.
+
+ov003 0x0209a99c func_ov003_0209a99c
+380B: s32 f(void?). push{r4-r7,lr} sub sp,#0xb4. g=*data_020eb720(r4). if (*(u16*)(g+0x8736)>=0xa) goto big path (a9e8): func_02006584(0x10); *(g+0x86c2)=0; *(g+0x86c0)=0x9a; if func_02008c60()==0: func_020091dc(sp+0x10,sp+0x60); func_0200919c(0, h(sp+0x12),h(sp+0x14),h(sp+0x16))... else (small): if (*(u16*)(g+0x8808)<0x20) (*(g+0x8808))++ predicated; func_0209c344(0); goto end aae8. Mid/big tail not read. Decode only; no candidate compiled. Parked.
+
+ov004 0x0204da0c func_ov004_0204da0c
+380B: s32 f(s32 a0, s32 a1). push{r4-r8,sb,sl,fp,lr} sub sp,#4. g=*data_020690a4(r4); ip=0; sl=0; r6=*(g+4) count; if count<=0 goto da6c. r7=*(g+0x9c) base; r8=0 off; sb=r7; loop: r4=*(sb+8); if r4==a0: r5=r7+r8; if *(r5+4)==a1 ip=r5 (moveq); sl++; sb+=0x1c0; r8+=0x1c0; sl<r6 loop. da6c: if ip==0 return 0 (addeq/pop eq). else: ldrsh r0,[r3,#2](stale r3?)... inner loop sb=0, lr=0xf, r0=*(s16*)(r3+0), sl=r8... Complex tail (not read). Decode only; no candidate compiled. Parked.
