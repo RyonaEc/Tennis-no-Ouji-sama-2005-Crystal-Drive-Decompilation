@@ -900,6 +900,13 @@ ov002 0x0204ddc0 408B func_ov002_0204ddc0 408B: s32 f(u8 *a0=r0?). push{r4-r8,sb
 
 ov002 0x0206b8f8 408B func_ov002_0206b8f8 408B: s32 f(void). push{r4,r5,lr} sub sp,#0xa4. Vec3 copies: sp+0x80 <- data_020fdc48; zeros sp+0x8c..0x9c (3 words str r1=0 via r2=sp+0x8c); sp+0x98 <- data_020fdc60. g=*data_2070(r3); r5=g+0x1ddbfc; v=*(r5); ip=g+0x1a89a4; r2=ip+r3; r4=r2+0x10018; cmp v,#5; addls pc jump table v*4: 0,1->b9f8 end?, 2..5->b97c. case b97c: [sp]=0x190000,[sp+4]=0x1000,[sp+8]=1,[sp+0xc]=sp+0x10; func_02022e28(0x800, 0xddb, 0x1555, ?, ?, ?, ?, ?) 8 args; func_02022994(sp+0x80, sp+0x98, sp+0x8c, 1, [sp]=sp+0x50) ... tail not read. Decode only; no candidate compiled. Parked. L14466
 
+ov002 0x020b03c8 408B func_ov002_020b03c8 408B: s32 f(s32 a0). push{r4-r8,sb,lr} sub sp,#0xc. mul r3=a0*0x158; g=*data_2070(r2); p=r4=g+0x2e4+r3; base=r7=g+r3; t3=g+0x1824; lr=g+0x1934; r5=*(p+0xd8); sub=*(base+0x2e6)byte loaded after ands (0408). if (*(p+0xd8)&4)==0 return 0 predicated (addeq...popeq). r2=p+0xa8 ptr; ip=p+0xac; r1=p+0xb0. if (*(u16*)(p+0xdc)&1): *(p+0xa8)=0; *(p+0xac)=-9 (mvn #8); *(p+0xb0)=-4 (mvn #3); else *(p+0xa8)=1; *ac=-16; *b0=-11. r1=*(u16*)(t3+0xaa); r3=r1+2; Vec3 (lr + r3*0x14 + 4) -> sp; *(p+0x66)=0; *(p+0x8e)=r3; *(p+0x8c)=r3+*(p+0xac); if p[2]... tail not read. 0x158 cousin. Decode only; no candidate compiled. Parked. L14469
+
+ov003 0x02063c34 408B func_ov003_02063c34 408B: s32 f(s32 a0, s32 a1, u8 *a2=r5). push{r4-r7,lr} sub sp,#0x14. if a2==0 return 0 predicated (movs r5,r2; addeq...). g=*data_020eb720(r4). func_020555d4(); r7=func_0205578c(*(u16*)(a2+4), g+0xb6dc); r4=func_02055744(*(u16*)(a2+4), g+0xb7dc); r6=func_020555fc(*(u16*)(a2+0xe)); r0=func_020555fc(*(u16*)(a2+0xc)); pack: *(u32*)0x040004a8 = 0x20000000 | ((r7>>3)|0x4c000000) | (r0<<20) | (r6<<23) orr chain; *(u32*)0x040004ac = r4>>4; *(u32*)0x040004a4=0x001f00c0; *(u32*)0x04000500=1; Vec4 data_020eb154->sp; *(u32*)0x04000488=*(sp+4); func_020641e4(0); *(u32*)0x0400048c=0x200... tail not read. Decode only; no candidate compiled. Parked. L14472
+
+ov003 0x020cf520 408B func_ov003_020cf520 408B: s32 f(s32 a0). Twin of parked b779c (data_020e9400 vs 020e2190, 5-loop vs 2-loop cmp #5 blo cf580). if a0!=0 goto cf64c. func_02020d44(1); func_02020c50(0x40); if *(u16*)(g1+0x8718)<0x1f4 func_0205e2f8(0); func_020245f4(); loop sb<5: rec=data_020e9400+sb*0x10; r5=*(rec+8); func_02025c94(sb_base+rec0, r5); func_02024498(...,r8,r5); ... r8+=r5. func_02024428(); func_020243e0(); loop2 r5: r0=*(rec+4); r8=*(rec+0xc); func_02025c94(sb+r0, r8); ... tail not read. Decode only; no candidate compiled. Parked. L14475
+
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
