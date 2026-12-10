@@ -14495,3 +14495,18 @@ ov010 0x02050030 func_ov010_02050030
 
 ov004 0x0205671c func_ov004_0205671c
 412B: void f(void). g=*data_020690a0+0x814 (r4). loop i=r5 0..8: rec=data_020639a0+i*8 (4 s16). skip if rec0==rec4h && rec2==rec6h. v[4]={rec0,2,4,6} stack; v0-=*(s16*)(g+8); v4-=that; v2-=*(s16*)(g+0xa); v6-=that (strh each). if v4<0 skip; if v0>0xff skip; if v6<0 skip; if v2>0xbf skip. clamp v0,v2>=0; v4<=0xff; v6<=0xbf. dst=g+lr*8+0x30: [dst]=v0,[dst+2]=v2,[dst+4]=v4,[dst+6]=v6; *(s32*)(g+lr*4+0xb0)=i; lr++. end: *(s32*)(g+0x18)=lr; func_020051b8(g+0x30,lr); *(g+0x1c)=-1; *(g+0xf0)=-1; *(g+0xf8)=-1. Full lift+annotate head read; no candidate compiled. Parked.
+
+ov003 0x02065658 func_ov003_02065658
+424B input-bit chain: candidates 428B/59diff; retail precomputes s5=g+0xb8dc in r1 before first test (ands r1,r2,#2; add r1) and later uses s5+0x300 offsets as r1+0x300/r1+0x76 etc; local s pointer gives 436B r3 rotation
+
+ov003 0x02062d18 func_ov003_02062d18
+424B pack sibling: candidate A 408B, head/pack order matches; tx/ty load shape: retail ldrh then lsl#20/asr#16/lsl#16 chain (+lsr#16 keep) = (s16)(u16field*0x10) then <<16; u16-read form closest (73 slots), 16B short in tx/ty sched
+
+ov002 0x020728c8 func_ov002_020728c8
+420B: candidates 380/384B (40B short); retail push {r0-r3}+{r4-r8,lr} sp#0x10, a0 in r7 a1 in r6 precompute +0x160 in r8; forms need (u32)r cast + named func ptr; preds/stack args sp+0x30/0x3c pairs not reproduced
+
+ov003 0x020b6e5c func_ov003_020b6e5c
+420B: best 416B volatile S2 tmp via S2 *t; only real diff final *(u16*)0x04000048: retail two orr #0x1b then #0x20 vs folded orr #0x3b; split statements overshoot 428B
+
+ov002 0x020b1888 func_ov002_020b1888
+424B 0x158-record: candidate 400B; retail keeps a0->r6, prod->r1, g+rec->r4, id->r8, s->r4, row mla r3, row2 r5, tbase r1(g+0x1934 pool); guard ands/lsr/movne/moveq pred return; pred orr-ret stores at four sites; our form rotates (a0 r7/prod r5) and pools differ; needs precompute order 0x1824 before 0x1934 kept
