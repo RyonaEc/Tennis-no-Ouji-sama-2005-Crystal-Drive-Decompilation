@@ -14540,3 +14540,6 @@ ov002 0x02057a9c func_ov002_02057a9c
 
 ov003 0x02098c6c func_ov003_02098c6c
 432B: candidates B 412B/98 slots, C 392B; guard (u16)(v+0xffc7)>1 goto tail; func_02025c94(g+0x89e8,0x400), func_02026a50(0x07000000,g+0x89e8,0x400); loop u16 i<6 code=[s+0x24+i*2] cmp#0x1f bhs skip; idx rotate (code>>5)|(code<<27) then lsl#0x10 lsr#0xf (== /3 form retail rsb/add ror#27); row=s+0x60+tab[idx]*0x20; func_02025c94(row,0x20); func_020269d0(row,0x05000200+(i+2)*0x20,0x20); tail: packs [g+0xade8/ea]->0x04000014, [adf4/f6]->0x0400001c &0x1ff|<<16, [adf8]=c [adfa]=d, [adf8]*=-1 via mvn mul -1, reload->0x04001010, [adf4]++; seeds try_98c6c{B,C}.c
+
+ov003 0x020a31e0 func_ov003_020a31e0
+432B dispatch: candidates A-D 436B reg swap r5/r6 + frame sp8 missing (retail: push{r4,r5,r6,lr} sub sp,#8, r6=g, r5=s=g+b8dc, r4=t=h+0x50000, cmp a0#0x50 interleaved with add r5/add r4 before branch; case a0==5 spills tmp=0 to [sp] reload for func_02026a04; volatile tmp E 464B head ok but over); cases 0x54/0x55(+1 check [s+0x14c], 0x541c0/0x521a0 funcs)/0x50/1/5; seeds try_a31e0{A..E}
