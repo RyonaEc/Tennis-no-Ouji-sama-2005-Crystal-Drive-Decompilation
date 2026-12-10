@@ -14564,3 +14564,6 @@ ov002 0x020a36a0 func_ov002_020a36a0
 
 ov003 0x020b9d7c func_ov003_020b9d7c
 444B: candidates A 452B B 448B/70 slots; f36=[data+0x36] bits1/2, f32=[data+0x32] bits0x10/0x20; s=g+0xb8dc; bit1: if [g+0x86d6]!=0 ret pred, t=s+0x300 [t+0x3c]==0 -> [86d6]=1 [86ce]=1 [g+0xb60c]=8 ret; [t+0x38]==1 -> func_02006504(1,3) [b60c]=8 ret; else same stores; bit2: [86d6]=1 [86ce]=2 [b60c]=8 func(1,0); f32.0x10: if [s+0x338]==0 func(1,0) then =[1] [b60c]=8; f32.0x20: if [s+0x338]==1 func(1,0) then =[0] [b60c]=8; cand reg swap r4/r5 +4B; seeds try_b9d7c{A,B}.py
+
+ov002 0x02057c4c func_ov002_02057c4c
+448B: candidate B exact 448B/16-21 slots (closest in batch); 5 args a4 u8 at [sp+0x18]; s=g+0x1824 t=g+0x1934 pool order; if a2<0x30000 a2=0x30000 pred; [s]=a0 [s+4]=a1 [s+8]=a2; Vec3 [s]->[s+0xc] ldm/stm; zero stores s+0x5c..0x70, bytes 8d/8e/90/8f=a4, u16 a4, words b8/cc/bc/d0/c0/c4/d4/d8/c8/b4; [t+0x184]|1 |4 then a3==0 &~2 else |2 pred; [s+4]<0 [s+0x8c]=-1 else 1; loop i<2 u16: [s+0xdc+i]=0 [s+0xe0+i*4]=0 [s+0xe8+i*4]=0; [s+0xf4/f5]=1 [s+0x108]=0; loop j<0x40: q=t+j*0x14 [q]=[s+0x8d] Vec3 [s]->[q+4] [q+0x10]=[s+0xb8] [q+1]=s8[s+0x8c]; loop k<2: [g+0x6a+k]=-1 [g+0x6c+k]=0 [g+0x73+k*2]=-1 [g+0x74+k*2]=-1; remaining: lr-vs-ip for g, r1=s+0xb8 vs t+0x184 addr reg; respell best 16; seed try_57c4cB.c
