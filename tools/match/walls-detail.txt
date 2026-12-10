@@ -14573,3 +14573,6 @@ ov002 0x020cfcb8 func_ov002_020cfcb8
 
 ov003 0x020b93cc func_ov003_020b93cc
 448B: candidate A 452B/112 slots; h=data724 g=data720 t=h+0x50000 s=g+0xc8dc (pool 0xc8dc late); a0!=0 branch: [g+0x89e4]=0 [g+0x89e0]=0 [g+0x89e2]=~0x1f func_ov003_020542e0(0xc,s); =0,0,0 func(0x17,s); =0,0,~0x1f func(0xe,s) ret; else func_02020d44(1) func_02020c50(0x40) if [g+0x8718]<0x1f4 func_ov003_0205e3c0() func_020245f4(); loop1 i u16<3 rec=data_ov003_020e2e28[i*4] dst=t+rec[0] func_02025c94(dst,rec[2]) func_02024498(dst,acc=0x2000+sum,rec[2]) [g+0xb6dc+i*4]=rec[2]; func_02024428 func_020243e0; loop2 j<3 dst=t+rec[1] func_02025c94(dst,rec[3]) func_0202436c(dst,acc2=0x20,rec[3]) [g+0xb7dc+j*4]=rec[3]; func_02024314 [04000008]&~3|2; cand sp#4 missing fp kept; seed try_b93cc.py
+
+ov002 0x020651fc func_ov002_020651fc
+452B: candidate A 436B/113 slots; p=g+0x2e4+a0*0x158 s=g+0x1744 q=s+a0*0x38; v=func_ov002_02062dbc(0x100)?? (retail: r5=mul result overwritten r0 from call, cmp r5,r1/r2 thresholds 0x80/0x20/8) ; dispatch [p] byte tree cmp#0x20/0x10/9/5/0x14/0x1c/0x2e/0x23/0x34/0x39 -> r4 in {1=r8,2} else r8=0; if r8==1: func_ov002_0207fd90(([p+2])>>1,0,r4)==0 -> (r2=0x20,r1=0x80) else (0x80,8); else (0x10,0x80); if [q+0x24]&8: if v<r1 [q+0x24]&=~8 pred else if v<r2 [q+0x24]|=8 pred; seed try_651fc.py
