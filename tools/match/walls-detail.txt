@@ -14525,3 +14525,9 @@ ov003 0x0207af64 func_ov003_0207af64
 
 ov009 0x020511c4 func_ov009_020511c4
 424B clean init: candidate 388B; tmp[8] u16 zero stores + [sp+0x18]=g5+0x620; loop u16 i<0x200: [g5+0x620+i*2]=0 pred store [ip+0x620]=0x200 when i*2+i lsl overflow eq (streq adds r0) - cand folds to plain; else branch tmp[6..] writes + func_ov009_0204da04 + *(s16)tmp[8/9] stores; func_02023e58 declared (u32,u32,u32) needed
+
+arm9 0x020373e4 func_020373e4
+428B bignum mul: candidate 468B; n=a1[4]+a2[4]-1, tmp sp#0x44, r8=tmp+n+1, a0[0]=0; outer while n>0 inner mla sl loop p5=a1+5+off p4=a2+5+j dir -1/+1; digit sl%10 (umull 0xcccccccd) strb [r8,#-1]!; sign *(s16*)(a0+2) sum +carry; copy loop k<0x20; round-half-even tail cmp 5 chain then func_020376c4(a0,a0[4]); cand rotates sl/sb
+
+ov003 0x020557d4 func_ov003_020557d4
+428B switch: candidate 620B (case2/3 split wrong: retail case2=branch via [rec+0xc]==0 to func_02006c40 chain with values 4/5 swapped vs case3; cases 0/1 share body but branch table 4 entries; rec=sp+i*4, kind=[rec+4] cmp#3 jump table, stores t+i*2+0x19c / g+i*2+0x198, counter [g+0x142]++; loop u16 i vs [sp] count
