@@ -939,6 +939,8 @@ ov003 0x0205e45c 424B func_ov003_0205e45c 424B VRAM init: candidate 396B/100 slo
 
 ov003 0x0207af64 424B func_ov003_0207af64 424B: candidate 392B/98 slots; pred if-blocks (ldrlo/addlo/strhlo on g+0x8986 chain order) fold in cand; three u16-counter loops 0x3c-0x46/0x46-0x50/0x74-0x78 call func_ov003_02052100(*(u32*)(g+0x9ff8+i*0x1c),0,0xc0) + i<4 zero loop g+0x2cc; sp#8 stack arg for func_02021b14(a3,a4 order swap cand vs retail r3=[+0x86] to sp, r3=[+0x7e] as a4?) L14523
 
+ov009 0x020511c4 424B func_ov009_020511c4 424B clean init: candidate 388B; tmp[8] u16 zero stores + [sp+0x18]=g5+0x620; loop u16 i<0x200: [g5+0x620+i*2]=0 pred store [ip+0x620]=0x200 when i*2+i lsl overflow eq (streq adds r0) - cand folds to plain; else branch tmp[6..] writes + func_ov009_0204da04 + *(s16)tmp[8/9] stores; func_02023e58 declared (u32,u32,u32) needed L14526
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
