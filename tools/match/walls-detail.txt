@@ -14585,3 +14585,6 @@ ov003 0x020bc888 func_ov003_020bc888
 
 ov003 0x020d7d60 func_ov003_020d7d60
 452B: candidate A twin of 0x020b93cc (table data_ov003_020e9c58, loops <2 not <3, a0!=0 branch: 0,0,0 func(0x17) twice then 0,0,~0x1f func(0xe)); cand size/diffs in seed try_d7d60.py
+
+ov005 0x0205fbe8 func_ov005_0205fbe8
+452B: candidate A 444B/112 slots; VRAM-load family twin of ov003 0x020b93cc/0x020d7d60: h=data9744 g=data9740 t=h+0x50000 s=g+0x834c; a0!=0: [g+0x4654]=0 [g+0x4650]=0 [g+0x4652]=~0x1f then 6x func_ov005_02050ca8(0xc,s) ret; else func_02020d44(1) func_02020c50(0x40) if [g+0x4388]<0x1f4 func_ov005_0205526c(); loop1 i u16<6 rec=data_ov005_020c7654[i*4] dst=t+rec[0] func_02025c94(dst,rec[2]) func_02024498(dst,acc=0x2000,rec[2]) [g+0x734c+i*4]=rec[2]; loop2 j<6 dst=t+rec[1] rec[3] func_0202436c(acc2=0x20) [g+0x754c+j*4]; [04000008]&~3|2; cand missing sp#4/fp kept (112 slots); seed try_fbe8.py
