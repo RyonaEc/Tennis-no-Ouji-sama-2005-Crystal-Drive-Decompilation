@@ -935,6 +935,10 @@ ov004 0x020576bc 424B func_ov004_020576bc 424B number-to-glyph: candidate 380B/9
 
 ov002 0x020c8368 424B func_ov002_020c8368 424B 0x158-record clean: candidate 420B/97 slots (4B short); Vec3 tmp copy via *(Vec3*)stack gives ldm/stm; retail a0->sb, prod r3, p r7, flags r2 from [p+0xd8], id r8 [g+prod+0x2e6], tab ip=data_ov002_020fb544+id*0x34 half at +8 cmp +0x14; pred orr flag stores [p+0x98]; our form rotates (push misses r5/sb); r6v uninit in cand = [s+0xaa]+8 spill L14517
 
+ov003 0x0205e45c 424B func_ov003_0205e45c 424B VRAM init: candidate 396B/100 slots; rspill registers rotate (dst r5 vs r4), sp#8 vs #4 tmp[2]; tail loops index arith folds vs retail kept i*0x40+off sched (lsl r7,ip#5 etc); func_020269d0 src=sp tmp count 2, tmp[1]=0 then func_020269b8(tmp[1],dst,0x800) L14520
+
+ov003 0x0207af64 424B func_ov003_0207af64 424B: candidate 392B/98 slots; pred if-blocks (ldrlo/addlo/strhlo on g+0x8986 chain order) fold in cand; three u16-counter loops 0x3c-0x46/0x46-0x50/0x74-0x78 call func_ov003_02052100(*(u32*)(g+0x9ff8+i*0x1c),0,0xc0) + i<4 zero loop g+0x2cc; sp#8 stack arg for func_02021b14(a3,a4 order swap cand vs retail r3=[+0x86] to sp, r3=[+0x7e] as a4?) L14523
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
