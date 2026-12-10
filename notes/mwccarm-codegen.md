@@ -618,6 +618,18 @@ Axes, not matches - every one still needs a compiled byte-diff and `ninja sha1`.
   retail's `add` with a shifted register operand plus the member offset as the
   load immediate, byte for byte.
 
+- A 16-byte **by-value struct parameter** is homed with `push {r0, r1, r2, r3}` and no
+  frame, and `&param` is that home area, so a byte scan over the parameter's copy
+  reads and writes the caller's saved argument block. Retail's `ldrb r1, [r2, #1]!`
+  likewise comes from a single `c = *++p;` statement. Measured on `arm9 0x02037788`
+  (124 B). A `void` early return beside a big fall-through body must be written
+  inverted (`if (big) { ...; return n; } return 0x20;`) or b56 if-converts it into
+  `moveq` + a duplicated epilogue.
+
+- A shift-and-store in a loop body wants the **compound assignment**: `*p = *p >> 1;`
+  reorders the reload after `n++`, while `*p >>= 1;` gives retail's
+  `ldrb / add / asr / strb / ldrb / ands` order byte for byte (`0x02037788`).
+
 - Loop shape follows where the condition lives. A `while` whose header holds the whole
   condition expression (a nested ternary included) is rotated by b56: `mov n,#0; b test;
   body; test: <cond>; bne body` — one load site, body before the test. Hoisting the same
