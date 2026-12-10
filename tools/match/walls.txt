@@ -963,6 +963,8 @@ ov004 0x02053314 440B func_ov004_02053314 440B: candidates A/B 504B/116 slots; 6
 
 arm9 0x020308c4 444B func_020308c4 444B: candidates A 436B/90 slots B 460B; guard data_0204c184!=0 ret, set=1, [0x04000300]&1==0 ret predicated; savedTimer=func_02024948(0x40000) savedDisp=[0x04000208] ->1; func_020305ac(data180[1],sp) func_02030660(sp+8); [04000204]&~0x8000, bit r5=([04000204]&0x8000)>>15 pre-call, func_0202688c(0,0x08000080,data1a0+0x80,0x40), restore bit<<15, func_0203062c(sp+8), func_02030584(data180[1],sp); copy [027ffc30]=[1a0+0xbe], loop k<3 bytes [027ffc32+k]=[1a0+0xb5+k] strb [r0,#0xc32] form, [027ffc36]=[1a0+0xb0], [027ffc38]=[1a0+0xac]; func_020269ec(data1a4,0x0000ff20,0x9c) func_02025c30() func_02030520((((data1a0+0xfe000000)>>5)<<6)|1); WaitByLoop(1) while data180[0]!=1 (doprep); restore [04000208]=savedDisp func_02024948(savedTimer); seeds try_308c4{A,B}.py L14559
 
+ov002 0x020a36a0 444B func_ov002_020a36a0 444B: candidate A 452B/109 slots (0x158 family); p=g+0x2e4+a0*0x158 s=g+0x1824 t=g+0x1934 (pool order 0x1824 then 0x1934), b=[g+a0*0x158+0x2e6]; guard [p+0xd8]&2==0 ret0; [p+0x66]=0; if [p+0xa8]==0: Vec3 tmp=[s+0x24]->sp+4, [p+0x8e]=[s+0xac] u16 [p+0x8c]=-8, dir pred: tmp.x-[p+4]>0 [p+0xac]=1 x8=-0x180000 else 0/0x180000; else h=[s+0xaa] q=t+(h-0xc)*0x14+4 Vec3 tmp=q [p+0x8e]=h-0xc [p+0x8c]=h-0x12; [p+0x90]=[p+4] [p+0x94]=[p+8] [p+0x9c]=tmp.x+x8 [p+0xa0]=tmp.y; dx/dy func_02034148 abs cmp -> dir 1/2/3/4; func_ov002_02078208(a0) func_ov002_0204d270(b,[p+1],dir) [p+0xd1]=2 func_ov002_02074f3c(0xa,0x14,dir,[t+[p+0x8e]*0x14+0xc],[..+4]) ret1; seed try_a36a0.py L14562
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
