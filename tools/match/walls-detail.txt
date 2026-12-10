@@ -14429,3 +14429,15 @@ ov002 0x02060cc8 func_ov002_02060cc8
 
 ov002 0x02088c98 func_ov002_02088c98
 400B: s32 f(void?). push{r4-r8,sb,sl,fp,lr} sub sp,#4. g=*data_2070. value chains: r4 result from cmp trees: *(s16*)(sb+0x300+0x66) ==0x3c -> 0x32; ==0x64 -> 0x64; else 0x14 (two near-identical blocks d08/d38 with variants 0x64/0x64); earlier: mvn r4,#0 -> -1 path (d00). sb=g+0x300 base. Head (cut) + join d6c not read. Decode only; no candidate compiled. Parked.
+
+ov002 0x0208ae20 func_ov002_0208ae20
+392B: s32 f(s32 a0=r6,..., stack args [sp+0x30/34/38/3c], 6+ params). push{r4-r8,sb,sl,fp,lr} sub sp,#0xc. p=r7=g+0x4bc4; *(p+0x124)+=*(s16*)(r6+2) (r3=p+0x124 ptr, reload); r8=base0x190+r0+val*8; if fc<=0 return 0 predicated. strb 0 r8[0..5]; *(u32*)r8=*(a1+0x10)|sp[0x3c]; sl=-0x400; mask 0xfe00ffff; low9=(a2+((v<<7)>>23))&0x1ff; v=r0|low9<<16... Third twin of 892fc/cb24 family (0x124 offset). Complex tail not read. Decode only; no candidate compiled. Parked.
+
+ov002 0x020d64e4 func_ov002_020d64e4
+392B: s32 f(s32 a0=sl). push{r4-r8,sb,sl,fp,lr} sub sp,#0x14. sb=0x158 const; r6=a0*0x158 mul; g=*data_2070(r5); r2=g+0x2e4; r7=p=r2+r6; r4=*(p+0xd8); r8=g+r6; r6=g+0x1824; r1=g+0x1934; r5=g+0x4bbc; sub=*(r8+0x2e6)byte; r4=0; if (flag&2)==0 beq 664c (cleanup/return). r3=*(u16*)(r6+0xaa)+8; r5+=4; r1=mla(r3,0x14, g+0x1934)+4; idx=*(u8*)(r5+a0); r6=q=mla(idx,0x158,r2); Vec3 *(r1)->sp+4; *(p+0x66)=0; *(q+0x66)=0; *(q+0x8e)=r3; *(q+0x8c)=r3-0xc; dx=sp[4]-*(p+4); code sb: dx>0?0x2d:0x2e (movgt/movle); copies *(q+0x90)=*(q+4) etc; *(q+0x9c)=sp[4], *(q+0xa0)=sp[8]; dy... 0x158-family cousin. Decode only; no candidate compiled. Parked.
+
+arm9 0x0200f46c func_0200f46c
+396B: void f(s32 a0, u8 *a1=r5). push{r4-r6,lr}. r4=*(u8*)(data_0203c678 + a0*4) idx byte!; copy 16 bytes data_02042294(ip)->a1 loop (2/iter, r2=8 subs). cmp r4,#8; addls pc jump table r4*4: cases 0..8 -> f4ac(dflt)/f4d4/f4e4/f4f4/f508... each: r1=data_020422b4+... mov r0,r5; bl func_0203668c(dst= a1, src=table-entry); b f548 join. Tail f548 not read. Table-define candidate (9 cases). Decode only; no candidate compiled. Parked.
+
+arm9 0x0202a5dc func_0202a5dc
+396B: s32 f(s32 a0=sb, s32 a1=r8, s32 a2=r7, s32 a3=r6, ..., s32 a4=[sp+0x118]=r5) — 5 params + buf sp+0x80..0xfc. push{r4-r8,sb,lr} sub sp,#0xfc. Five early-return-0 predicated (addeq): if a0==0||a1==0||a2==0||a3==0||a4==0 return. if a4>0x40: func_0202ad34(sp+0x94); func_0202ab7c(sp+0x94, a3, a4); func_0202ac78(sp+0x94, sp+0x80 buf r4); r6=r4; a4=0x14. loop i<a4: *(sp+i)=*(r6+i)^0x36; *(sp+0x40+i)=*(r6+i)^0x5c (ipad/opad HMAC-ish!). Mid/tail not read. Decode only; no candidate compiled. Parked.
