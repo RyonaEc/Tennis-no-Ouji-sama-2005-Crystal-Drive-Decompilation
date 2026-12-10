@@ -817,6 +817,18 @@ ov005 0x020604f8 364B func_ov005_020604f8 364B: s32 f(void?) (head only). push r
 
 ov005 0x0206ad80 364B func_ov005_0206ad80 364B: s32 f(void). push{r4-r8,sb,lr} sub sp,#4. g=*data_020c9740(r8); f=g+0x774c(r7); if *(u16*)(g+0x43a6)<8: *(u16*)(g+0x36)=2; func_0206c548(); func_02025c94(data_020790a0,0x200); func_02023e58(data_020790a0,0xbb80,0x200) asm; return. n=*(u16*)(f+0x234) [r7+0x200+0x34]; found r4=0; i=r5 u16<n: if *(u16*)(f+i*2+0x3b0)==*(u16*)(f+i*2+0x2f0) found=1 (movne). if !found goto ae9c...; if n==0... second loop r6 u16: if *(f+r6*2+0x3b0)==0 { v=*(f+r6*2+0x270)... } Mid not read. Decode only; no candidate compiled. Parked. L14342
 
+ov002 0x02085170 368B func_ov002_02085170 368B: void f(s32 a0, s32 a1, s32 a2). push{r4-r7,lr} sub sp,#4. g=*data_2070(r3); p=g+0x156+a0*0xc (r4 mla). 12 unrolled arms: if (a1 & (1<<i)) p[i]=func_020858cc(p[i]+a2) trunc byte, i=0..11, bits 1..0x800, each ands r6 beq skip. Tail: func_02085940(a0) (mov r0,r7 at 52bc ONCE, then bl 80b70 void, bl 84ff4 with r0 STILL a0 — no reload!); add sp/pop/bx. Seeds try_85170 a/b (generated + explicit arms, both) 372B/23diff: body perfect until 0x158; only tail differs: ours mov r0,r7 before each of 5940/4ff4 (+4B), retail moves once. Variant with literal 0 lost r7 alloc entirely (360B/92). Parked. L14345
+
+ov002 0x0205876c 368B func_ov002_0205876c 368B: s32 f(s32 a0). push{r4-r7,lr} sub sp,#4. g=*data_2070(r4); p=g+0x2e4+a0*0x158(r6 mla); q=g+0x1744+a0*0x38(r5 mla 0x38!). ret=r4=0. if (*(p+0x4c)&4): if (*(q+0x24)&0x400000): ret=1; p[0x13b]=func_0206394c(); func_020638f4(a0); *(q+0x24)&=~0x400000 (bic via r1=q+0x24 ptr); return ret. else: m = (p[2]<2)?0x40:0x80 (movlo/movhs); if p[0x13a]==0: if (*(u16*)(p+0x52)&m) { p[0x13a]=1 predicated strbne; return } ... mid: if (*(u16*)(p+0x52)&m): ret=1; v=*(u16*)(p+0x50); if v&0x200: p[0x13b]=~0 (mvnne) elif v&0x100: p[0x13b]=1 else p[0x13b]=0 (strbeq 0). then clamp p[0x13a]>=0x10 -> 0 (movhs/strbhs); bhs 886c... pooled 0x13a ptr add. Tail not read. Decode only; no candidate compiled. Parked. L14348
+
+ov002 0x02088948 368B func_ov002_02088948 368B: (head visible only). Tail fragment: stores to [r6,#0x346] (0x20 probe: if *(g+0x346-ish)==0 { *(r6+0x344)=0x20; func_020882b8(0xe,1); }); loop: lr=sp buf, r8=r6+r1, strb 0 at [r8,#0x345]; r7=1... Complex. Decode only (head cut in batch); no candidate compiled. Parked. L14351
+
+ov002 0x020ac5f8 368B func_ov002_020ac5f8 368B: s32 f(s32 a0), raw-field sibling of parked f2b14 (flag &8 at p+0xd8, qb=g+0x4bbc(r5), idx=*(qb+a0+4)(r5 over), q=g+0x2e4+idx*0x158(r6 mla), *(p+0xb0)=0 (r4 over idx? str [r0=p+0xb0]), *(p+0x66)=0, *(p+0x8c)=0x30, amt (sub<2)?... movlo 0x140000/rsblo, movhs 0x140000 positive; copies; *(p+0x9c)=*(q+4)+amt; *(p+0xa0)=*(q+8); dx/dy with [sp] temp; dir/adj trick like f2b14 (ldrb [r8,#1], lsr#31/rsb/ror#31). Tail presumably func_0204d270/0204d350 like f2b14. Parked as twin (family wall; no candidate compiled). L14354
+
+ov002 0x020b3fb4 368B func_ov002_020b3fb4 368B: decode skipped in this batch (not read). Parked as placeholder; no candidate compiled. L14357
+
+ov002 0x020c4c7c 368B func_ov002_020c4c7c 368B: decode skipped in this batch (not read). Parked as placeholder; no candidate compiled. L14360
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
