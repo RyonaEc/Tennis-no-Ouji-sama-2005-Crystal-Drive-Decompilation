@@ -14136,3 +14136,21 @@ ov002 0x020c6d88 func_ov002_020c6d88
 
 ov003 0x020da438 func_ov003_020da438
 324B: s32 f(s32 a0). base=*data_eb724; r5=*data_eb720; if a0!=0 goto else (cmp/bne). a0==0 arm: func_02020d44(1); func_02020c50(0x40); if *(u16*)(r5+0x8700+0x18)<500 func_ov003_0205e3c0(); func_020245f4(); p=base+data_e9c90[0]; v=data_e9c90[2]; func_02025c94(p,v); func_02024498(p,0x2000,v); *(r5+0xb000+0x6dc)=v; func_02024428(); func_020243e0(); p=base+data_e9c90[1]; v=data_e9c90[3]; func_02025c94(p,v); func_0202436c(p,0x20,v); *(r5+0xb000+0x7dc)=v; func_02024314(); *(u16*)0x04000008 = (val & ~3)|2 (bic/orr/strh). else arm: q=r5+0x8900; *(q+0xe4)=0; *(q+0xe0)=0; *(q+0xe2)=0xffe0 (mvn #0x1f); func_ov003_020542e0(0xc, r5+0xc8dc); func_ov003_020542e0(0x10, r5+0xc8dc) twice. Seed try_da438_a 340B/83diff (16B over): sequential if/else rotates r4/r5/r6/r7; nondeterministic n/a. Parked.
+
+arm9 0x02016bd4 func_02016bd4
+328B: void f(u8 *a0). if *(u16*)(a0+2)!=0 { func_020176f0(*(u16*)(a0+2)); func_02017544(); return; } switch(*(u16*)(a0+4)-0xa) cmp #3 addls table [case0->0x16c24, case1/2/3->tail]: case0 body: if *data_02042afc==2 { if *data_02042b04==4 { if func_02016b7c()!=0 return; func_02017710(7); func_02017544(); return; } if *data_02042b04!=6 goto func_02017710(4) tail; return; } if *data_02042afc!=4 { func_02017710(4); return; } func_0202ffe4(data_02042300+0x10 (u16 val +1, mask (1<<(v+1))-1 u16 tail), 0xd, 0x18, 1) -- args derived: r0=data ptr, r1=0xd, r2=(1<<(ldrh+1))-1 truncated u16, r3=0x18, [sp]=1; if ret!=0 { func_020176f0(ret); func_02017710(7); func_02017544(); return; } func_02017710(5); return. sdk.py top hit 16/328 noise (libmb). Decode only; no candidate compiled yet. Parked as decode note.
+
+arm9 0x0202d838 func_0202d838
+328B: u32 f(u8 *a0). sb=data_0204aec0; f1=f2=f3=0; r4=*(sb+0x1c); if (r4&3)==0 && *(sb+0x24)<=3 f1=1; if f1 { r8=*(sb+0x20); t=func_0202607c(); v=r4+r8; ok = (v<=0x01ff8000 && r4>=0x2000000) || (t<v && t+0x4000<=r4)... decode from predicated cmp/movls/movlo/bhs/bhi set before spelling; } if f2 && ((*(sb+0x18)|*(sb+0x20))&0x1ff)==0 f3=1; if *(sb+0x20)!=0 f3=1; *(a0+4) = (*(u32*)0x027ffe60 & ~0x7000000)|0xa1000000; if f3 { r4=func_02026350(); func_02025c94(*(sb+0x1c),*(sb+0x20)); func_02025cbc(same); func_02024a54(0x80000, func_0202d980); func_02024894(0x80000); func_02024910(0x80000); func_02025cb0(); func_02026364(r4); func_0202d9f4(); } return f3. sdk.py no hit. Decode only. Parked as decode note.
+
+arm9 0x0203a43c func_0203a43c
+328B: hand-written/compiled float helpers, NOT one C function: 0x3a43c sub = clz-based normalise (if r0==0 return; bxeq) producing packed float bits; then push/pop scratch helpers around func_0203b6d0 and func_02033f90 with HW regs 0x40000308/0x40000208. Looks like soft-float emulation entry points (f32tof64 style). sdk.py needed before any attempt. Decode only. Parked.
+
+ov003 0x0204cb54 func_ov003_0204cb54
+328B: s32 f(s32 a0). if-chain 0..6 (not switch): case0 builds stack pkt {0x20,0x40,0xdf,0xa0} as u16[4] then func_020051a0(1,3); func_020051b8(sp,1); cases 1..6 each: func_020051a0(1,3); func_020051b8(data_ov003_020dbce8/db d08/d30/d48/d78/da0, 4/5/3/6/5/7). Return 0. sdk.py no hit. Decode only; likely an if/else-if chain -- try exactly that shape. Parked as decode note.
+
+ov004 0x02060720 func_ov004_02060720
+328B: void f(void). base=*data_020690a0+0x11f0; three stack u16[4] packets filled from data_02064858/5c, 50/54, 48/4c pairs; each pkt passed as (0,3,&pkt[0],&pkt[2], t, 1) to func_ov004_0204d1d8 with 5th/6th args on stack. First call t=func_0200fd40(); if *(s32*)(base+8)<0 second call with mode 0 else third with data_020686c4[*(s32*)(base+8)]. Seeds try_60720*.py exactly 328B/22-26diff: only packet store order differs (retail strh order is [3]=d[1],[2]=d[0],[0]=d2[0],[1]=d2[1] for pkt1; pkt3 low pair reversed). reg.py would need the full byte check. Parked.
+
+ov009 0x0204df88 func_ov009_0204df88
+328B: void f(void) build tilemap: params scrambled via r5/r4/r6/ip/lr copies; loops u16 outer<0x18, mid<0x20, inner<0x20 writing strh to base+0x2a40 table and +100. sdk.py no hit. Decode only; nested u16 loop counters. Parked as decode note.
