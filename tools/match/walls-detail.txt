@@ -14531,3 +14531,9 @@ arm9 0x020373e4 func_020373e4
 
 ov003 0x020557d4 func_ov003_020557d4
 428B switch CORRECT SHAPE (seed G 444B): func_02012a24(buf) sp0x2c buf[11], count=buf[0] guard >0; fp=0x142 pooled late r6=g+fp, sl=sp+0, r5=4 r4=5 pre-loop; loop u16 i r7 vs [sp]; switch [rec+4] cmp#3 jump table case0 nop case1/2 same stores t+0x19c+i*2 rec+0xc, g+0x198+i*2 rec+0xc, counter++ (case1 via r6, case2 via g+0x142), case3: rec+0xc==0 chain func_02006c40()+1 vs [g+0x29c]/[g+0x29e] values 4/5 swapped else-branch; tail [t+0x24e]=count; remaining diff: head pool for 0x142 + extra lsl/lsr count +16B
+
+arm9 0x0203af10 func_0203af10
+432B s64 div helper: s64 num/den via _s32_div_f fallback when small; retail is hand loop (normalize den by adds/adcs shift count r5/r6, subtract loop with ip/fp quotient bits, sign fix via c=(a1^a3), shift adjust r5-0x20); plain num/den gives 108B call to __divdi3 not inline loop; needs manual loop spelling or SDK source
+
+ov002 0x02057a9c func_ov002_02057a9c
+432B: candidate A exact 432B/58 slots, B 428B; 12 args (a7 at [sp+0x3c], a4 at [sp+0x30]); retail order: r4=g r5=g+0x1824 r8=0x1e34 pool, sl=g+0x1e34, sb=g+0x2e4, r6=p=g+0x2e4+a7*0x158 (mla), sb=r3 save, fp=[s+0xc8] flags, r3=sl+0x34 bic4 store, Vec3 copies s+0x5c->0x74 and s+0x68->0x80 (ldm/stm), func_ov002_02050e60(a3..), pred orr stores [s+0xc8] 8/0x10/0x40 with cmp eq chains; cand rotates r5/r8/r6/sb; seeds try_57a9c{A,B}.c
