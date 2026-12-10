@@ -14543,3 +14543,6 @@ ov003 0x02098c6c func_ov003_02098c6c
 
 ov003 0x020a31e0 func_ov003_020a31e0
 432B dispatch: candidates A-D 436B reg swap r5/r6 + frame sp8 missing (retail: push{r4,r5,r6,lr} sub sp,#8, r6=g, r5=s=g+b8dc, r4=t=h+0x50000, cmp a0#0x50 interleaved with add r5/add r4 before branch; case a0==5 spills tmp=0 to [sp] reload for func_02026a04; volatile tmp E 464B head ok but over); cases 0x54/0x55(+1 check [s+0x14c], 0x541c0/0x521a0 funcs)/0x50/1/5; seeds try_a31e0{A..E}
+
+ov003 0x020da284 func_ov003_020da284
+436B: candidates A 432B/107 slots, B 440B; straight-line: tmp u16 strh [sp,#4] ldrh fill 0x30 via func_020269b8 to sp+8; [0x04000060] &~0x3000|8; [0x04000448]=1; Vec3 copies data710->camPos(sp+0x50) data704->camUp(sp+0x68) via ldm/stm; target(sp+0x5c)=0,0,0; func_02022994(camPos,camUp,target,0,[sp] mtx sp init); regs 0x040004c8=0x80000 0x040004cc=0x7fff; func_02022738; stores 0x04000444/440/454 sequence 0,0,0,2,0; strh 0x100 x3 at sp+0x44/46/48, sp+0x3c=0, sp+0x4a=0xa0; h=[s+0x314] r=func_ov003_020555b4(1,((h*64)*h/2)/8+0x100), e=func(0,0x80); [0x04000470]=e,r,0x1e; func_ov003_020638a8(0,0,sp+0x38); [0x04000448]=1; frame sp#0x78 vs ours 0x5c/0x60; seeds try_da284{A,B}
