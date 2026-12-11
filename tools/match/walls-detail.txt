@@ -14789,3 +14789,9 @@ ov002 0x020619ec (500B) fresh seed 619ec_final.c: 500B EXACT, 77 differing slots
   Each of the four blocks ends in its own epilogue (four `add sp,#4; pop; bx lr`) - the source has `return;` in each arm.
 Levers found: the first-loop `>>1` needs `((u32)a >> 1)` else b56 emits `asrs`; the `? 1 : 0` on flag makes it a two-way select; `n` must be `u16` (u32/s32 shrink to 468B) and `flag` wants u32 (u8 costs 8B).
 Residue: pure colour tie, retail keeps n in r3 (one `mov r3,#0`, reused by all four loop counters) and flag in r2 with the full `movne/moveq` select plus `and #0xff`; b56 keeps n in r2, merges flag into the same r2 and drops `moveq`. Tried: flag u8/u16/u32/s32 x n u16/u32/s32 x statement order (18 combos), `for (; ...)` no-init (492B), single `u32 z` zero variable. All still 500/77 or worse.
+
+ov002 0x0204fc18 RETRY: seed 4fc18_v7.c is 408B EXACT with only FIVE differing slots (was 7):
+  (a) the -4/8 pair now lands correctly (r2 = -4, r3 = 8) once the source stores buf+0x18 (0x7fff) BEFORE buf+0x16 (8) - `*(u16*)(buf+0x14)=8; *(u16*)(buf+0x18)=0x7fff; *(u16*)(buf+0x16)=8;`
+  (b) the 0x1b/0x20 stores: retail emits `strb ip,[sp,#0x1b]` then `str r3,[sp,#0x20]`; b56 always emits the word store first no matter whether the source writes 0x1b before or after 0x20 (both orders give the same emission).
+  (c) a5: retail does three independent `ldrsh r1,[sp,#0x5c]`; with `s32 a5` b56 emits `ldr r1,[sp,#0x5c]` (v7, 408B/5), with `s16 a5` it hoists `ldrsh r6` + two `mov r1,r6` and the unit becomes 412B/38. `(s16)a5` at the call sites gives lsl/asr and 420B. Declaring the callee `(u32, s16)` gives 432B.
+Summary: exact size, 5 slots, two scheduling/type classes left.
