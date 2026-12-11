@@ -14772,3 +14772,20 @@ ov003 0x020b7928 (492B) fresh seed b7928_v5.c: 480B, 84 differing slots. Full de
   return 0;
 Levers found: data_ov003_020dc844 / e21b0 / e2170 / e2db0 are ARRAY symbols (address, no deref); the second call in each pair needs (u32)(void *)sym, otherwise b56 hoists the address into a callee-saved register (488B, and it costs 8B+the extra push).
 Residue: retail pushes 9 callee-saved (r4,r5,r6,r7,r8,sb,sl,fp) + frame 0x1c, candidate 7 + frame 0x18. Retail keeps acc in r7, a second zero in fp (first arg), 0xc0 in r5, 0x1c in sb, g in r8; candidate folds both zeros into sl and rematerialises the constants. Storing i instead of 0 in the branch-A loop is worse (476B/112). Two separate zero locals with different types (u32 + s32), named 0xc0/0x1c locals: no change.
+
+ov002 0x020619ec (500B) fresh seed 619ec_final.c: 500B EXACT, 77 differing slots. Full decode:
+  g = data_ov002_02102070 (pointer symbol, ONE deref: `g = data_ov002_02102070;`).
+  for (i = 0; i < 4; i++) { a = *(u8*)(g+i+0x94);
+      if (((u32)a >> 1) == 0) *(u8*)(g+i+0x115) = (a % 2) == 0; else *(u8*)(g+i+0x115) = a % 2; }
+  a = *(u8*)(g + *(u8*)(g+0xac) + 0x94);
+  n = 0; *(u8*)(g+0x113) = n; *(u8*)(g+0x114) = n;
+  flag = ((u32)a >> 1) != 0 ? 1 : 0;
+  if (*(u8*)(g+0x8c) == 0) { if (flag == 0) {L1} else {L2} } else { if (flag == 0) {L3} else {L4} }
+  L1..L4 are `for (n = 0; n < 4; n++)` over *(u8*)(g+n+0x94) writing **n** (the index, not zero) to g+0x10f/0x110/0x111/0x112:
+  L1 (!=0x8c, flag 0): a==0 -> 0x10f, a==3 -> 0x110 (if/else if)
+  L2 (!=0x8c, flag 1): a==0 -> 0x110, a==3 -> 0x10f (if/else if)
+  L3 (==0x8c, flag 0): switch a: 0->0x10f 1->0x110 2->0x112 3->0x111
+  L4 (==0x8c, flag 1): switch a: 0->0x111 1->0x112 2->0x110 3->0x10f
+  Each of the four blocks ends in its own epilogue (four `add sp,#4; pop; bx lr`) - the source has `return;` in each arm.
+Levers found: the first-loop `>>1` needs `((u32)a >> 1)` else b56 emits `asrs`; the `? 1 : 0` on flag makes it a two-way select; `n` must be `u16` (u32/s32 shrink to 468B) and `flag` wants u32 (u8 costs 8B).
+Residue: pure colour tie, retail keeps n in r3 (one `mov r3,#0`, reused by all four loop counters) and flag in r2 with the full `movne/moveq` select plus `and #0xff`; b56 keeps n in r2, merges flag into the same r2 and drops `moveq`. Tried: flag u8/u16/u32/s32 x n u16/u32/s32 x statement order (18 combos), `for (; ...)` no-init (492B), single `u32 z` zero variable. All still 500/77 or worse.
