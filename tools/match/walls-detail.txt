@@ -14800,3 +14800,20 @@ ov002 0x0204fc18 RETRY 2: seed 4fc18_v10.c is 408B EXACT with TWO differing slot
   retail: 0x88 `strb ip,[sp,#0x1b]` then 0x8c `str r3,[sp,#0x20]`; b56 always emits the 0x20 word store first.
   Fixes found: `*(s16 *)(void *)&a5` at the three func_ov002_0204db34 call sites gives retail's three independent `ldrsh r1,[sp,#0x5c]` (was the largest residue); buf+0x18 must be stored before buf+0x16.
   Swept 720 orders over the five zero/word stores at 0x1b/0x1c/0x1e/0x1f/0x20 (+0x24) - best stays 2; also tried a `u8 z` zero variable, a `(u32)(0x1f << 7)` spelling and a `(a0 & 0)` masked zero (412). Two-store scheduling tie, no source order reaches retail's emission.
+
+ov002 0x02062b8c (504B) fresh seed 62b8c_v4.c: 504B EXACT, 41 differing slots - ALL one 2-register exchange.
+Decode: g = data_ov002_02102070; s = g+0x2e4; q = g+0x47d0.
+  if (*(u8*)(g+0x24) != 2) return;
+  if ((*(u16*)(g+2) & 8) || ((*(u32*)(g+0x28) & 1) && *(u8*)(q+5) == 1)) {
+     if (*(u32*)(g+0x28) & 1) { p=(u32*)(g+0x28); *p &= ~1; func_020067dc(0x7f); }
+     else { p=(u32*)(g+0x28); *p |= 1; func_ov002_02086d6c(); func_020067dc(0x40); } }
+  v = *(u32*)(g+0x28); if (v & 1) return;
+  if (v & 8) { c=(u16*)(g+0x30); *c = *c+1; if (*(u16*)(g+0x30) > *(u16*)(g+0x32)) { p=(u32*)(g+0x28); *p &= ~8; *(u16*)(g+0x30)=0; *(u16*)(g+0x32)=0; *(u8*)(g+0x103)=0xfa; } }
+  else { *(u16*)(g+0x30)=0; *(u16*)(g+0x32)=0;
+     if (*(u32*)(g+0x28) & 2) { c=(u16*)(g+0x2e); *c=*c+1; if (*(u16*)(g+0x2e) > 0x60) { p=..; *p &= ~2; *(u16*)(g+0x2e)=0; func_ov002_02077818(); } }
+     else *(u16*)(g+0x2e)=0; }
+  if (*(u32*)(g+0x28) & 4) for (u16 i=0;i<4;i++) { if (*(u8*)(g+0x2c)==i) *(u32*)(s+i*0x158+0x4c) &= ~0x100; else |= 0x100; }
+  else for (u16 i=0;i<4;i++) *(u32*)(s+i*0x158+0x4c) &= ~0x100;
+  func_ov002_02060b84();
+Levers found: the `q = g + 0x47d0` local is required (otherwise b56 folds it into `add r0,r4,#0x4000` / `ldrb [r0,#0x7d5]`); BOTH counter bumps need a `u16 *c` pointer (direct `*(u16*)(g+0x30) += 1` loses the `add r1,g,#0x30` and the unit is 8B short).
+Residue: retail keeps g in r5 and s in r4; b56 keeps g in r4 and s in r5. Declaration order (3), assignment order (2), defining s from the global first, and dropping s entirely (476B) all leave it. Pure callee-saved colouring tie.
