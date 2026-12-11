@@ -14745,3 +14745,9 @@ ov003 0x02052160 (140B) continuation: v13/v14 (hi loaded first, lo/a1/a2 after t
 ov003 0x020516b4 (488B) continuation: v21 (head assigns a,b,w,z then loc.p=g1+0x89e8, loc.q=*(u8**)data_020e5318 deref) is 488B exact, 94 slots (was 484B/101). Tail-from-loc.p keeps 94. mode as u32 drops to 480B/83 slots but loses 8 B. Scoped zero/0x21 locals keep 94 or widen. Residue: head store order (retail str p,q before strh a,b,w,z; candidate strh first) plus lr/ip vs r3/r2 rotation.
 
 ov002 0x020639dc (476B) continuation: v4/v5/v6 (reversed decl order; base2 assigned before e1; e3/e4 before e2) all stay 480B/117 slots, identical residue. Retail head: ip=*data, r3=pool 0x1744 loaded AFTER ip deref, mov r1,#0x38, mla r8; candidate loads 0x38 pool-style mov first and derefs into r3. The g deref must be the first load with the 0x1744 pool word delayed; spelling g=*(u8**)data as the very first statement (already) does not delay it. Next: load g via a named u32 tmp first (tmp=*(u32*)data; g=(u8*)tmp) to pin deref order.
+
+ov002 0x020639dc (476B) follow-up: tmp-deref first, tmp+e3-early, and cast-deref g forms all stay 480B/117 slots.
+
+ov009 0x0204fa80 (480B) continuation: decl hbase,h,sl,lp,zero0 / lp local / zero0 stores / zero-before-h (v7-v10 forms) all stay 476B/111 slots. Pointer-form zero stores (u16* lp) give 110 slots at 476B; h-late gives 111. No form reaches 480B.
+
+ov004 0x0205f878 (480B) continuation: a3/a6 u32 locals (v11), d649-late (v12), and hw-as-u32-address (v13) all stay 484B/59 slots, identical residue.
