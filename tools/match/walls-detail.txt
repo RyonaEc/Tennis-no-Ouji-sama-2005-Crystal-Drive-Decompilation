@@ -14656,3 +14656,7 @@ ov004 0x02050068 retry (2026-12-11): n_i_only form 100B exact, 9 slots all regis
 ov004 0x0205a7b4 retry (2026-12-11): seed_plain 104B/11 slots, pure r0/r1 swap (zero in r0 retail vs r1 cand; p+4 chain r1 vs r0). Swept zvar (decl-after-stmt error), q preload, struct ptr, nested guard (try_7b4*.py). Seed build/cand/try_7b4_best.c.
 
 ov002 0x020ae7c4 (468B, twin of 0x020ae998): early-return guard + corrected forms give exact 468B, 111 slots, all register rotation (a0=sb ok; idx r4 vs r5, p r8 vs r7, g r2/r3 swap, q r4 vs r6, r5v r7 vs r5, b8 r5 vs r8). Swept decl orders (try_e7c4b.py). Seed build/cand/try_e7c4_best.c.
+
+ov004 0x0205c858 (472B) seed build/cand/c858_v1.c: 496B (24B long). Structure ok (stack args via func_ov004_0205079c 6-arg and func_ov004_02052a00 8-arg, smlabb, S4 at sp+0x10). Extra vs retail: head interleaves loads (retail keeps xy stores adjacent, ours spreads), r5v computed late (mov r0,base at 0x100 retail 0x950 early-ish?) and 5289c tail loads split. Next step: retail order - compute sbv/base/g3 early before calls, keep xy stores together via struct assign.
+
+ov002 0x020a181c (472B) seed build/cand/a181c_v1.c: 496B (24B long). Structure likely ok (b>>1 gives lsr+and #0xff, flag predicated, seq=e, v comparisons). Extra probably from goto/fallthrough splits and repeated p+0xd4 RMW forms; needs dump-compare to locate 24B.
