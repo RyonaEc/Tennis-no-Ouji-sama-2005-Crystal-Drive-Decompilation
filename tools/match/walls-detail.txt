@@ -14795,3 +14795,8 @@ ov002 0x0204fc18 RETRY: seed 4fc18_v7.c is 408B EXACT with only FIVE differing s
   (b) the 0x1b/0x20 stores: retail emits `strb ip,[sp,#0x1b]` then `str r3,[sp,#0x20]`; b56 always emits the word store first no matter whether the source writes 0x1b before or after 0x20 (both orders give the same emission).
   (c) a5: retail does three independent `ldrsh r1,[sp,#0x5c]`; with `s32 a5` b56 emits `ldr r1,[sp,#0x5c]` (v7, 408B/5), with `s16 a5` it hoists `ldrsh r6` + two `mov r1,r6` and the unit becomes 412B/38. `(s16)a5` at the call sites gives lsl/asr and 420B. Declaring the callee `(u32, s16)` gives 432B.
 Summary: exact size, 5 slots, two scheduling/type classes left.
+
+ov002 0x0204fc18 RETRY 2: seed 4fc18_v10.c is 408B EXACT with TWO differing slots - both pure scheduling:
+  retail: 0x88 `strb ip,[sp,#0x1b]` then 0x8c `str r3,[sp,#0x20]`; b56 always emits the 0x20 word store first.
+  Fixes found: `*(s16 *)(void *)&a5` at the three func_ov002_0204db34 call sites gives retail's three independent `ldrsh r1,[sp,#0x5c]` (was the largest residue); buf+0x18 must be stored before buf+0x16.
+  Swept 720 orders over the five zero/word stores at 0x1b/0x1c/0x1e/0x1f/0x20 (+0x24) - best stays 2; also tried a `u8 z` zero variable, a `(u32)(0x1f << 7)` spelling and a `(a0 & 0)` masked zero (412). Two-store scheduling tie, no source order reaches retail's emission.
