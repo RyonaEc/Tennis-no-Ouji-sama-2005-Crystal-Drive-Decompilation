@@ -2998,43 +2998,6 @@ covers any future function whose start is 4n+2.
 
 
 
-0x0201f6c0 (172B): slot/cache lookup. Exact size and instruction count reached with a signed 1-bit
-
-
-
-
-
-    bitfield (`s32 b : 1` -> lsl 31 / asrs 31) for the flag at +0x108 and an s32 compare for the
-
-
-
-
-
-    threshold, and with the element pointer computed AFTER the guard call (a1 stays live across it).
-
-
-
-
-
-    Remaining gap: retail permutes the saved registers (r6=a0, r7=a1, r5=a2) and re-materialises
-
-
-
-
-
-    `add r2, r4, #0x108` at the bitfield write instead of keeping the address in a register; the
-
-
-
-
-
-    local-pointer form keeps it live and takes r5 (168B), the inline-cast form folds the write
-
-
-
-
-
-    (168B). Same size, different allocation.
 
 
 
