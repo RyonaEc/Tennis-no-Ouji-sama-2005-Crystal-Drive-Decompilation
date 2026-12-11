@@ -14751,3 +14751,5 @@ ov002 0x020639dc (476B) follow-up: tmp-deref first, tmp+e3-early, and cast-deref
 ov009 0x0204fa80 (480B) continuation: decl hbase,h,sl,lp,zero0 / lp local / zero0 stores / zero-before-h (v7-v10 forms) all stay 476B/111 slots. Pointer-form zero stores (u16* lp) give 110 slots at 476B; h-late gives 111. No form reaches 480B.
 
 ov004 0x0205f878 (480B) continuation: a3/a6 u32 locals (v11), d649-late (v12), and hw-as-u32-address (v13) all stay 484B/59 slots, identical residue.
+
+arm9 0x0201d5e0 (480B) continuation: struct-field form (Ctx->sub at +0x30, v10) is 524B/125 slots, much worse; subp reassigned inside each call argument (v11) stays 484B/68 slots, identical to v8. Residue remains: candidate keeps r6+0x30 in r5 across the 297bc/29828 pairs; retail recomputes `add r0,r6,#0x30` per call.
