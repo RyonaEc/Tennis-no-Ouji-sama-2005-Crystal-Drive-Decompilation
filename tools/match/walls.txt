@@ -1031,7 +1031,6 @@ arm9 0x02027ffb ?B - 0, allocating the set bit in the first word (id 0x40+n) or 
 arm9 0x0202a3a0 188B func_0202a3a0 -- slot fetch: `base = (a1 == 0) ? 0x0204ac04 : 0x0204ac0c;` the... L10955
 arm9 0x0202f28c 312B func_0202f28c -- match guards (`func_0202e1cc(2, 7, 8)`, `func_02025c5c(p + 0x... L10681
 arm9 0x02032c70 144B func_02032c70 -- 16-bit ring/cursor update: `arr = *(u32 *)(0x027fff60 + 0x1c)... L11115
-arm9 0x02033014 112B func_02033014 -- RMW on DISPCNT plus four register/two u16 register stores. Every L10829
 arm9 0x02033cb0 8B func_02033cb0 UDF trap stub + bx lr (assert/dead code, no C form) L55
 arm9 0x020340d8 112B func_020340d8 -- scan three 0x4c-byte records from data_02042690: for each, te... L10925
 arm9 0x020344b4 172B func_020344b4 -- memset. Exact at 172B except the 32-byte-block counter lands... L11217
