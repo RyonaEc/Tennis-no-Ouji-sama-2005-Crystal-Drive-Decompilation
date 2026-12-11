@@ -187,7 +187,6 @@ ov004 0x0204e8e4 252B func_ov004_0204e8e4 252B teardown: guards g/data and *g, f
 
 ov004 0x02055850 252B func_ov004_02055850 252B clipped-rect build: for i < a4 over a1 stepping 0xac, when a1 != 0 emit a record at a0+n*8 (+0x34/+0x36/+0x38/+0x3a) of px = ((s32 *)(a1+0x74) >> 12) clamped below at 0, py = ((u32)(a1+0x78) << 4) clamped below at 0, ex = (s16)(px+a2) clamped at 0xff, ey = (s16)(py+a3) clamped at 0xbf, then n++ and func_ov004_020501bc(a0+0x54, a1); finally func_020051b8(a0+0x34, n). The clamp bounds are three loop-invariant locals (0, 0, 0xbf) that mwcc hoists into the frame - declaring them inside the loop body reproduces the whole shape (single rotated guard, hoisted stores, reloads instead of movmi #0). Residue: mwcc spills the 0xff clamp literal into a fourth slot (frame 0x14 vs retail 0xc, 0xff lives in fp) and assigns the params a4->r7 / a3->fp where retail has a4->r4 / a3->r7. s16 vs s32 bounds, all declaration orders of (n, i) and of (c0, c1, c2), and the if/for-guard shapes were tried. Candidate: build/cand/o4_55850_d.c L12643
 
-arm9 0x02034560 52B func_02034560 52B varargs thunk: push {r0-r3} to expose the vararg area, then func_02034594(r0, -1, *(u32 *)(aligned &a1), aligned + 4). func_02034594 itself (116 B) only reads r0/r1 and builds a {r0, r1, 0} context passed to func_0203465c(func_02034608, &ctx), so the callee ignores the two extra words while the call site still sets them: the caller's prototype for the callee has four parameters and the callee's has two. Reproducing the aligned va pointer needs stdarg's va_start, which the vendored mwccarm does not ship, and sdk.py only gives 14/52-byte prologue hits on os_printf.o. Candidate shape: build/cand/a9_34560_note.txt L12646
 
 ov002 0x0204d60c 192B func_ov002_0204d60c 192B matrix-stage update: func_0202216c(m) then func_02022048(m, (p[8] - q[2]) << 5, (p[0xa] - q[4]) << 5, 0) with m = data_ov002_02102070+0x1a89a4 and q = the same base +0x1e34, then MTX_RotZ33_ (func_0201fd00, a Thumb asm block in the SDK) with sin/cos from the s16 table at data_0203d908 indexed by (p[0xc] >> 4) * 2, func_020220c0(m, mtx), and func_02022084(m, p[0x10], p[0x14], 0x1000). Every instruction matches except two: (1) retail calls the thumb routine with BLX immediate (0xfaff499b) while mwcc emits BL for an ARM caller - declaring the extern inside #pragma thumb on/off, #pragma arm on, a function-pointer cast and __declspec(thumb) all fail (the pragma pair leaves the function ARM but the call BL); (2) the two pool literals come out in the other registers (retail data -> r2 / 0x1a89a4 -> r1, mwcc the reverse). Candidate: build/cand/o2_4d60c_b.c L12649
 
@@ -400,7 +399,6 @@ arm9 0x02030b1c 4960B func_02030b1c transcribed as asm with in-place dcd for the
 
 arm9 0x02039544 1148B func_02039544 transcription targets L39aa4,L39acc,L39adc,L39b04, all beyond the unit's 236 B extent: interior entry points of a merged symbol, so no single asm void covers both the entry and the tail L13157
 
-ov003 0x02082220 96B func_ov003_02082220 three identical arms (d=30, n=60 each); mwcc merges identical if/else-if/else bodies into one branch pair, retail keeps all three. Best build/cand/fam_x2.c is 96/96 and differs only in the else arm's two-store order. Same source covers ov003 0x020c806c and ov005 0x0205ac30 (3 units). L13160
 
 ov005 0x0204f340 140B func_ov005_0204f340 packed halfword lerp (also ov009 0x0204db84, byte-identical). Retail's (u16) truncation cascade - lsl #16/lsr #16 on both the z.hi subtraction and the result before the & 0xff - does not survive any spelling tried: u16 params, u16 locals and s16 fields all fold to a single and, landing at 100/140. L13163
 
@@ -437,9 +435,7 @@ ov002 0x020f4490 128B func_ov002_020f4490 same table-walker shape as 0x020c0c70 
 
 ov002 0x02083060 148B func_ov002_02083060 exact size; the two table indices and the whole eight-argument func_ov002_0208381c setup match, but retail keeps the four table pointers in r2/r3/r5/r6 (push {r4,r5,r6,lr}) where mwcc allocates r2/ip/r4/lr (push {r4,lr}) L13214
 
-ov003 0x020c806c 96B func_ov003_020c806c seconds-to-time: three branches each assign the same 0x1e/0x3c pair, then a zero test on the divisor; retail keeps all three assignment branches plus the (dead) zero test, while b56 folds the constants, drops two branch bodies and the test (80B) L13217
 
-ov005 0x0205ac30 96B func_ov005_0205ac30 byte-identical twin of ov003 0x020c806c (same 0x5a/0xb4 branches, 0x1e/0x3c pair, zero-tested divisor); b56 folds the constant branches away L13220
 
 ov004 0x0205a7b4 104B func_ov004_0205a7b4 exact size; retail keeps the cleared zero in r0 (mov r0,#0 after the call, reused by the strne) and loads p+4 into r1, mwcc swaps the pair; a u32 z = 0 local does not change it L13223
 
@@ -448,13 +444,11 @@ ov002 0x0207b35c 148B func_ov002_0207b35c exact size and shape (gate on p[a0+0x5
 ov003 0x0205e770 148B func_ov003_0205e770 exact size; VCOUNT store, the 0x240 clear, the 0x1c += 0x80, the callback-or-0x5e228 choice and the 0x12 & 2 branch all match, but retail numbers the temporaries r1/r2/r0 where mwcc uses r0/r1 L13229
 
 
-arm9 0x0202d0b0 148B func_0202d0b0 exact size; the acquire loop on 0x34 & 4, the |= 4, the state restore, the 0x28/0x2c clears, the 0xd0 copy and the tail call all match, but every temporary sits one register off (r1/r0 swaps) with and without the base local L13235
 
 ov002 0x0206ee64 164B func_ov002_0206ee64 leaf using lr for the block base: the 0x158 index from base[a0+0x4bc0], the 0x8c guard, the 0x200 set, the byte copy to +0x5f2, the 0x29 test and the 0x100 set all match; retail keeps an 8-byte frame (push {lr}; sub sp,#4) where mwcc pushes r4 and produces 148B L13238
 
 ov002 0x020f466c 188B func_ov002_020f466c exact size and full body (0xd8 & 1 gate, the 0x66/0x8e clears, three word clears at 0x90/0x94/0xa8 - which need their own pointer locals to reach retail's address materialisation - the 0x7c ? 0x31 : 0x33 call, the 0x4c & 4 followup and 0xd1 = 1); only the stride product and the base are swapped between r3/r2 L13241
 
-arm9 0x02019234 148B func_02019234 per-row callback loop: data_02042340[a0] through blx, (u16)(a2-a1+1) iterations, 6 as the third argument, x running (u16)(a1<<3) stepping by 8 and dst stepping by 8; reaches 156B where retail is 148B (retail keeps a0/a1/a2 in r4/r6/r5 and puts the 6 in r4) L13244
 
 ov002 0x020b5d28 144B func_ov002_020b5d28 144B exact size and full body: clears 0x66, clears bit a0 in the byte at (g+0x1824)[0x108], calls 0x0204d22c(id, p[1], 0x2f), sets p[0xd1] = 3 and calls 0x020b4aac - the mask needs its own base local (g+0x1824) so mwcc emits retail's add r3,r2,#0x108 rather than folding to g+0x192c. Residue: the stride product and the block base swap r2/r3 (retail keeps g in r2, off in r3); declaration order and inlining the stride both change nothing. L13247
 
@@ -536,7 +530,6 @@ ov003 0x020d7880 292B func_ov003_020d7880 292/292 B exact on first draft (build/
 
 ov002 0x02097b44 312B func_ov002_02097b44 3-member 312B family (0x02097b44/0x020b7ce8/0x020d2c68). Shape fully decoded, exact 312/312 with build/cand/97b44_b.c or 97b44_f1.c: guarded by rec[0xd8]&0x10 jumping to the shared epilogue, 0x66=0, 0x8c=0x8e, 4/8/0xc->0x90/0x94/0x98, 0xa4 += -0xc0000 - entry[8] clamped, three divisions, 02078208, 0204d270(sub, rec[1], 0x2d), 0xd1=5, r=1 BEFORE func_ov002_020788a8(rec) so it crosses the bl, return r. Setting r=1 before the call is what earns retail's 5-register push and the 4-byte frame. Remaining residue is one callee-saved rotation: retail result=r4, rec=r5, sub=r6; b56 gives rec=r4, result=r5 (f1), or rec=r5, sub=r4, result=r6 (97b44_d2.c). Cause is off/g+off homes: retail mul's off into r6 and keeps g+off in r4 so the address temp never needs a caller-saved register, b56 puts off in r3 and the g+off address in r2, which frees r4 for rec. Also ent's mla target is ip in retail vs r0 here, table base r3 vs r5. Declaring p0=g+off as a variable, declaring r first, and deriving ent from *(u8*)rec instead of *(u8*)(g+0x2e4+off) each shift the rotation but none lands it; 97b44_e1.c (early return r) lets b56 fold r to a constant and loses the frame entirely. L13860 L13843
 
-ov002 0x020771ac 300B func_ov002_020771ac 2-member 300B family (0x020771ac/0x020772d8) plus 304B siblings 0x02076e0c/0x02076f3c. Shape decoded end to end: an 8-argument display-list builder that seeds three 0x20-byte entries at sp+0 / sp+8 / sp+0x28 with 0204da1c(a,0/1/2), stores 0204d488() at +0xa, 0x7fff at +0x18, a5/a6 bytes at +0x1a/+0x1b, 0x1000 at +0x38/+0x3c, a2/a3/0 at +0x30/+0x32/+0x34, flushes entry 0 with 0204db10, then loops *(u16*)(a0+2) times copying each 0x18-byte record (s16 x/y at +0x10/+0x12, 8<<[+0x16] and 8<<[+0x17] into +0x14/+0x16, bytes +0x14..+0x17 into +0x1c..+0x1f, a4+[+0xc] at +0x20, a5 at +0x24), flushing entry 1 per iteration and entry 2 after. build/cand/771ac_h0.c is exact 300/300 with SEVEN differing slots only, all one r4/r5 2-cycle: retail add r4,sp,#8 + mov r5,#8 + mov r0,r4 + lsl r1,r5,r1; b56 emits the same four with r4 and r5 exchanged, because it gives the loop-invariant constant 8 the lower callee-saved register and the buf+8 call argument the higher. Hoisting buf+8 to function scope moves the add into the prologue, declaring it in the loop body lands the add at the right slot (38) but not the register, and u32/u16 sh variants change nothing. Two levers that DID work and are reusable: the loop bound must be spelled ((Hdr*)a0)->count, since *(u16*)(a0+2) makes b56 hoist the address and costs 4 B; and the a6/a7 stores at +0x1a/+0x1b must be written in ascending offset order to keep retail's ldr order. L13880 L13846
 
 ov002 0x020b3e64 336B func_ov002_020b3e64 2x336B identical (ov002 0x020b3e64, 0x020f29c4). 0x158-stride record update with a result variable: r=0; if (flags&8) { ...; r=1; } return r; - friendly shape that reaches EXACT 336/336 with the full instruction sequence matching (cand b3e64_k/o). Residual 13 slots are one callee-saved pairing: retail dy=r8 and first-call result=r4 (V3 stack-copy temp=lr), b56 dy=r4 and result=r8 (temp=r8). Both are valid allocations that do not overlap, so no source spelling can force the pairing; declare-order experiments (sub first = 17 slots, dx before dy = 13) are already folded into the best candidate. Levers that mattered: 'u32 sub' declared BEFORE rec (55->17), pb8 = rec+0xb8 declared in the PROLOGUE before the guard (36->13 at that point), dx assigned before dy. L13849
 
@@ -817,7 +810,6 @@ ov005 0x020604f8 364B func_ov005_020604f8 364B: s32 f(void?) (head only). push r
 
 ov005 0x0206ad80 364B func_ov005_0206ad80 364B: s32 f(void). push{r4-r8,sb,lr} sub sp,#4. g=*data_020c9740(r8); f=g+0x774c(r7); if *(u16*)(g+0x43a6)<8: *(u16*)(g+0x36)=2; func_0206c548(); func_02025c94(data_020790a0,0x200); func_02023e58(data_020790a0,0xbb80,0x200) asm; return. n=*(u16*)(f+0x234) [r7+0x200+0x34]; found r4=0; i=r5 u16<n: if *(u16*)(f+i*2+0x3b0)==*(u16*)(f+i*2+0x2f0) found=1 (movne). if !found goto ae9c...; if n==0... second loop r6 u16: if *(f+r6*2+0x3b0)==0 { v=*(f+r6*2+0x270)... } Mid not read. Decode only; no candidate compiled. Parked. L14342
 
-ov002 0x02085170 368B func_ov002_02085170 368B: void f(s32 a0, s32 a1, s32 a2). push{r4-r7,lr} sub sp,#4. g=*data_2070(r3); p=g+0x156+a0*0xc (r4 mla). 12 unrolled arms: if (a1 & (1<<i)) p[i]=func_020858cc(p[i]+a2) trunc byte, i=0..11, bits 1..0x800, each ands r6 beq skip. Tail: func_02085940(a0) (mov r0,r7 at 52bc ONCE, then bl 80b70 void, bl 84ff4 with r0 STILL a0 — no reload!); add sp/pop/bx. Seeds try_85170 a/b (generated + explicit arms, both) 372B/23diff: body perfect until 0x158; only tail differs: ours mov r0,r7 before each of 5940/4ff4 (+4B), retail moves once. Variant with literal 0 lost r7 alloc entirely (360B/92). Parked. L14345
 
 ov002 0x0205876c 368B func_ov002_0205876c 368B: s32 f(s32 a0). push{r4-r7,lr} sub sp,#4. g=*data_2070(r4); p=g+0x2e4+a0*0x158(r6 mla); q=g+0x1744+a0*0x38(r5 mla 0x38!). ret=r4=0. if (*(p+0x4c)&4): if (*(q+0x24)&0x400000): ret=1; p[0x13b]=func_0206394c(); func_020638f4(a0); *(q+0x24)&=~0x400000 (bic via r1=q+0x24 ptr); return ret. else: m = (p[2]<2)?0x40:0x80 (movlo/movhs); if p[0x13a]==0: if (*(u16*)(p+0x52)&m) { p[0x13a]=1 predicated strbne; return } ... mid: if (*(u16*)(p+0x52)&m): ret=1; v=*(u16*)(p+0x50); if v&0x200: p[0x13b]=~0 (mvnne) elif v&0x100: p[0x13b]=1 else p[0x13b]=0 (strbeq 0). then clamp p[0x13a]>=0x10 -> 0 (movhs/strbhs); bhs 886c... pooled 0x13a ptr add. Tail not read. Decode only; no candidate compiled. Parked. L14348
 
@@ -1012,7 +1004,7 @@ ov002 0x020ae998 464B func_ov002_020ae998 464B: candidates A 484B B 456B/113-117
 
 ov002 0x020f92e0 464B func_ov002_020f92e0 464B: candidate A 460B/107 slots; TWIN of ov002 0x020ae998 (same skeleton, only last call arg 0x3a vs 0x11, addr diff); see 0x020ae998 wall for corrected facts: b0=[p] not [p+2], div args a0=-(2*[p+0xac]) a1=[p+0xa8] then a1=[p+0xa8]^2, e=-(d*2)/128 f=-(2*[p+0xac])/100 strgt/strle [p+0xc8]; retail regs sb=a0 r5=idx then p+0xac r7=p r6=p+0xa8 r4=p+0xa4 then 0/1 r8=[r+0x2e6]; cand regs rotated (a0 in r7); push7 sp#4 same; seed try_92e0.py L14633
 
-ov003 0x020628b4 464B func_ov003_020628b4 464B: candidate A 460B/115 slots, frame sp#0x18 vs retail sp#0x14 (cand push4 vs retail push5 {r4-r7,lr}); args (a0 unused?,a1 unused?,a2 idx r6=a2*0x418): g=[data720] r7 w=g+0x3c0+idx r5 t=g+0x3d4+idx r4; func_0202472c(w,t,0x400); func_02021bd8(w,0x7fff? retail ldr r1=0x7fff mov r2,r1 mov r3,#1: a1=0x7fff a2=0x7fff flag=1 cand same) ; func_02021b84(w,0x7fff,0x7fff,0); stack args for func_02021c70: [sp]=4 [sp+4]=0 [sp+8]=0 [sp+0xc]=1 [sp+0x10]=0 (5 stack args, frame 0x14) cand sp#0x18 due extra reg; call1 = func_02021c70(w,3,?, ?, ?, ?, ?, ?, ?) reg args r0=w r1=3 (r2/r3 = leftover 0x7fff/0? retail only sets r0,r1 then bl - r2=0x7fff from before? r3=0 - so ALL args r2=0x7fff r3=0 stack 4,0,0,1,0: total 9 args); func_02021c2c(w,0,3); stack2 [sp]=0 [sp+4]=0x1f [sp+8]=0 func_02021ce4(w,0,0,3,0,0x1f? check: r0=w r1=0 r2=0 r3=3 stack 0,31,0 => 7 args w,0,0,3,0,31,0); func_02021b54(w,1); triples (640ec,641c8,64200) args: (w,1,0)(w,0)(w,2,0) (w,0,0)(w,0)(w,0,0) (w,2,0)(w,0)(w,4,0) (w,3,0)(w,0)(w,6,0); func_02021b30(w); store func_02024674(w) ->[g+0x7d4+idx] r7=g+0x7d4; func_02025c94([w+8],[g+0x7d4+idx]) NOTE retail r0=[r5+8] NOT w; func_01ff854c(3,[w+8]? r2=[r7,r6] r1=r4(t ptr!) r0=3 => (3,t,stored) cand wrong a0=w; seed try_28b4.py L14636
+ov003 0x020628b4 464B func_ov003_020628b4 464B EXACT/29 slots: single r5/r6 tie (off vs w), all 24 declaration orders tried; full decode in seed build/cand/628b4_v1.c L14859
 
 
 ov003 0x020947b8 464B func_ov003_020947b8 464B: candidate A 440B/114 slots; args (a0 r0); g1=[data720] r8 g2=[data724] r5; r7=0x2000 r6=0x20 preloaded before branch; if a0!=0: func_ov003_020542e0(7,g1+0xc8dc) x2 ret0; else: func_02020d44(1); func_02020c50(0x40); sb=func_02008164(); func_020245f4(); z=0->[sp] reload (mov r0,0 str [sp] ldr [sp]); func_02026a04 ASM VOID (data=0x6800000? retail: r0=[sp]=0 r1=0x6800000 r2=r7=0x2000 bl asm a0=0(dst?) a1=0x6800000 a2=0x2000 - cand missed this call explains 24B short); tbl=data_ov003_020df748 16B records: sz0=[tbl+8] off0=[tbl] r4: func_02025c94(g2+off0,sz0) sl=g2+off0; func_02024498(sl,0x2000,sz0); [g1+0xb000+0x6dc]=sz0; r7=0x2000+sz0; idx: r4=1 moveq chains sb==1->2 ==2->3 ==3->4 ==4->5 (cmp/moveq pred, NOT ifs); sz1=[tbl+idx*16+8] off1=[tbl+idx*16] sb(reused): 25c94(g2+off1,sz1); 24498(g2+off1,r7,sz1); [g1+0xb000+idx*4+0x6dc]=sz1; func_02024428(); func_020243e0(); sz2=[tbl+0xc] r7 off2=[tbl+4]: 25c94(g2+off2,sz2) sb=g2+off2; func_0202436c(sb,0x20,sz2); [g1+0xb000+0x7dc]=sz2; r6=0x20+sz2; sz3=[tbl+idx*16+0xc] off3=[+4]: 25c94(g2+off3,sz3) r5=g2+off3(reused); func_0202436c(r5,r6,sz3); [g1+0xb000+idx*4+0x7dc]=sz3; func_02024314(); [04000008]u16&=~3; ret0; frame sp#8 (z slot + pad); seed try_47b8.py L14642
@@ -1032,7 +1024,6 @@ arm9 0x020101f8 80B func_020101f8 -- fill 4 bytes with 0x45 then one with 0x17 a
 arm9 0x020123e0 116B func_020123e0 -- `if (a0 > 0xc) return 0;` (so a0 is signed; `u32` yields `movhi` L10667
 arm9 0x02014f68 196B func_02014f68 -- free-slot packer, 192/196: everything matches except ONE inst... L8291
 arm9 0x0201617c 132B func_0201617c -- compacts a 0xc0-byte-element array after removing index idx L10940
-arm9 0x02018330 124B func_02018330 124B) L3871
 arm9 0x02018ee8 148B func_02018ee8 scout: **140/148.** `if (func_020194a8(a0 + 4, 1) == 0) return 0;` th... L175
 arm9 0x02024674 184B func_02024674 arm9 184B - alignment-padding cascade; 176-180B/184B, 15 diff. L943
 arm9 0x0202497c 76B func_0202497c on b56: everything reproduces except that mwcc hoists the `data_0... L3497
@@ -1041,7 +1032,6 @@ arm9 0x0202a3a0 188B func_0202a3a0 -- slot fetch: `base = (a1 == 0) ? 0x0204ac04
 arm9 0x0202f28c 312B func_0202f28c -- match guards (`func_0202e1cc(2, 7, 8)`, `func_02025c5c(p + 0x... L10681
 arm9 0x02032c70 144B func_02032c70 -- 16-bit ring/cursor update: `arr = *(u32 *)(0x027fff60 + 0x1c)... L11115
 arm9 0x02033014 112B func_02033014 -- RMW on DISPCNT plus four register/two u16 register stores. Every L10829
-arm9 0x02033b34 140B func_02033b34 ` (140 B) -- insert-with-shift-up over 16-byte blocks at L11673
 arm9 0x02033cb0 8B func_02033cb0 UDF trap stub + bx lr (assert/dead code, no C form) L55
 arm9 0x020340d8 112B func_020340d8 -- scan three 0x4c-byte records from data_02042690: for each, te... L10925
 arm9 0x020344b4 172B func_020344b4 -- memset. Exact at 172B except the 32-byte-block counter lands... L11217
@@ -1049,7 +1039,6 @@ arm9 0x02034594 116B func_02034594 -- init a {buf, n, 0} descriptor, hand it to 
 arm9 0x020366bc 116B func_020366bc -- bounded copy that tests the byte it just stored (retail reloa... L10887
 arm9 0x02036730 216B func_02036730 ` (216 B): hand-optimised word `strcpy` (`0x01010101`/`0x80808080`, f... L11317
 arm9 0x020376c4 80B func_020376c4 -- BCD digit increment, 80/80, one instruction out. Correct C: st... L8687
-arm9 0x02037788 124B func_02037788 -- bit-run scanner over four word parameters copied to the stack L3785
 arm9 0x0203aeb8 12B func_0203aeb8 '12B' branches past its own extent; 02033c58 starts mid-function; 020... L397
 arm9 0x0203b2cc 8B func_0203b2cc cmp/bxeq fragment, falls through into the next unit L73
 arm9 0x0203b6e8 ?B - `.bss` at L11774
@@ -1233,9 +1222,7 @@ ov003 0x020eb720 ?B - ]` -> `[that]` -> function pointer, called if L9028
 dtcm 0x027c0000 ?B - ldr r0,[pc]=0x3ff8; ldr r0,[r1,r0]!; orr r0,r0,#1; str r0,[r1]`. L9010
 ov003 0x027c3ff8 ?B - and emits L9016
 ov004 0x0204d8ec 128B func_ov004_0204d8ec -- binary search over the same overlay's table: `if (key > *(u16 *)(data_ov004_020630c0 + 0x54)) goto fail;`, then `while (hi >= 0 && lo <= hi)`. Both 0x6b exits must share one block via `goto fail`, else b56 predicates the guard and the unit is 132 B. L13380
-ov004 0x0204d980 60B func_ov004_0204d980 -- range classifier (1 for 0x81..0x9f or 0xe0..0xef). Retail uses... L3533
 ov004 0x0204e1a0 164B func_ov004_0204e1a0 -- found-record setter. Retail keeps two induction variables (`r... L11214
-ov004 0x0204e8a4 64B func_ov004_0204e8a4 -- 64/64 bytes, residue is ONE encoding: retail add r0,r0,r2 wher... L3539
 ov004 0x0204fb74 124B func_ov004_0204fb74 -- AABB overlap test: `h = ((*(u16 *)(a0+2) & 0x3f) << 2) << 12` L5891
 ov004 0x02050068 100B func_ov004_02050068 -- same instance-table walk as the matched 0x02050154, but it ca... L5771
 ov004 0x020509d8 280B func_ov004_020509d8 ` (280 B, SJIS decimal writer) -- `build/cand/e_509d8.c` is L11609
@@ -1298,7 +1285,6 @@ ov010 0x020514c8 172B func_ov010_020514c8 -- two GX-command pushes on a ring buf
 # 102 resolved: these now have a source file
 ov002 0x0208f38c 608B func_ov002_0208f38c 14-member 608B family, full decode + 600/608 candidate L12373
 
-ov003 0x0204d814 464B func_ov003_0204d814 -- 36-case jump-table switch on the second parameter; case map decoded, 456/464, empty case-0 block and tail colour left L13395
 
 ov003 0x02081a8c 396B func_ov003_02081a8c -- decoded VRAM/table init: three nine-iteration loops, q = ip+0xb8dc, p = ip+0xc8dc, sign-extended tables at 0x020dd218/0x020dd248; 404/396, one live value short of retail's four saved registers L13443
 

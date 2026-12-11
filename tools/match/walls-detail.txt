@@ -14843,3 +14843,17 @@ ov002 0x02080460 (684B) full decode, not yet written as C. push {r4,lr}, 2 bl.
   Cases that reach the body: 8, 0xb, 0x13, 0x24, 0x2d, 0x3c, 0x54, 0x60, 0x61, 0x65, 0x68, 0x69, 0x6e, 0x7c, 0xa8, 0xac, 0xb4, 0xbb, 0xd5, 0xea, 0xeb, 0x120, 0x125, 0x128, 0x129, 0x134, 0x135, 0x14f, 0x153, 0x162.
   Empty cases: 0x62, 0x63, 0x64, 0x66, 0x67, 0x6a, 0x6b, 0x6c, 0x6d.
   Next step: write the switch with the body under the 30 case labels above (group order = retail jump order) and score with var3.
+
+ov003 0x020628b4 464B -- 464B EXACT, 29 differing slots, one tie. Seed build/cand/628b4_v1.c.
+Full decode (all of it written and scoring):
+  g = *(u8**)data_ov003_020eb720; off = a2 * 0x418;
+  w = (u32*)(g + 0x3c0 + off);  h = (u32*)(g + 0x3d4 + off);
+  func_0202472c(w, h, 0x400);  func_02021bd8(w, 0x7fff, 0x7fff, 1);  func_02021b84(w, 0x7fff, 0x7fff, 0);
+  func_02021c70(w, 3, 1, 4, 4, 0, 0, 1, 0);   (r2=1 r3=4, stack 4/0/0/1/0)
+  func_02021c2c(w, 0, 3);  func_02021ce4(w, 0, 0, 3, 0, 0x1f, 0);  func_02021b54((u32)w, 1);
+  four triples: (func_ov003_020640ec(w,1,0), func_ov003_020641c8(w,0), func_ov003_02064200(w,2,0)),
+                (0,0,0), (2,0,4,0), (3,0,6,0);
+  func_02021b30((u32)w);  *(u32*)(g + 0x7d4 + off) = func_02024674((u8*)w);
+  func_02025c94(*(u32*)((u8*)w + 8), *(u32*)(g + 0x7d4 + off));
+  func_01ff854c(3, (u32)h, *(u32*)(g + 0x7d4 + off));
+Residue: retail keeps `off` in r6 and `w` in r5; b56 keeps `off` in r5 and `w` in r6, and the swap propagates through the whole body (29 slots). Tried all 24 declaration orders of g/w/h/off (29 or 33 slots, never 0), off-first statement, and inlining a2*0x418 into both pointer expressions (that one loses the frame: push r4,r6,r7,lr / sp #0x18). The older 460B seed in the previous note is superseded by this 464B exact one.
