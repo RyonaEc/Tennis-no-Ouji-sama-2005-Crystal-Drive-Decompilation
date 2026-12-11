@@ -14760,3 +14760,15 @@ ov003 0x0208577c (488B) fresh seed 577c_v2.c: 468B (20 short), 113 differing slo
 
 ov002 0x0209e270 (476B) retry: e270_v7.c (idx local), v8.c (slv default-override 472B), v9.c (decl reorder) all 104 slots. Push still lacks sb,sl. Next lever: declare sbv/slv as s16 struct fields in a stack struct passed by value, or assign sbv via (s8) chain with separate t1/t2 locals; also try slv as u16-clamped value before the s16 cast in b_.
 ov003 0x0208577c (488B) retry: 577c_v3.c/v4.c (named f2 flag local, both orders) all 468B/113 slots — compiler still derefs data_02042a68 into r0 then ldrh r1; retail keeps data ptr in r0 and loads flag to r2. (s32)%3 tail widens to 496B. Next: pass data ptr through a named u8* local assigned first statement, and tail bytes via separate (u8) stores with (s32) locals.
+
+ov003 0x020b7928 (492B) fresh seed b7928_v5.c: 480B, 84 differing slots. Full decode:
+  g = data_ov003_020eb720 (pointer); packet L on the stack at sp (u16 a,b; s16 x,y; u16 c,d; u8 *p at 0xc; u8 *q at 0x10; u16 n at 0x14; u16 m at 0x16).
+  head: p = g+0x89e8 -> [sp+0xc]; q = data_ov003_020dc844 (array symbol, address only) -> [sp+0x10]; a=b=0;
+  if (a0 == 0): func_02021114(0x10); *(u32*)0x04000000 = (*&0xffcfffef)|0x00100010; loop u16 i<0x200 { p2=g+i*2; *(u16*)(p2+0x89e8)=0; if (i%4==0) *(u32*)(p2+0x89e8)=0x200; }
+    then 25c94(g+0x89e8,0x400); 26a50(g+0x89e8,0x07000000,0x400); 25c94(e21b0,0xc00); 23e58(e21b0,0,0xc00); 25c94(e2170,0x20); 23fe4(e2170,0,0x20)
+  else: q = data_ov003_020e2db0; a=b=n=m=0; loop u16 i<10 { r=51fb4(0,0xc0,(u16)(s16)i,&L); base=g+i*0x1c;
+    *(u32*)(base+0x91e8)=0; *(u32*)(base+0x91ec)=0; *(s32*)(base+0x91f0)=L.x; *(s32*)(base+0x91f4)=L.y; *(s32*)(base+0x91f8)=r;
+    520a0(r,i,0,(u16)(acc/2)); acc+=L.m; L.n++; }
+  return 0;
+Levers found: data_ov003_020dc844 / e21b0 / e2170 / e2db0 are ARRAY symbols (address, no deref); the second call in each pair needs (u32)(void *)sym, otherwise b56 hoists the address into a callee-saved register (488B, and it costs 8B+the extra push).
+Residue: retail pushes 9 callee-saved (r4,r5,r6,r7,r8,sb,sl,fp) + frame 0x1c, candidate 7 + frame 0x18. Retail keeps acc in r7, a second zero in fp (first arg), 0xc0 in r5, 0x1c in sb, g in r8; candidate folds both zeros into sl and rematerialises the constants. Storing i instead of 0 in the branch-A loop is worse (476B/112). Two separate zero locals with different types (u32 + s32), named 0xc0/0x1c locals: no change.
