@@ -14857,3 +14857,6 @@ Full decode (all of it written and scoring):
   func_02025c94(*(u32*)((u8*)w + 8), *(u32*)(g + 0x7d4 + off));
   func_01ff854c(3, (u32)h, *(u32*)(g + 0x7d4 + off));
 Residue: retail keeps `off` in r6 and `w` in r5; b56 keeps `off` in r5 and `w` in r6, and the swap propagates through the whole body (29 slots). Tried all 24 declaration orders of g/w/h/off (29 or 33 slots, never 0), off-first statement, and inlining a2*0x418 into both pointer expressions (that one loses the frame: push r4,r6,r7,lr / sp #0x18). The older 460B seed in the previous note is superseded by this 464B exact one.
+
+arm9 0x02014f68 196B -- re-attempt with a #define for the global's field pointer. Seed build/cand/14f68_v3.c reaches 188B/21 slots.
+`#define O (*(u8 **)(data_02042a68 + 0x14))` used directly at every site (no `o` local) restores retail's repeated `ldr r6,[pc]; ldr rX,[r6,#0x14]` re-reads that a cached local loses (a cached local gives 176B). Still 8B short of 196: retail materialises `add r1, r2, #0x22` and reads the field twice (`ldrh r0,[r1]` then `ldrh r2,[r2,#0x22]`) around the increment; b56 folds the first read into `[r2, #0x22]`. Tried: `u16 *slot` local (180B), `*(u16*)(O+0x22) += 1` RMW form (184B), volatile store (184B). A `volatile u16 *slot` local does not compile against a `u16 *slot` declaration.

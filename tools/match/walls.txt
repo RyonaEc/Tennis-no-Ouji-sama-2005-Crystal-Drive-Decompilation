@@ -1022,7 +1022,7 @@ arm9 0x0200f748 208B func_0200f748 ` (208 B) -- closest drafts `build/cand/a_f74
 arm9 0x0200f9a4 260B func_0200f9a4 so it is a scheduler behaviour, not a shape. L793
 arm9 0x020101f8 80B func_020101f8 -- fill 4 bytes with 0x45 then one with 0x17 at L4433
 arm9 0x020123e0 116B func_020123e0 -- `if (a0 > 0xc) return 0;` (so a0 is signed; `u32` yields `movhi` L10667
-arm9 0x02014f68 196B func_02014f68 -- free-slot packer, 192/196: everything matches except ONE inst... L8291
+arm9 0x02014f68 196B func_02014f68 free-slot packer: O-macro seed reaches 188B/21 slots, retail materialises the +0x22 field address and reads it twice L14862
 arm9 0x0201617c 132B func_0201617c -- compacts a 0xc0-byte-element array after removing index idx L10940
 arm9 0x02018ee8 148B func_02018ee8 scout: **140/148.** `if (func_020194a8(a0 + 4, 1) == 0) return 0;` th... L175
 arm9 0x02024674 184B func_02024674 arm9 184B - alignment-padding cascade; 176-180B/184B, 15 diff. L943
