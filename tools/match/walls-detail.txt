@@ -14650,3 +14650,7 @@ ov006 0x0204d44c func_ov006_0204d44c
 ov003 0x020947b8 retry (2026-12-11): added func_02026a04(z,0x6800000,rng7), volatile z, preloaded rng7/rng6, eq_else guard form, reused sz/off vars. Best 456B/105 slots (try_47b8f.py rrot0): register rotation (g1=r5 vs retail r8, g2=r6 vs r5, rng6=r8 vs r6), idx chain interleaves tbl load one instr early, 8B short. Seeds: build/cand/try_47b8_best.c, try_47b8e.py, try_47b8f.py.
 
 ov002 0x020ae998 retry (2026-12-11): corrected b2=*(u8*)p (was p+2), div1=(2*[p+0xac])/[p+0xa8] via s32 /, clamp via scoped local assign (pred movlt/strlt), delta if/else (pred addlo/sublo correct). Best 448B/115 slots (try_a998e/f): push {r4,r5,r6,r7,r8,lr} vs retail +sb; a0 in r8 vs sb, idx r4 vs r5, g r2 vs r2 ok, p r7 ok, q r6 ok. Retail keeps idx (r5) live as p+0xac base (r5 reused) and a0 in sb. Seeds build/cand/try_a998_best.c, try_a998b.py..f.py.
+
+ov004 0x02050068 retry (2026-12-11): n_i_only form 100B exact, 9 slots all registers (counter r3 vs retail ip; id r1 vs r3; needle r0 vs r1; fnptr r0 vs r1). Swept decl orders, guard/do forms, i types, cast, swapped eq (try_0068*.py). Seed build/cand/try_0068_best.c.
+
+ov004 0x0205a7b4 retry (2026-12-11): seed_plain 104B/11 slots, pure r0/r1 swap (zero in r0 retail vs r1 cand; p+4 chain r1 vs r0). Swept zvar (decl-after-stmt error), q preload, struct ptr, nested guard (try_7b4*.py). Seed build/cand/try_7b4_best.c.
