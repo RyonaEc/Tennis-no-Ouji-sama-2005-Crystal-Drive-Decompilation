@@ -14654,3 +14654,5 @@ ov002 0x020ae998 retry (2026-12-11): corrected b2=*(u8*)p (was p+2), div1=(2*[p+
 ov004 0x02050068 retry (2026-12-11): n_i_only form 100B exact, 9 slots all registers (counter r3 vs retail ip; id r1 vs r3; needle r0 vs r1; fnptr r0 vs r1). Swept decl orders, guard/do forms, i types, cast, swapped eq (try_0068*.py). Seed build/cand/try_0068_best.c.
 
 ov004 0x0205a7b4 retry (2026-12-11): seed_plain 104B/11 slots, pure r0/r1 swap (zero in r0 retail vs r1 cand; p+4 chain r1 vs r0). Swept zvar (decl-after-stmt error), q preload, struct ptr, nested guard (try_7b4*.py). Seed build/cand/try_7b4_best.c.
+
+ov002 0x020ae7c4 (468B, twin of 0x020ae998): early-return guard + corrected forms give exact 468B, 111 slots, all register rotation (a0=sb ok; idx r4 vs r5, p r8 vs r7, g r2/r3 swap, q r4 vs r6, r5v r7 vs r5, b8 r5 vs r8). Swept decl orders (try_e7c4b.py). Seed build/cand/try_e7c4_best.c.
