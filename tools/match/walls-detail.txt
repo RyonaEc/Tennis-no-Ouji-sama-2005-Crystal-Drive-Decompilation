@@ -14871,3 +14871,21 @@ Decode: n = a0 << 3; for (i = 0; i < 4; i++) P[n + i + 0x24] = 0x45; P[n + i + 0
 
 ov005 0x02055bbc func_ov005_02055bbc
 592B GX variant: best draft build/cand/ov5_5bbc_a.c 596B (extra fp home), ov5_5bbc_b.c has correct %16 sequence at 604B; residue is 8-home allocation (sbv=sb,f12=r4,f10=r6,vr6=r6,tsb=r8,E=r5,F=r7,neg=r6,pair1=sl in retail) plus mul interleaving; respell best 141 slots, permute best 58 structural
+
+ov002 0x020619ec func_ov002_020619ec
+500B leaf: best draft build/cand/ov2_619ec_b.c at 504B; loop1 and all four arms match, residue is flag block only (retail v=r0,j=r3,flag=r2 with lsrs into r0 and zero stores from r3; ours j=r0,flag=r3,v=r2 plus rematerialised mov r2,#0 for second zero store). Decl permutations of (flag,j,v,t) have no effect; permute best 8 structural trades loop1 homes
+
+arm9 0x0201d5e0 func_0201d5e0
+480B: best draft build/cand/arm9_1d5e0_c.c 484B; all matches except GVN hoist of arg0+0x30 into r5 at first 29828 call (retail recomputes add r0,r6,#0x30 per call); varied spellings (int/ptr/u16/struct) do not break CSE, permute best 15 structural
+
+ov002 0x02070d7c func_ov002_02070d7c
+496B: best draft build/cand/ov2_70d7c_a.c 496B exact size but 9-home rotation (retail base=fp,sbv/sp10/sb2=sb,b3=r8,b4/r6p=r6,tab/r5p=r5,b6/r4v=r4,arg=sl; ours rotated). Respell best 100 slots. Needs decl/use-order matching retail first-use chain
+
+ov001 0x0204ded0 func_ov001_0204ded0
+560B: best draft build/cand/ov1_ded0_b.c 568B (respell 560B@129 slots); sine/switches/decrements all match, residue is 8-home assignment (retail acc=r8,i=sb,p=r6,temp=sl,entry pool hoists fp/ip/r3/r4/lr; ours i=r6,p=r3,temp=sb, one pool reg short). Decl perms of acc/i/p and permute (32 structural) do not move homes
+
+ov002 0x020ed674 func_ov002_020ed674
+528B: best draft build/cand/ov2_ed674_a.c.best.c 544B 9 structural; homes rotated (retail off=r6,flag1=r4,base=r5,b=sb,t7=r7; ours off=r6,flag1=r5,base=r4,b=r7,t7=r6). Decl swaps and u32-base do not move flag1/base homes
+
+ov002 0x020c9c48 func_ov002_020c9c48
+548B: best draft build/cand/ov2_c9c48_b.c 532B; logic/branches all match, residue is 9-home rotation (retail sp8 stack,off=r0temp,base=r7,b=r8,t6=sb,fval=r4,rec=sl,half=r2,flag=r6). Respell 121 slots, permute 22 structural
