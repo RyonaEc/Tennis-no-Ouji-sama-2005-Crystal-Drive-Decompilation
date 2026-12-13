@@ -14868,3 +14868,6 @@ Two facts that matter: the counter is SIGNED (`s16 *cnt = (s16*)(a0+2)` gives re
 arm9 0x020101f8 80B -- re-attempt, seed build/cand/101f8_v3.c / _v4.c (same code, `s32 i`) is 80B EXACT with 10 register-name slots.
 Decode: n = a0 << 3; for (i = 0; i < 4; i++) P[n + i + 0x24] = 0x45; P[n + i + 0x24] = 0x17; where P = *(u8**)(*(u8**)(data_02042a68 + 0x10) + 0x158) is re-read EVERY time (write it inline; a `q` local plus a `n` local gives 96B with a frame).
 `i` must be `s32` for retail's `blt`. Residue: retail puts the global address in r1, n in r2 and 0x45 in r3 with the order `ldr r1,[pc]; mov ip,#0; lsl r2,r0,#3; mov r3,#0x45`; b56 emits `lsl r3,r0,#3` first and keeps the global address in ip. Tried g/n as named locals (80B, 12 slots, worse colour), macro for P (96B, adds a frame).
+
+ov005 0x02055bbc func_ov005_02055bbc
+592B GX variant: best draft build/cand/ov5_5bbc_a.c 596B (extra fp home), ov5_5bbc_b.c has correct %16 sequence at 604B; residue is 8-home allocation (sbv=sb,f12=r4,f10=r6,vr6=r6,tsb=r8,E=r5,F=r7,neg=r6,pair1=sl in retail) plus mul interleaving; respell best 141 slots, permute best 58 structural
