@@ -1035,6 +1035,8 @@ ov003 0x020a3670 472B func_ov003_020a3670 472B: best draft build/cand/ov3_a3670_
 
 arm9 0x02028558 540B func_02028558 540B: best draft build/cand/arm9_28558_a.c 560B; logic matches, residue homes (retail descbuf=fp,cmd3=r4,one=r5,zero=r6,pos=r7,char=r8) plus loop4 rotation (retail unconditional add block via bne; all while/goto/ok forms if-convert pos++ to addne) L14902
 
+ov002 0x020884b4 612B func_ov002_020884b4 612B GX builder: best draft build/cand/ov2_884b4_e.c 616B (volatile z1/z2/sp14 forced stack layout); logic/digit loops match, residue homes+entry scheduling (retail pool hoists/order). Respell 608B@144 slots L14905
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
