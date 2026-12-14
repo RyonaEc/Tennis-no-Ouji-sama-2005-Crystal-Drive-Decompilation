@@ -209,3 +209,32 @@ Not tried: giving `p38` its own late assignment (retail stores it to
 `[sp+0x24]` only after the byte load and the `n` shifts), and a first-use order
 where `rec` is consumed before the `+0x2e6` byte. Both keep the same colour pair
 problem in view.
+
+## 12-argument call and shared product applied (2026-12-13)
+
+`build/cand/g_8f38c_d.c` adds the twelfth argument from the playbook (three
+leading zeros: `(out[0], out[1], out[2], 0, 0, 0, n, 0x8000000, 0xb, *rec,
+*(u16 *)(rec + 0x12c), idx)`) and reaches **596/608 with 145 differing slots**
+(the earlier b/c drafts were 588 with 291).
+
+`build/cand/g_8f38c_e.c` also computes the shared product `off = idx * 0x158`
+before `g`, uses it for `rec` and for the `+0x2e6` byte, and puts the `p38` `mla`
+after the byte load. That reaches **600/608 with 144 slots**. The 8 bytes still
+missing are retail's `add r2, r8, r4` byte-address form and the `ldr r0, [sp,
+#0x20]` idx reload; mwcc now emits `ldr sl, [r0]` (g in `sl`) where retail has
+`ldr r8, [r0]`. The g/rec swap is unchanged, so every `[sl]` / `[r8]` field
+access still differs even with the size nearly exact. Not committed: no new
+match this session.
+
+## Colour order fixed, scheduler still open (2026-12-14)
+
+Declaring the three base pointers in the order `rec, sb, g` (reverse of first
+use) gives retail's callee-saved colours: `g` in `r8`, `sb` in `r9`, `rec` in
+`sl`. That drops 0x0208f38c from 291 to 108 differing slots at **604/608**.
+`0x02053468` must be declared `u32` and truncated as `(s16)(u16)`; the earlier
+`s16` extern silently removed the cast. The remaining 4 bytes and most slots
+are the prologue schedule: mwcc loads the 0x2e6 byte before it computes `rec`,
+where retail computes `rec` first. Statement-order permutations of
+`rec`/`sb`/`half`, a separate `u8 *b = g + off`, and a late `v28` assignment all
+leave that schedule unchanged. The 676 sibling (0x0208f0e8) reaches 648/676
+with the same declaration order; its frame is 0x34 against retail's 0x3c.
