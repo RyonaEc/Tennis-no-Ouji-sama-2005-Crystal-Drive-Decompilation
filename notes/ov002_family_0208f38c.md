@@ -238,3 +238,16 @@ where retail computes `rec` first. Statement-order permutations of
 `rec`/`sb`/`half`, a separate `u8 *b = g + off`, and a late `v28` assignment all
 leave that schedule unchanged. The 676 sibling (0x0208f0e8) reaches 648/676
 with the same declaration order; its frame is 0x34 against retail's 0x3c.
+
+## Sibling 0x020bb6d4 decoded to exact size (2026-12-14)
+
+The 604 B, 4-member shape keeps its parameter in `fp` (`mov fp, r0`), homes
+`p38` at `[sp+0x20]`, and calls `02057068` with **twelve** arguments
+(`out0, out1, out2, 0, 0, 0x40000000, mode, 0, 0x98, rec[0], rec[0x12c], idx`).
+`q` is a chained scale `rec[0x128] * 5 / 4 * 3 / 2`, not `* 15 / 8`; the two
+negations are `v28 *= -1` / `x *= -1` (the `mvn/mul/mov` idiom), not `= -x`.
+With those, `build/cand/bb6d4_e.c` is **604/604 bytes** but still 142 differing
+slots: mwcc hoists the pooled pointer load above the `mul` and the 0x2e6 byte
+load above the `rec` add, as in the 608 sibling. Swapping the `x`/`y`
+declarations (y first) fixes their colours on the 608 shape (108 -> 95 slots)
+but not here.

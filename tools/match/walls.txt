@@ -1037,6 +1037,8 @@ arm9 0x02028558 540B func_02028558 540B: best draft build/cand/arm9_28558_a.c 56
 
 ov002 0x020884b4 612B func_ov002_020884b4 612B GX builder: best draft build/cand/ov2_884b4_e.c 616B (volatile z1/z2/sp14 forced stack layout); logic/digit loops match, residue homes+entry scheduling (retail pool hoists/order). Respell 608B@144 slots L14905
 
+ov002 0x020bb6d4 604B func_ov002_020bb6d4 604B x4 family head. build/cand/bb6d4_e.c is 604/604 bytes with 142 differing slots: retail keeps a0 in fp, computes mul/rec/t before the 0x2e6 byte load; b56 hoists the global pointer load above the mul and the byte load above the rec add, and colours x in r5 / y in r4 against retail r4/r5. Tried declaration orders (rec,sb,g and y before x), off initialiser vs statement, g load before/after off, and the pragma sweep: no change. Settled and worth keeping: q = rec[0x128]*5/4*3/2, the twelfth 02057068 argument, and *= -1 negations. L14910
+
 # re-probes the live ones; resolved units stay listed so the roster still
 # recognises their address, and git keeps the history of why.
 
