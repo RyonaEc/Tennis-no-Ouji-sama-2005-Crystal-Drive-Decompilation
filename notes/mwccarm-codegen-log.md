@@ -8506,3 +8506,16 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   reuse `ip` for the offset. It passes objdiff 100%, `t10 --check ov002` and
   `ninja sha1`; the compiled `.o` relocation symbols match `relocs.txt`
   (`02057c4c`, `02057a9c`, `02102070`, `020fb544`).
+
+## ov003 0x02050e18 match (2026-12-15)
+
+- Matched `func_ov003_02050e18` (276 B). The two-equal-assignment else arm
+  merged into the previous arm and was 16 B short. Writing it as
+  `y = (x = 0x64) + 0x190;` kept the arm separate and emitted `x` before `y`,
+  so the `cmp r0, #1` and `moveq`/`movne` pair match. The compiled `.o`
+  relocation symbols match `relocs.txt` (`0203b0c0` `_s32_div_f`,
+  `020eb720` `data_ov003_020eb720`); objdiff 100%, `t10 --check ov003` and
+  `ninja sha1` pass.
+- On the `ov002 0x0207fff0` seed, declaring `func_ov002_02089a6c` as `s32`
+  instead of `u32` changed `bhi`/`bhs` to retail's `bgt`/`bge`. It is now
+  exact on size with 10 register-swap slots left (`p` and `cur`).
