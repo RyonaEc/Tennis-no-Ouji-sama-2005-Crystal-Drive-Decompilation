@@ -1,14 +1,12 @@
 """Classify the unmatched queue by instruction pattern, not by size.
 
-`grind.py` records every unit it could not generate a candidate for as
-`no-candidate`, and the roster says nothing about what those units are. Many are
+The roster says nothing about what its units are. Many are
 not functions at all: the delink carves units out of `symbols.txt`, which marks
 address-taken labels, veneers, padding and non-returning fragments as functions
 too. This tool reads the retail bytes of each unit and puts it in a bucket, so
 the size of the real remaining work is a number rather than an impression.
 
-    python tools/match/census.py                 # journal's no-candidate units
-    python tools/match/census.py --all           # every unit in true_fresh.txt
+    python tools/match/census.py                 # every unit in true_fresh.txt
     python tools/match/census.py --module ov003  # one module
     python tools/match/census.py --write build/census.tsv --top 20
 
@@ -27,7 +25,6 @@ Buckets:
 import argparse
 import collections
 import io
-import json
 import os
 import sys
 
@@ -141,20 +138,6 @@ def classify(ins, size):
     return "body+pool"
 
 
-def units_from_journal(path):
-    seen = {}
-    with io.open(path, encoding="utf-8") as f:
-        for line in f:
-            try:
-                rec = json.loads(line)
-            except ValueError:
-                continue
-            if rec.get("t") != "unit" or rec.get("status") != "no-candidate":
-                continue
-            seen[(rec["mod"], rec["addr"])] = (rec["name"], rec["size"])
-    return [(m, a, s, n) for (m, a), (n, s) in sorted(seen.items())]
-
-
 def units_from_roster(path):
     out = []
     with io.open(path, encoding="utf-8") as f:
@@ -167,15 +150,13 @@ def units_from_roster(path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--journal", default="build/grind-journal.jsonl")
     ap.add_argument("--roster", default="tools/match/true_fresh.txt")
-    ap.add_argument("--all", action="store_true", help="use the roster, not the journal")
     ap.add_argument("--module", action="append", default=None)
     ap.add_argument("--write", default=None, help="write a TSV here")
     ap.add_argument("--top", type=int, default=12)
     args = ap.parse_args(argv)
 
-    units = units_from_roster(args.roster) if args.all else units_from_journal(args.journal)
+    units = units_from_roster(args.roster)
     if args.module:
         want = set(args.module)
         units = [u for u in units if u[0] in want]

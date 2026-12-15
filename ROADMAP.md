@@ -166,7 +166,6 @@ Ranked by measured yield, not plausibility:
 | Explicit `_s32_div_f` and cast idioms | solved 604/608/676/688/580/692/696 heads | see `notes/mwccarm-codegen.md`; check every `bl 0x0203b0c0` for a live `r1` divisor |
 | Hand authoring C for 250-1000 B units | older steady rate | decode the data map and arithmetic; use `lift.py` only as a scaffold |
 | `permute.py` / `respell.py` | support tools | only for structural residue; never a source of matches on their own |
-| `grind.py` | journal: 7,329 units, 0 matches | spent; do not restart |
 
 Two rules follow. **Refresh the queue before picking** (`fresh.py --write`), and
 **skip the parked units** unless one falls in a live wall class below.

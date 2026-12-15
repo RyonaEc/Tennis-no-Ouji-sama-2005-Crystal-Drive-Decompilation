@@ -11,7 +11,7 @@ output under `build/` (gitignored).
 | `fastmatch.py` | Shared compiler harness: compile one body, diff it against retail |
 | `sdk.py` | Find a retail function's bytes in the prebuilt NitroSDK libraries (`build/cand/sdk`), so an SDK routine is identified instead of parked as a codegen wall |
 | `sdkmap.py` | `sdkmap.py <mod>` maps every delinked function of a module onto the SDK libraries and writes `build/sdkmap-<mod>.tsv` (see `notes/nitrosdk.md`) |
-| `census.py` | `census.py [--all] [--module M] [--write FILE]` buckets the units the generator cannot express by what their bytes are (zero-fill, data, veneer, stubs, no-return, multi-body, body, body+pool, body+code), with pool words identified from the body's own pc-relative loads; writes a TSV with `--write` |
+| `census.py` | `census.py [--module M] [--write FILE]` buckets the units the generator cannot express by what their bytes are (zero-fill, data, veneer, stubs, no-return, multi-body, body, body+pool, body+code), with pool words identified from the body's own pc-relative loads; writes a TSV with `--write` |
 | `walls.py` | `show <mod> <addr>`, `grep <text>`, `list --mod <mod>`, `add <mod> <addr> "<reason>"`: the wall log without loading the detail file |
 | `udis.py` | Disassemble retail functions with their sizes |
 | `var3.py` | Compile a candidate and diff it, relocations masked |
@@ -84,40 +84,6 @@ residue, and the line its note starts at in `walls-detail.txt`; read one unit
 with `walls.py show <mod> <addr>`, never load the detail file whole),
 `true_fresh.txt` (the unmatched queue), `tried.txt` (`autorun.py`'s memory),
 `jt.txt` (the jump-table scan `jtrun.py` reads).
-
-`grind.py` is the unattended version of the same search: it walks the walls and
-then the live queue, re-spells each unit's closest candidate (a stored
-`build/cand` file, a clone of a matched sibling, or the generator's attempt),
-scores variants through `fastmatch`, and installs a hit only through
-`t10.try_unit`. Every finished unit is appended to
-`build/grind-journal.jsonl`, so a restart after a crash or a kill skips what was
-already exhausted, and the journal keeps each unit's best residue for the hand
-pass that follows.
-
-Three journal rules keep that bookkeeping honest. A candidate whose bytes match
-but whose digest is refused is recorded as `rejected`, never as `matched` - it
-is a miss in a way `var3` cannot see (a literal-pool word or a relocation), so
-retiring the unit on it would lose the one class worth a second look;
-`--retry-rejected` re-offers them. A unit where nothing compiled at all is
-recorded as `error` and stays in the queue, because that is the harness failing,
-not the unit. And before a pass starts, `preflight()` compiles a small unit that
-is known to match: if the toolchain or one of its wrappers is missing, the pass
-refuses to run instead of journaling every unit it touches as `no-candidate` -
-which would retire the whole queue in one broken night. `--retry-none` likewise
-re-walks previously empty units, since a fix to the generator gives them a
-candidate and nothing else ever revisits them.
-
-`--daemon` is the mode that runs without an agent watching: pass after pass with
-a sleep between them, a heartbeat in `build/grind-status.json`, and a graceful
-stop whenever `build/grind.stop` appears (it is removed once honoured, so
-stopping never means killing a process by pattern). `--retry-slots N` spends a
-pass on the journal's near-misses instead of the queue, cheapest residue first,
-because a unit recorded at one or two differing slots is where a deeper sweep
-pays. `--status` prints the heartbeat, the totals and the closest exhausted
-units without starting anything. `--commit` commits each kept unit locally so an
-unattended run's work is in git history rather than only in the working tree; it
-never pushes and never edits `PROGRESS.md` or `README.md` - that release step is
-still the hand pass. One instance per build tree.
 
 ## Lifting a function first (`lift.py` + m2c)
 

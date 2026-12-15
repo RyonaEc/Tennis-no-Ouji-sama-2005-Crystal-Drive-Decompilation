@@ -3808,7 +3808,7 @@ address computations apart; it unifies them through the shared base register ins
 
 ## 3.31 What the ready set looks like now (2026-11-22)
 
-Swept `ready.py`'s free (frameless, call-free) arm9 units instead of grinding the four blocked ones.
+Swept `ready.py`'s free (frameless, call-free) arm9 units instead of working the four blocked ones.
 Four candidates, no match, but the failure classes are now distinct and each is cheap to recognise:
 
 - **Unused frame.** `arm9 0x020248c8` produces retail's 14 instructions byte for byte and still misses:
@@ -5203,10 +5203,10 @@ source `r4` where retail uses `ip`. The local-vs-assigned declarations, `u32` vs
   field reads turns `beq`/`strhi`/`strlo` into retail's `ble`/`strgt`/`strlt`.
 
 * **A size recorded in a journal or a wall line goes stale; the delinked range
-  does not.** `grind.py --retry-slots` first scored the near-misses against the
-  size from the record, so ov001 `0x0204fc1c` was tested as 500 B while the
-  delinked unit is 4 B, and its "1 slot" was the residue of the wrong length.
-  Retry mode now prefers `fresh.unmatched`'s live size. Those 4 B entries are
+  does not.** Scoring near-misses against the size from the record tested
+  ov001 `0x0204fc1c` as 500 B while the delinked unit is 4 B, and its "1 slot"
+  was the residue of the wrong length. Retry mode now prefers
+  `fresh.unmatched`'s live size. Those 4 B entries are
   symbol-boundary fragments inside a larger routine, not functions - a candidate
   for one cannot be `ldr r0, [pc, #0x1e4]`.
 
@@ -5279,7 +5279,7 @@ source `r4` where retail uses `ip`. The local-vs-assigned declarations, `u32` vs
 
 ## 2026-11-25 - push/pop around a call is a value save, not a frame step
 
-`grind.py` now records *why* a unit yielded no candidate, which splits the
+The generator now records *why* a unit yielded no candidate, which splits the
 1,729 no-candidate units into named classes instead of one bucket. The largest
 was `emit: unknown value` (279 units, 247 KB) -- gen walked the unit fine, then
 `emit` refused because an expression contained `('unk',)`.
@@ -5328,11 +5328,11 @@ has one, and keep the numeric address only where it has none (`0x027ffd9c` and
 
 ## 2026-11-25 - promoting the best variant does not deepen the search
 
-`grind_unit` can now take a unit's best variant, make it the base, and spell the
-grid again from there (`--refine N`). Measured A/B on six real units, same
-budget of 200 compiles each, install stubbed out (`build/refine_ab.py`):
+Taking a unit's best variant, making it the base, and spelling the grid again
+from there was measured A/B on six real units with the same budget of 200
+compiles each:
 
-| unit | size | journal slots | refine 0 | refine 2 | extra compiles |
+| unit | size | differing slots | round 0 | round 2 | extra compiles |
 |---|---|---|---|---|---|
 | `arm9 0x020124e0` | 68 B | 3 | 3 (15 v) | 3 (20 v) | 5 |
 | `arm9 0x0202c430` | 24 B | 4 | 2 (13 v) | 2 (17 v) | 4 |
@@ -5350,10 +5350,8 @@ promotion at all.
 
 Conclusion: search depth cannot come from re-spelling. It needs a new axis -
 structural mutations (temporaries, split and merged statements, loop forms,
-types) or a promoted *shape* from the generator - and the promotion machinery is
-kept only as the hook to hang one on (`--refine` defaults to 0; the sweep must
-not pay for a fixed point). Negative results with numbers beat a knob that looks
-like progress.
+types) or a promoted *shape* from the generator. Negative results with numbers
+beat a knob that looks like progress.
 
 ## 2026-11-25 - swapping a branch's arms is a real axis, but a narrow one
 
@@ -5362,22 +5360,20 @@ chooses the layout, so that is an instruction-order axis rather than a spelling
 one. `tools/match/ifmut.py` rewrites `if (c) { A } else { B }` into
 `if (!c) { B } else { A }` for the conditions it can invert exactly (a single
 comparison, or an already-negated or parenthesised condition; `&&`/`||` are left
-alone rather than guessed at). `grind --refine` mutates the unit's best source
-that way and spells the grid again from the result, so the two axes compose.
+alone rather than guessed at). Mutating the source that way and spelling the
+grid again from the result composes the two axes.
 
 Measured on the three units in the 24-300 B band whose generated shape actually
 contains an `else` (only 3 of 41 sampled candidates do):
 
-| unit | size | journal slots | refine 0 | refine 2 |
+| unit | size | differing slots | round 0 | round 2 |
 |---|---|---|---|---|
 | `ov002 0x02064b04` | 108 B | 27 | 27 (6 v) | **26 (17 v)** |
 | `ov002 0x0204c884` | 148 B | 11 | 11 (120 v) | 11 (120 v) |
 | `ov002 0x020895c8` | 116 B | 27 | 27 (120 v) | 27 (120 v) |
 
 One unit improved by one slot; the other two were budget-bound in round one and
-never reached a mutation. That is why `--refine` defaults to 2 rather than 0:
-round one is byte-for-byte the `--refine 0` work, so the mutation rounds only
-ever spend leftover budget, and a unit whose grid fills the budget is untouched.
+never reached a mutation.
 
 The narrowness is the finding. Branches with an else are rare in the generator's
 output (7% of sampled candidates), because most units either bail before emit or
@@ -5395,8 +5391,8 @@ real modeling error, so `arity()` now reads the callee's arity at a `bl` and
 counts the argument registers the call actually takes as uses, with a
 recursion guard for call cycles.
 
-It changed nothing measurable. On the `emit: unknown value` class in the queue
-journal: 4 of 60 sampled units now emit, against 1 of 14 before - the same 7 %.
+It changed nothing measurable. On the `emit: unknown value` class in the unmatched
+queue: 4 of 60 sampled units now emit, against 1 of 14 before - the same 7 %.
 On six working units (68, 24, 56, 56, 76, 164 B) every slot count and variant
 count is identical, so no shape regressed either.
 

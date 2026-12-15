@@ -13496,12 +13496,10 @@ An exact `asm void` transcription of the listing scores MATCH, but that is
 transcription, not recovered C (AGENTS.md), so it is not installable and the
 asmcheck ledger is unchanged.
 
-## 2026-12-02: `grind.py --commit` installs transcriptions of walled fragments
+## 2026-12-02: small `asm void` transcriptions pass every gate
 
-`python tools/match/grind.py --lane all --commit --retry-slots 3` was run in the
-background (authorised standing permission: long jobs). Its retry lane "matched"
-two units that are already parked in `walls.txt`, by writing retail's instructions
-into an `asm void` body:
+A retry pass over parked walls "matched" two units by writing retail's
+instructions into an `asm void` body:
 
 - `arm9 0x0203b2cc` (8 B): `cmp r1,#0 / bxeq lr`, the non-returning
   cmp/bxeq fragment that falls through into `func_0203b2d4` (wall L73).
@@ -13517,10 +13515,12 @@ invisible to every gate. Both units were reverted: sources deleted, both
 `delinks.txt` files restored, `configure.py ATOJ --no-extract`, `ninja sha1`
 OK at 2,104/3,806 (212,944 B), `t10.py --check arm9 ov003` ok.
 
-Do not run `grind.py --commit` on this tree: its zero-score gate cannot tell
-recovered C from retail instructions copied back. Run `--lane queue` (no commit)
-or variable sweeps by hand, and treat any 2-4 instruction "win" its retry lane
-finds as transcription until proven otherwise.
+Never commit a transcribed fragment: a zero-score gate cannot tell recovered C
+from retail instructions copied back. Run variable sweeps by hand, and treat
+any 2-4 instruction "win" from a wall sweep as transcription until proven
+otherwise.
+
+
 
 ## 2026-12-02: arm9 0x02025710 is NitroSDK OSi_GetDeviceType (near-match from source)
 
