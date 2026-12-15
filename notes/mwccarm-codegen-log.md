@@ -8531,3 +8531,16 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `relocs.txt` (`020161bc` `func_02026a50`, `020161dc` `func_02025c94`,
   `020161f8` `data_02042b00`, `020161fc` `data_02042fa0`); objdiff 100%,
   `t10 --check arm9` and `ninja sha1` pass.
+
+## ov002 0x02058294 match (2026-12-15)
+
+- Matched `func_ov002_02058294` (232 B). The candidate `ov2_58294_v4.c` was
+  already size-exact with the switch, Vec3 params, and call schedule identical.
+  The only difference was the two angle arguments: retail emits `lsl #8` then
+  `asr #16`, while `(s16)(a.y << 8) >> 8` produced `lsl #24` then `asr #24`.
+  Changing the arguments to `(s16)(a.y >> 8)` and `(s16)(a.x >> 8)` matched all
+  232 bytes. The `.o` relocation symbols match `relocs.txt` (`020582d4`,
+  `020582e8`, `020582fc` `func_ov002_0204d2b4`, `02058310`
+  `func_ov002_020766c4`, `0205832c` `func_ov002_0204f70c`, `02058378`
+  `data_ov002_02102070`); objdiff 100%, `t10 --check ov002` and `ninja sha1`
+  pass.
