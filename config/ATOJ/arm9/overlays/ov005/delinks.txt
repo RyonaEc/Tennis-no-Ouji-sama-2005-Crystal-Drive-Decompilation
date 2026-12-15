@@ -1091,3 +1091,23 @@ src/ov005/func_ov005_02056174.c:
 src/ov005/func_ov005_020559cc.c:
     complete
     .text       start:0x020559cc end:0x02055bbc
+
+src/ov005/func_ov005_02051cac.c:
+    complete
+    .text       start:0x02051cac end:0x020548c8
+
+src/ov005/func_ov005_020548c8.c:
+    complete
+    .text       start:0x020548c8 end:0x0205507c
+
+src/ov005/func_ov005_0204d130.c:
+    complete
+    .text       start:0x0204d130 end:0x0204d52c
+
+src/ov005/func_ov005_0205ac90.c:
+    complete
+    .text       start:0x0205ac90 end:0x0205b708
+
+src/ov005/func_ov005_02050ca8.c:
+    complete
+    .text       start:0x02050ca8 end:0x02051698
