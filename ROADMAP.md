@@ -108,33 +108,39 @@ What changed in this revision, and why:
   `void (*)(void)` and passing `func_0201f0d0` without `(u32)` moved the load
   after both moves. Relocation symbols match `relocs.txt`; objdiff 100%,
   `t10 --check arm9` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 20.90% (384,860 B), functions 62.14%
-  (2,365), complete units 4,654 / 5,338. The 20% code landmark (368,340 B) was
+- **Negative multiply and direct extern dereference close a 468 B unit.**
+  `ov002 0x020ae7c4` matched after changing the division numerators from
+  `-(gap * 2)` and `-(*ac * 2)` to `gap * -2` and `*ac * -2`, and removing the
+  `u8 *base` local so both `e` and `u` used `*(u8 **)data_ov002_02102070`
+  directly. Relocation symbols match `relocs.txt`; objdiff 100%,
+  `t10 --check ov002` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 20.92% (385,328 B), functions 62.17%
+  (2,366), complete units 4,655 / 5,339. The 20% code landmark (368,340 B) was
   passed with the merged branch.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,365 | 3,806 | **1,441** |
-| Code | 384,860 B | 1,841,700 B | **1,456,840 B** |
+| Functions | 2,366 | 3,806 | **1,440** |
+| Code | 385,328 B | 1,841,700 B | **1,456,372 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,654 | 5,338 | **684** |
+| Complete units | 4,655 | 5,339 | **683** |
 
-**62.14% of functions but 20.90% of code bytes.**
+**62.17% of functions but 20.92% of code bytes.**
 
-`true_fresh.txt` has 1,429 unmatched entries; `walls.txt` parks 727 index lines
-over 691 distinct units (278 lines in ov002, 206 in arm9). The 872 entries that
+`true_fresh.txt` has 1,428 unmatched entries; `walls.txt` parks 727 index lines
+over 691 distinct units (278 lines in ov002, 206 in arm9). The 871 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 37 | 18,084 |
+| 256-511 B | 36 | 17,616 |
 | 512-1023 B | 442 | 322,320 |
 | 1024-2047 B | 232 | 332,160 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **872** | **1,251,756** |
+| **free total** | **871** | **1,251,288** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 205,516 B.

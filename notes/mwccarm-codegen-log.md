@@ -8576,3 +8576,18 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `relocs.txt` (`0201fa0c` `func_0201d2fc`, `0201fa74` `func_0201da30`,
   `0201fa90` `func_0201f38c`, `0201fabc` `data_02048760`, `0201fac0`
   `func_0201f0d0`); objdiff 100%, `t10 --check arm9` and `ninja sha1` pass.
+
+## ov002 0x020ae7c4 match (2026-12-15)
+
+- Matched `func_ov002_020ae7c4` (468 B). Two scheduling residues remained after
+  the structure matched: the negative division numerators and the early base
+  register. Writing `gap * -2` and `*ac * -2` instead of `-(gap * 2)` and
+  `-(*ac * 2)` matched retail's interleaved `lsl`/`rsb` schedule for the `/400`
+  and `/1936` divisions. Removing the `u8 *base` local and writing
+  `*(u8 **)data_ov002_02102070` directly in both the `e` and `u` assignments
+  gave retail's `r2` base and `r5` offset colours. The compiled `.o` relocation
+  symbols match `relocs.txt` (`020ae8d8`/`020ae8f4` `_s32_div_f`, `020ae948`
+  `func_ov002_02078208`, `020ae958` `func_ov002_0204d270`, `020ae974`
+  `func_ov002_020759d4`, `020ae988` `data_ov002_02102070`, `020ae98c`
+  `data_ov002_020fb544`); objdiff 100%, `t10 --check ov002` and `ninja sha1`
+  pass.
