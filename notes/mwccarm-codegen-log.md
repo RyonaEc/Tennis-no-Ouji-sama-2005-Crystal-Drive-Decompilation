@@ -8591,3 +8591,14 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `func_ov002_020759d4`, `020ae988` `data_ov002_02102070`, `020ae98c`
   `data_ov002_020fb544`); objdiff 100%, `t10 --check ov002` and `ninja sha1`
   pass.
+
+## ov002 0x020c2458 match (2026-12-15)
+
+- Matched `func_ov002_020c2458` (468 B), the near-twin of `0x020ae7c4`. The
+  same body differed only in register colours; ordering the local declarations
+  `u, v, e, tbl, a8, ac, r` matched the twin's allocation. The compiled `.o`
+  relocation symbols match `relocs.txt` (`020c256c`/`020c2588` `_s32_div_f`,
+  `020c25dc` `func_ov002_02078208`, `020c25ec` `func_ov002_0204d270`,
+  `020c2608` `func_ov002_020759d4`, `020c261c` `data_ov002_02102070`,
+  `020c2620` `data_ov002_020fb544`); objdiff 100%, `t10 --check ov002` and
+  `ninja sha1` pass.
