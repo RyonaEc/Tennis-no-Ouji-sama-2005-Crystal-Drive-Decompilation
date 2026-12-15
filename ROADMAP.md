@@ -18,7 +18,7 @@ What changed in this revision, and why:
   keeps assembly only where it is the original source (listed in
   `tools/match/handwritten.txt`). The old Phase 1 that recommended transcription
   has been removed.
-- **The ov002 entity-update family is solved for 84 units, 54,896 B.** The wall
+- **The ov002 entity-update family is solved for 86 units, 56,104 B.** The wall
   was one misread instruction: `bl 0x0203b0c0` is `_s32_div_f`, a two-argument
   signed divide helper, not a one-argument helper. The formula
   `out[2] = _s32_div_f(0x30000 - *(s32 *)(sb + 8) + y * C * y / 2, y);`
@@ -26,7 +26,7 @@ What changed in this revision, and why:
   and every variant below.
 - **The same template now covers 580 B to 740 B.** This pass matched 4×604 B,
   14×608 B, 10×676 B, 10×688 B, 3×580 B, 4×692 B, 2×696 B, 3×712 B, 1×704 B,
-  1×716 B and 32 more tail-argument variants (see the family section). All 84
+  1×716 B and 34 more tail-argument variants (see the family section). All 86
   pass `ninja sha1`.
 - **A similarity scan finds the next member cheaply.** Normalise each unmatched
   function (registers abstracted, `[pc]` replaced by its literal value, `bl`
@@ -41,34 +41,34 @@ What changed in this revision, and why:
 - **Bookkeeping fixed.** `tools/match/pick.py` now calls
   `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
   longer all zeroes. `walls.py prune --write` dropped matched units.
-  `true_fresh.txt` is refreshed: 1,463 entries, of which 891 are not parked.
-- **Landmarks passed.** Code is now 17.09% (314,752 B), functions 61.25%
-  (2,331), complete units 4,620 / 5,303. The 15% code landmark (276,255 B) was
+  `true_fresh.txt` is refreshed: 1,461 entries, of which 889 are not parked.
+- **Landmarks passed.** Code is now 17.16% (315,960 B), functions 61.30%
+  (2,333), complete units 4,622 / 5,303. The 15% code landmark (276,255 B) was
   passed in this pass.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,331 | 3,806 | **1,475** |
-| Code | 314,752 B | 1,841,700 B | **1,526,948 B** |
+| Functions | 2,333 | 3,806 | **1,473** |
+| Code | 315,960 B | 1,841,700 B | **1,525,740 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,620 | 5,303 | **683** |
+| Complete units | 4,622 | 5,303 | **681** |
 
-**61.25% of functions but 17.09% of code bytes.**
+**61.30% of functions but 17.16% of code bytes.**
 
-`true_fresh.txt` has 1,463 unmatched entries; `walls.txt` parks 748 index lines
-over 707 distinct units (296 lines in ov002, 234 in arm9). The 891 entries that
+`true_fresh.txt` has 1,461 unmatched entries; `walls.txt` parks 742 index lines
+over 706 distinct units (287 lines in ov002, 210 in arm9). The 889 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 37 | 18,084 |
-| 512-1023 B | 446 | 325,568 |
+| 512-1023 B | 444 | 324,360 |
 | 1024-2047 B | 236 | 339,188 |
 | 2048 B + | 172 | **624,844** |
-| **free total** | **891** | **1,307,684** |
+| **free total** | **889** | **1,306,476** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 219,264 B.
@@ -76,7 +76,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 47.88% (107,548 / 224,616 B) | 179 | 132 | 13.20% |
-| OV002 | 18.37% (131,464 / 715,724 B) | 702 | 292 | 61.19% |
+| OV002 | 18.54% (132,672 / 715,724 B) | 700 | 293 | 61.19% |
 | OV003 | 5.70% (33,456 / 586,712 B) | 351 | 112 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 10.68% (15,268 / 142,964 B) | 86 | 44 | 87.59% |
@@ -94,7 +94,7 @@ Ranked by measured yield, not plausibility:
 
 | Lever | Evidence | What it yields, or the rule |
 |---|---|---|
-| Entity-update template + operand diff | **84 units / 54,896 B in one pass** | one matched head plus a direct instruction diff gives every sibling; ~25 s of build per unit with `reg.py` |
+| Entity-update template + operand diff | **86 units / 56,104 B in one pass** | one matched head plus a direct instruction diff gives every sibling; ~25 s of build per unit with `reg.py` |
 | Similarity scan against matched heads | found 30+ tail variants this pass | ratio > 0.93 against a normalised template; then `diffc` until `MATCH` |
 | Family substitution from a matched member | the whole ov002 family above | substitute **only** constants, field offsets, callee names; never pool offsets or branch targets |
 | Explicit `_s32_div_f` and cast idioms | solved 604/608/676/688/580/692/696 heads | see `notes/mwccarm-codegen.md`; check every `bl 0x0203b0c0` for a live `r1` divisor |
@@ -107,7 +107,7 @@ Two rules follow. **Refresh the queue before picking** (`fresh.py --write`), and
 
 ## The ov002 entity-update family
 
-All 84 matched units share one source shape: `0x158`-stride record,
+All 86 matched units share one source shape: `0x158`-stride record,
 `g = *(u8 **)data_ov002_02102070`, `rec = g + 0x2e4 + idx * 0x158`,
 `sb = g + 0x1824`, `p38 = g + 0x1744 + idx * 0x38`,
 `n = (u32)*(u8 *)(g + off + 0x2e6) >> 1`, `mode = n`, `sign = -(2*n - 1)`,
@@ -135,10 +135,12 @@ Per-size heads now matched (all in `src/ov002/`):
 | 712 B | 3 | `0x020af190` | `q = rec[0x128] * 5 / 4 * 3 / 2`, quadratic `0x2af8`, tail `-0x157c, 0x6f` |
 | 716 B | 1 | `0x02096798` | `q = rec[0x128] * 5 / 4 * 2`, `bee4(0x23, rec)`, quadratic `0x6b6c` |
 
-The other 32 matched variants differ in tail arguments, `q`, `v28`, the
+The other 34 matched variants differ in tail arguments, `q`, `v28`, the
 `0205bee4` argument, the optional `020528cc` call, an `arg11` multiply/shift, or
 a conditional arg9 loaded from a pool literal (`rec[0xd1] == 2` or
 `g[0x8c] == 0`). Examples: `0x020f4c44` (700 B, `q = * 5 / 4`, arg9 `0x161`),
+`0x020ee000` / `0x020f0f20` (604 B, `q = rec[0x128] / 3`, `bee4(0x1e)`,
+quadratic `0x3e8`, arg6 `0x1194`, arg9 `0x149` / `0x153`),
 `0x02090250` (724 B, conditional arg9 on `rec[0xdc] & 1`), `0x020ef8fc`
 (708 B, no `020528cc`, quadratic `0x55f0`, tail arg6 `-0x4074`), and
 `0x020c3228` / `0x020d5af0` (740 B, arg11 `rec[0x12c] * 12` / `* 6`).
@@ -153,7 +155,6 @@ Remaining ov002 skeleton groups from `famsurvey.py ov002` (34 groups):
 | 832 B | 3 | 2,496 | `0x020b1e34` |
 | 800 B | 2 | 1,600 | `0x020d0534` |
 | 712 B | 2 | 1,424 | `0x020964d0` |
-| 604 B | 2 | 1,208 | `0x020ee000` |
 | 700 B | 2 | 1,400 | `0x020a2284` |
 | 688 B | 2 | 1,376 | `0x020e67ac` |
 | 672 B | 2 | 1,344 | `0x020a0448` |
@@ -169,7 +170,6 @@ the head, then substitute 12 siblings.
 Next are the near-template groups that differ by more than a constant:
 - 800 B pair `0x020d0534` / `0x020d20b0`
 - 712 B pair `0x020964d0` / `0x020d6af4`
-- 604 B pair `0x020ee000` / `0x020f0f20`
 - 700 B pair, 688 B pair, 672 B pair, 548 B trio, 832 B trio, 748 B group,
   628 B group and the 1028/948/916/864/860/856/848/828 pairs.
 
@@ -201,8 +201,8 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 748 index lines over 707 distinct units; 296
-lines are in ov002 and 234 in arm9. Re-read a wall with
+`tools/match/walls.txt` now has 742 index lines over 706 distinct units; 287
+lines are in ov002 and 210 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 
 **Bounded - do not re-spend:** register colouring/allocation ties, BLX
@@ -246,8 +246,8 @@ never push, merge source plus delinks only, then re-gate).
 1. **756 B group** (`0x0208f860`, 13 units, 9,828 B) - finish the 24 bytes of
    residue from `notes/ov002-0208f860.md`, then generate 12 siblings.
 2. **Phase 1 near-template groups**: 748 B (5 units), 628 B (4), 832 B (3), 800 B
-   pair, 712 B pair, 604 B pair, 700 pair, 688 pair, 672 pair, 548 trio.
-3. **Similarity-scan sweep** of remaining singles against the 10 matched heads;
+   pair, 712 B pair, 700 pair, 688 pair, 672 pair, 548 trio.
+3. **Similarity-scan sweep** of remaining singles against the matched heads;
    every hit adds 580-740 B.
 4. **Phase 4 wall triage** on the live classes, starting with the
    `OS_InitThread` linker-symbol wall.

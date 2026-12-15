@@ -278,6 +278,8 @@ substituting only the changed immediates/pool literals: 13 siblings of 608
 -0x55f0, arg 9, trailing call 020780f8). All link and pass the digest.
 
 The same template then gave the 676 B, 688 B, 580 B, 692 B, 696 B, 704 B,
-712 B and 716 B groups and 32 tail/constant variants. This pass matched 84
-units in the family, 54,896 B, from 580 B to 740 B. The per-size constants and
+712 B and 716 B groups and 34 tail/constant variants. This pass matched 86
+units in the family, 56,104 B, from 580 B to 740 B. The last two (`0x020ee000`,
+`0x020f0f20`, 604 B) use `q = rec[0x128] / 3`, `0205bee4(0x1e)`, quadratic
+`0x3e8`, tail arg6 `0x1194`, arg9 `0x149` / `0x153`. The per-size constants and
 the similarity-scan workflow are in `notes/mwccarm-codegen-log.md` (2026-12-15).

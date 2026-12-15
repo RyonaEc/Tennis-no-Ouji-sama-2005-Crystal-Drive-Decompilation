@@ -4299,3 +4299,11 @@ src/ov002/func_ov002_020c3228.c:
 src/ov002/func_ov002_020d5af0.c:
     complete
     .text       start:0x020d5af0 end:0x020d5dd4
+
+src/ov002/func_ov002_020f0f20.c:
+    complete
+    .text       start:0x020f0f20 end:0x020f117c
+
+src/ov002/func_ov002_020ee000.c:
+    complete
+    .text       start:0x020ee000 end:0x020ee25c
