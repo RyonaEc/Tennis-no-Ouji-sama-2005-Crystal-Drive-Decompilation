@@ -1036,7 +1036,6 @@ arm9 0x0200f9a4 260B func_0200f9a4 so it is a scheduler behaviour, not a shape. 
 arm9 0x020101f8 80B func_020101f8 fill 4x0x45 then 0x17: 80B EXACT/10 register slots, inline pointer re-reads and s32 i swept: accessor, inline_wrap, scope L14870
 arm9 0x020123e0 116B func_020123e0 -- `if (a0 > 0xc) return 0;` (so a0 is signed; `u32` yields `movhi` swept: accessor, inline_wrap, scope L10667
 arm9 0x02014f68 196B func_02014f68 free-slot packer: O-macro seed reaches 188B/21 slots, retail materialises the +0x22 field address and reads it twice swept: accessor, inline_wrap, scope L14862
-arm9 0x0201617c 132B func_0201617c -- compacts a 0xc0-byte-element array after removing index idx swept: accessor, inline_wrap, scope L10940
 arm9 0x02018ee8 148B func_02018ee8 scout: **140/148.** `if (func_020194a8(a0 + 4, 1) == 0) return 0;` th... swept: accessor, inline_wrap, scope L175
 arm9 0x02024674 184B func_02024674 arm9 184B - alignment-padding cascade; 176-180B/184B, 15 diff. L943
 arm9 0x0202497c 76B func_0202497c on b56: everything reproduces except that mwcc hoists the `data_0... swept: accessor, inline_wrap, scope L3497

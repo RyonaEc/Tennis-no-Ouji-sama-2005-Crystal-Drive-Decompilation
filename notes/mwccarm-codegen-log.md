@@ -8519,3 +8519,15 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
 - On the `ov002 0x0207fff0` seed, declaring `func_ov002_02089a6c` as `s32`
   instead of `u32` changed `bhi`/`bhs` to retail's `bgt`/`bge`. It is now
   exact on size with 10 register-swap slots left (`p` and `cur`).
+
+## arm9 0x0201617c match (2026-12-15)
+
+- Matched `func_0201617c` (132 B). The body was already size-exact with the
+  whole loop identical; the final counter update swapped the address and value
+  registers (`ldr r1,[pc]; ldr r0,[r1]` vs retail `ldr r0,[pc]; ldr r1,[r0]`).
+  Writing both accesses as `*(volatile s32 *)data_02042b00` made mwcc keep the
+  address in `r0` and the value in `r1`; `-= 1`, `--`, local pointer, and cast
+  variants did not change the order. The compiled `.o` relocation symbols match
+  `relocs.txt` (`020161bc` `func_02026a50`, `020161dc` `func_02025c94`,
+  `020161f8` `data_02042b00`, `020161fc` `data_02042fa0`); objdiff 100%,
+  `t10 --check arm9` and `ninja sha1` pass.
