@@ -13,17 +13,17 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 | Metric | Matched | Total | Progress |
 |---|---:|---:|---|
-| Code | 384,104 B | 1,841,700 B | 20.86% `█████░░░░░░░░░░░░░░░░░░░` |
-| Functions | 2,362 | 3,806 | 62.06% `███████████████░░░░░░░░░` |
-| Fuzzy match | 20.86% | n/a | `█████░░░░░░░░░░░░░░░░░░░` |
+| Code | 384,372 B | 1,841,700 B | 20.87% `█████░░░░░░░░░░░░░░░░░░░` |
+| Functions | 2,363 | 3,806 | 62.09% `███████████████░░░░░░░░░` |
+| Fuzzy match | 20.87% | n/a | `█████░░░░░░░░░░░░░░░░░░░` |
 | Data | 630,724 B | 801,936 B | 78.65% `███████████████████░░░░░` |
-| Complete units | 4,651 | 5,335 | 87.18% `█████████████████████░░░` |
+| Complete units | 4,652 | 5,336 | 87.18% `█████████████████████░░░` |
 
 ## By module
 
 | Module | Code | Functions | Fuzzy | Data | Complete units |
 |---|---:|---:|---:|---:|---:|
-| ARM9 main | 47.94% (107,680 / 224,616 B) | 1,199 / 1,377 (87.1%) | 47.94% | 13.20% (9,224 / 69,856 B) | 1,330 / 1,462 |
+| ARM9 main | 48.06% (107,948 / 224,616 B) | 1,200 / 1,377 (87.1%) | 48.06% | 13.20% (9,224 / 69,856 B) | 1,331 / 1,463 |
 | OV002 | 20.53% (146,904 / 715,724 B) | 672 / 1,360 (49.4%) | 20.53% | 61.19% (20,904 / 34,164 B) | 1,228 / 1,522 |
 | OV003 | 11.54% (67,728 / 586,712 B) | 207 / 547 (37.8%) | 11.54% | 82.87% (53,572 / 64,648 B) | 714 / 827 |
 | OV004 | 13.07% (11,712 / 89,584 B) | 93 / 170 (54.7%) | 13.07% | 86.66% (23,748 / 27,404 B) | 706 / 760 |
@@ -36,6 +36,6 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 ## Against the whole ROM
 
-2,362 of 3,806 functions (62.06%) and 384,104 of 1,841,700 code bytes (20.86%) are matching C; the rest are still delinked assembly.
+2,363 of 3,806 functions (62.09%) and 384,372 of 1,841,700 code bytes (20.87%) are matching C; the rest are still delinked assembly.
 
 630,724 bytes of `.data` are matching C definitions; the rest of the data sections are still raw bytes in the delinked image.

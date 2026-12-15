@@ -8544,3 +8544,15 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `func_ov002_020766c4`, `0205832c` `func_ov002_0204f70c`, `02058378`
   `data_ov002_02102070`); objdiff 100%, `t10 --check ov002` and `ninja sha1`
   pass.
+
+## arm9 0x02013278 match (2026-12-15)
+
+- Matched `func_02013278` (268 B). Making `i` signed changed `blo` to
+  retail's `blt` and left one real slot. Writing the zero store as
+  `((u32 *)(p + 0xe0))[i] = 0;` made b56 emit retail's
+  `add r0, r0, r6, lsl #2` and keep the separate `r5` offset accumulator for
+  the later `func_02026b88` destination. The compiled `.o` relocation symbols
+  match `relocs.txt` (`0201328c` `func_0200fd40`, `020132a0`/`02013318`
+  `func_02026b88`, `020132a8` `func_02014670`, `02013300`/`02013348`
+  `func_02014d34`, `02013380` `data_02042a68`); objdiff 100%,
+  `t10 --check arm9` and `ninja sha1` pass.
