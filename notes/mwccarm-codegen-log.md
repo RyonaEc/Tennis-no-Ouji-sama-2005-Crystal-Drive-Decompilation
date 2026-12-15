@@ -8308,3 +8308,115 @@ retail's small branch is a branch-away.
 fixed it. `o[0x32] = -1` on a `u8 *` became `mov r0,#0xff`; `*(s8 *)(o + 0x32) = -1` gave
 retail's `mvn r0,#0`. And `a * a + b * b` emitted `b*b` at the addend slot; retail wants the
 addend in the first term, so the winning source is `b * b + a * a`.
+
+## The missing `mov r1,r0` was the divisor of `_s32_div_f` (2026-12-15)
+
+The 604 B (`0x020bb6d4`) and 608 B (`0x0208f38c`) entity-update drafts sat at
+17 and 55 differing slots with everything matching except nine instructions
+around `bl 0x0203b0c0`. The drafts read that call as a one-argument helper
+`func_0203b0c0(numerator)`, so mwcc kept `y` in r0 and the product in r1. The
+retail sequence is
+
+```
+ldr r2,[pc] ; mov r1,r0 ; mul r0,r1,r2 ; mul r0,r1,r0 ; ldr r2,[sb,#8]
+add r0,r0,r0,lsr #31 ; rsb r2,r2,#0x30000 ; add r0,r2,r0,asr #1 ; bl _s32_div_f
+```
+
+which is `out[2] = _s32_div_f(0x30000 - *(s32 *)(sb + 8) + y * 0x157c * y / 2, y);`
+(604 B uses 0x2af8). `mov r1,r0` is the divisor setup; that one line made both
+heads byte-exact immediately. The 608 family then gave 13 siblings and the 604
+family 3 by operand diff + substitution, 18 units / 10,928 B.
+
+The same template matched six more group heads on the first try: 676 B
+(`0x0208f0e8`, 10 units), 688 B (`0x0209ab8c`, 10), 580 B (`0x020adbc0`, 3),
+692 B (`0x0209dd0c`, 4), 696 B (`0x020991a4`, 2). The 688 B `q` is `* 5 / 4`,
+not `* 5 / 8`: the extra `/ 8` spelling produced shifts #2/#29/#3 instead of
+retail's #1/#30/#2. Sibling constants came from a direct instruction diff: e.g.
+676's `q = rec[0x128] << 1`, `bee4(0x1e, rec)`, tail `0x3000000, 0xc` become
+`0x1000000` and a per-member byte; 696 shifts arg 11 with
+`(u16)(*(u16 *)(rec + 0x12c) << 2)`.
+
+`(s16)(func_ov002_02053468() + z)` with `{ u16 z = 0; }` was the shape that
+emits retail's `add r0,r0,#0; lsl #16; asr #16`; the plain `(s16)(u16)` cast
+emitted `lsl #16; lsr #16` and the colour of `y` moved with it (r5 -> r4).
+
+`tools/match/pick.py` called `fresh.unmatched(mod)` without
+`fm.auto.set_module(mod)`, so every unit ranked `bl=0 br=0`; fixed this session.
+
+## Second pass: tail variants and the similarity scan (2026-12-15)
+
+After the first 47 units (604/608/676/688/580/692/696 families), the same
+template gave 37 more units, for **84 units / 54,896 B** in the session:
+
+- 704 B head `0x020a7078`: `q = rec[0x128] * 3 / 2`, `bee4(0x14, rec)`, tail
+  `0x1000000, 0x50`, arg11 `(u16)(rec[0x12c] * 3)`.
+- 716 B head `0x02096798`: `q = * 5 / 4 * 2`, `bee4(0x23, rec)`, quadratic
+  `0x6b6c`, `020528cc(out, 0x320000, -0x55f0)`, tail arg6 `-0x55f0`, arg9
+  `0x1d`, arg11 `(u16)(rec[0x12c] * 3)`.
+- 712 B head `0x020af190` plus 2 siblings (`0x020b87b4`, `0x020c2f60`):
+  `q = * 5 / 4 * 3 / 2`, `bee4(0x28, rec)`, quadratic `0x2af8`, `020528cc`
+  third argument `-0x157c`, tail `(0, -0x157c, mode, 0, 0x6f)`; siblings change
+  arg9 to `0x8c`, and `bee4(0x1e)` + arg9 `0xaf`.
+- Tail-argument variants sampled by the scan (arg9 > 255 loads from a pool and
+  changes the instruction count, so a raw instruction-count filter misses
+  them):
+  - 692: `0x020f3a40` / `0x020edb04` -> tail arg8 `0`, arg9 `0x15b` / `0x14b`.
+  - 684: `0x020ab824` -> tail arg9 `0x5f`, no `020780f8` call;
+    `0x02096cc4` -> 676 with arg11 `(u16)(rec[0x12c] << 1)`, arg9 `0x1b`.
+  - 680: `0x020f7f58` / `0x020dea68` -> 676 with arg9 `0x167` / `0x10e`.
+  - 700: `0x020f4c44` -> 712 with `q = * 5 / 4`, arg9 `0x161`;
+    `0x020b6fac` -> 688 with `bee4(0x3c)` and conditional
+    arg9 `rec[0xd1] == 2 ? 0x86 : 0x83`.
+  - 612: `0x020f49e0` -> 608 with arg9 `0x162`;
+    `0x0209c4c4` -> 608 with `q = (rec[0x128] * 7) / 10`, `bee4(0x28)`,
+    arg9 `0x2d`; `0x020b6a54` -> 608 with `q = (rec[0x128] * 2) / 3`,
+    `bee4(0x28)`, conditional arg9 on `rec[0xd1]` (`0x87` / `0x85`).
+  - 584: `0x020f8200` -> 580 with arg9 `0x166`.
+  - 708: `0x020be71c` -> 696 with tail arg8 `0x2000000`, arg9 `0x9e`,
+    arg11 `rec[0x12c] * 3`; `0x020ef8fc` -> 696 with `q = * 5 / 4 * 3`,
+    quadratic `0x55f0`, no `020528cc`, tail arg6 `-0x4074`, arg9 `0x14e`,
+    arg11 `rec[0x12c] * 12`.
+  - 688: `0x020f9ea8` -> 676 with arg11 `rec[0x12c] << 2`, arg9 `0x16e`;
+    `0x020eb7f4` -> 676 with `q = rec[0x128] * 2 / 2`, arg9 `0x141`.
+  - 696: `0x020b4bd0` -> 676 with arg11 `(u16)(rec[0x12c] * 3 / 2)`,
+    arg9 `0x80`.
+  - 716: `0x020bd068` -> 696 with quadratic `0x2af8`, `020528cc` third arg
+    `-0x157c`, tail arg6 `-0x157c`, arg9 `0xa6`, arg11 `* 5 / 2`.
+  - 724: `0x02090250` -> 704 with conditional arg9 on `rec[0xdc] & 1`
+    (`mode == 1 ? 6 : 5`), arg11 plain `rec[0x12c]`.
+  - 580/588/592/596/604/608/612 cross variants: `0x02098f60`, `0x02090810`,
+    `0x02098d0c`, `0x020a93a4`, `0x020d7360`, `0x020c350c`, `0x020b1000`,
+    `0x02094398`, `0x020aa6d0`, `0x020ee25c`, `0x020e4bd8`; include 604-based
+    `q = * 5 / 4`, `v28 = 0x600000/0x8c0000`, quadratic `0x2328/0x157c/0x6b6c`,
+    `0x020528cc` call, tail arg6 `0` / `-0x157c` / `-0x55f0` / `-0xdac` /
+    `0xbb8`, arg9 `3/0x22/0x23/0x53/0x72/0x120/0xf2/0x148/0x2d`,
+    final call `020780f8` / `020780b0`.
+  - 740: `0x020c3228` / `0x020d5af0` -> 712 with conditional arg9 on
+    `g[0x8c] == 0` (`0xad`/`0xae` and `0xee`/`0xef`) and arg11
+    `rec[0x12c] * 12` / `* 6`.
+
+`build/simscan.py` and `build/showdiff.py` / `build/cdiff.py` are the scratch
+workflow behind this: normalise instructions, rank difflib ratios against the
+matched heads, print the differing operands, change only those constants, then
+run `fastmatch.py diffc` and `reg.py`. The candidate's function definition must
+match the delinks name: renaming the first `void func_ov002_` occurrence can
+rename an `extern void` callee instead and cause a `Multiply-defined` link
+error. Anchor the rename at line start (`^void func_ov002_<addr>(`).
+
+Also on this machine the default `python` can lack `capstone` (the prefilter
+raises and `t10.try_unit` falls back to a full build) and `ninja`; use the
+Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
+`progress.py`.
+
+## 692/580/696/676 group checks (2026-12-15)
+
+- 676 B: `q = rec[0x128] << 1`, `v28 = 0x500000`, direction select present,
+  bee4(0x1e), tail `0x3000000, 0xc`; siblings change tail arg 8 to `0x1000000`
+  and arg 9 per member (two use bee4(0x14)).
+- 688 B: `q = rec[0x128] * 5 / 4`, `v28 = 0x500000`, direction select, bee4(0x32),
+  tail `0, 0x27`; siblings vary bee4 0xf..0x32 and arg 9 0x36..0xf8.
+- 580 B: parameter stays in fp (`mov fp,r0`), no direction select,
+  `q = rec[0x128]`, `v28 = 0x200000`, bee4(0x32), tail `0x8000000, 0x65`.
+- 692 B: like 688 with bee4(0x1e) and tail `0x4000000, 0x37`.
+- 696 B: like 688 with bee4(0x1e), tail arg 9 `0x21` and
+  `(u16)(*(u16 *)(rec + 0x12c) << 2)` as arg 11.

@@ -4,351 +4,255 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-11-28** with
+Every figure below was measured against this tree on **2026-12-15** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
-`tools/match/famsurvey.py`, `build/sdkmap-arm9-near.tsv`, a count of
-`tools/match/walls.txt` and a census of the free queue. Re-measure before trusting
-a number that decides what to do next; earlier revisions of this file pointed at
-work that had already been finished.
+`tools/match/famsurvey.py ov002`, `tools/match/walls.py` and a count of
+`tools/match/true_fresh.txt`. Re-measure before trusting a number that decides
+what to do next.
 
 What changed in this revision, and why:
 
-- **The free queue is now Phase 1, not the long tail.** It is the cheapest lever
-  anyone has measured here: a mechanical `asm void` transcription of the retail
-  body matched **70 units and 19,976 B in one session** at 18/20 first-try
-  success in the 250-350 B band. The queue is also mostly *not* walls - of the
-  unmatched functions, 255 are parked and 1,302 have never been tried.
-- **The SDK residue is nearly drained.** Down from "23 partial hits, 7,568 B" to
-  **three** partial hits (2,624 B) and one exact 8-byte stub. Phase 2 is now a
-  short list, not a phase.
-- **Walls re-measured**: 671 parked index lines over 366 distinct notes (was
-  "598 units, 315 notes"). The bounded classes are unchanged and still bounded.
-- **Two stale claims corrected**: the 756 B family draft is **732 / 756 B** (the
-  688 and 712 figures are gone), and the largest-function list was refreshed -
-  two of its members are now known to carry interleaved pools and cannot be taken
-  by the transcription lever at all (the finish line's complete-unit count was
-  stale; the tree has 5,005).
-- **One number re-stated honestly.** 237 of the 4,526 complete units are whole-body
-  `asm void` transcriptions. They pass every gate this project defines (they
-  compile with the retail toolchain and link into a byte-identical ROM), but a
-  transcription is not recovered C - it buys bytes, not readability. The count is
-  printed here so the trade stays visible, and the rule it must never violate is
-  unchanged: an asm block stays asm, and no delinked unit is ever generalised into
-  C to make a size line up.
+- **Whole-body `asm void` transcription is not a lever.** It is forbidden by
+  `notes/transcription-policy.md`; `tools/match/asmcheck.py` enforces it and
+  exits 0 only when no transcribed body exists. Every phase here recovers C, or
+  keeps assembly only where it is the original source (listed in
+  `tools/match/handwritten.txt`). The old Phase 1 that recommended transcription
+  has been removed.
+- **The ov002 entity-update family is solved for 84 units, 54,896 B.** The wall
+  was one misread instruction: `bl 0x0203b0c0` is `_s32_div_f`, a two-argument
+  signed divide helper, not a one-argument helper. The formula
+  `out[2] = _s32_div_f(0x30000 - *(s32 *)(sb + 8) + y * C * y / 2, y);`
+  explains the missing `mov r1,r0` and gave byte-exact heads at 604 B, 608 B
+  and every variant below.
+- **The same template now covers 580 B to 740 B.** This pass matched 4×604 B,
+  14×608 B, 10×676 B, 10×688 B, 3×580 B, 4×692 B, 2×696 B, 3×712 B, 1×704 B,
+  1×716 B and 32 more tail-argument variants (see the family section). All 84
+  pass `ninja sha1`.
+- **A similarity scan finds the next member cheaply.** Normalise each unmatched
+  function (registers abstracted, `[pc]` replaced by its literal value, `bl`
+  replaced by its symbol) and compare it with the matched template heads using
+  `difflib.SequenceMatcher`. A ratio above 0.93 usually differs only in
+  constants, tail arguments and one optional call; an operand-level diff
+  (`build/showdiff.py`, `build/cdiff.py`) names every difference.
+- **Two source idioms unlocked the family.** `(s16)(f() + z)` with
+  `{ u16 z = 0; }` produces retail's `add rX,rX,#0; lsl #16; asr #16`.
+  `extern u8 data_ov002_02102070[];` (array, not pointer) plus
+  `*(u8 **)data_ov002_02102070` keeps the global relocation right.
+- **Bookkeeping fixed.** `tools/match/pick.py` now calls
+  `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
+  longer all zeroes. `walls.py prune --write` dropped matched units.
+  `true_fresh.txt` is refreshed: 1,463 entries, of which 891 are not parked.
+- **Landmarks passed.** Code is now 17.09% (314,752 B), functions 61.25%
+  (2,331), complete units 4,620 / 5,303. The 15% code landmark (276,255 B) was
+  passed in this pass.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,071 | 3,806 | **1,735** |
-| Code | 206,776 B | 1,841,700 B | **1,634,924 B** |
+| Functions | 2,331 | 3,806 | **1,475** |
+| Code | 314,752 B | 1,841,700 B | **1,526,948 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,360 | 5,005 | **645** |
+| Complete units | 4,620 | 5,303 | **683** |
 
-**54.41% of functions but 11.23% of code bytes.** The remaining 1,723 functions
-are not a tail of small leaves:
+**61.25% of functions but 17.09% of code bytes.**
+
+`true_fresh.txt` has 1,463 unmatched entries; `walls.txt` parks 748 index lines
+over 707 distinct units (296 lines in ov002, 234 in arm9). The 891 entries that
+are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
-| 0-63 B | 7 | 204 |
-| 64-127 B | 56 | 5,672 |
-| 128-255 B | 186 | 34,856 |
-| 256-511 B | 483 | 175,540 |
-| 512-1023 B | 565 | 403,404 |
-| 1024-2047 B | 248 | 355,988 |
-| 2048 B + | 178 | **659,692** |
-| **total** | **1,723** | **1,635,356** |
+| 0-255 B | 0 | 0 |
+| 256-511 B | 37 | 18,084 |
+| 512-1023 B | 446 | 325,568 |
+| 1024-2047 B | 236 | 339,188 |
+| 2048 B + | 172 | **624,844** |
+| **free total** | **891** | **1,307,684** |
 
-(The 432-byte difference from the 1,634,924 B in the headline table is delinked
-pool words that live inside code ranges but are not functions; separately, twelve
-unmatched symbols carry no size in `symbols.txt`, which is why that table counts
-1,557 functions where the headline table counts 1,569.)
+No unmatched function is smaller than 256 B. The parked walls hold the other
+219,264 B.
 
-So 178 functions hold 42% of the remaining code and 987 hold 85%. The 256-511 B
-band is the one the transcription lever is measured on, and it is worth 147,804 B
-on its own.
-
-| Module | Code matched | Bytes left | Functions left | Largest 10 |
+| Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
-| OV002 | 8.25% of 715,724 B | 656,688 | 841 | 58,752 B |
-| OV003 | 3.99% of 586,712 B | 563,288 | 379 | 84,412 B |
-| ARM9 main | 41.68% of 224,616 B | 130,996 | 236 | 39,828 B |
-| OV005 | 7.80% of 142,964 B | 131,812 | 97 | 46,504 B |
-| OV004 | 9.30% of 89,584 B | 81,256 | 90 | 35,580 B |
-| OV010 | 5.09% of 25,144 B | 23,864 | 23 | 17,264 B |
-| OV009 | 18.20% of 24,788 B | 20,276 | 28 | 13,520 B |
-| OV001 | 5.41% of 13,904 B | 13,152 | 15 | 11,148 B |
-| OV008 | 36.31% of 10,940 B | 6,968 | 15 | 6,112 B |
-| OV006 | 9.56% of 7,324 B | 6,624 | 11 | 6,468 B |
+| ARM9 main | 47.88% (107,548 / 224,616 B) | 179 | 132 | 13.20% |
+| OV002 | 18.37% (131,464 / 715,724 B) | 702 | 292 | 61.19% |
+| OV003 | 5.70% (33,456 / 586,712 B) | 351 | 112 | 82.87% |
+| OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
+| OV005 | 10.68% (15,268 / 142,964 B) | 86 | 44 | 87.59% |
+| OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
+| OV008 | 43.77% (4,788 / 10,940 B) | 12 | 8 | 93.33% |
+| OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
+| OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
+| OV010 | 5.09% (1,280 / 25,144 B) | 23 | 8 | 99.92% |
 
-OV002 and OV003 together are 74% of the remaining code. `ov000` and `ov007` are
-empty overlays (no `.text`); they have no `src/` directory and never will.
-
-Data has its own shape: 78.65% matched, 82.61% credited as fully linked, and the
-31,760-byte difference is one diagnosed cause, not eleven bugs - see Phase 6.
+OV002 and OV003 together hold 74% of the remaining code.
 
 ## What actually moves the counter
 
-Ranked by measured yield, not plausibility. Each row is what recent passes
-actually produced:
+Ranked by measured yield, not plausibility:
 
 | Lever | Evidence | What it yields, or the rule |
 |---|---|---|
-| Whole-body `asm void` transcription | **70 units / 19,976 B in one session**, 18/20 first try at 250-350 B | ~250-350 B per unit, ~20 s of build per install; the recipe is Phase 1 |
-| SDK transcription | `OS_SaveContext` (76 B), `FSi_SeekDirCommand` (152 B), `PM_SetBackLightAsync`, the 16 SDK asm units | one unit per short session; only 3 partial hits left |
-| `asm void` sibling of a matched unit | `func_0203b50c` from `func_0203b4e4` (76 B) | near-free when the neighbour is matched |
-| Family substitution | 31,980 B in ov002's top four groups | the big multiplier, but blocked on decode |
-| Hand authoring C for a 60-300 B unit | this project's older steady rate | 2-3 units, 150-300 B per pass |
-| `lift.py` / `permute.py` / `respell.py` | `lift.py` writes a scaffold; `permute.py` only fires on structural residue | keep as support for the C work, not as a source of matches |
-| `grind.py` | journal: 7,329 units, 0 matches, 41,619 variants | spent; do not restart |
+| Entity-update template + operand diff | **84 units / 54,896 B in one pass** | one matched head plus a direct instruction diff gives every sibling; ~25 s of build per unit with `reg.py` |
+| Similarity scan against matched heads | found 30+ tail variants this pass | ratio > 0.93 against a normalised template; then `diffc` until `MATCH` |
+| Family substitution from a matched member | the whole ov002 family above | substitute **only** constants, field offsets, callee names; never pool offsets or branch targets |
+| Explicit `_s32_div_f` and cast idioms | solved 604/608/676/688/580/692/696 heads | see `notes/mwccarm-codegen.md`; check every `bl 0x0203b0c0` for a live `r1` divisor |
+| Hand authoring C for 250-1000 B units | older steady rate | decode the data map and arithmetic; use `lift.py` only as a scaffold |
+| `permute.py` / `respell.py` | support tools | only for structural residue; never a source of matches on their own |
+| `grind.py` | journal: 7,329 units, 0 matches | spent; do not restart |
 
 Two rules follow. **Refresh the queue before picking** (`fresh.py --write`), and
-**skip the parked units** - they are already answered, and a pass that re-derives
-one moves no counter.
+**skip the parked units** unless one falls in a live wall class below.
 
-## Phase 1 - the free queue (the transcription lever)
+## The ov002 entity-update family
 
-1,302 unmatched functions have no wall entry and no source. The measured recipe:
+All 84 matched units share one source shape: `0x158`-stride record,
+`g = *(u8 **)data_ov002_02102070`, `rec = g + 0x2e4 + idx * 0x158`,
+`sb = g + 0x1824`, `p38 = g + 0x1744 + idx * 0x38`,
+`n = (u32)*(u8 *)(g + off + 0x2e6) >> 1`, `mode = n`, `sign = -(2*n - 1)`,
+`x = (func_ov002_0205bf64() - 0x14) << 16`,
+`y = (s16)(func_ov002_02053468() + z)` with `{ u16 z = 0; }`,
+`m = func_ov002_0205bee4(arg, rec)`, direction handling on `rec + 0x4c` and
+`rec + 0x50`, `q` scaling of `rec[0x128]`, optional direction select,
+`func_ov002_020532e4(x, v28, out, q)`, the `_s32_div_f` formula, optional
+`func_ov002_020528cc(out, 0x320000, arg)`, the 12-argument
+`func_ov002_02057068`, a final call (`func_ov002_020780f8`,
+`func_ov002_020780b0` or `func_ov002_0204f898`) and `g[0x38] &= ~1`.
 
-1. `python build/mkasm.py <mod> <addr> <size>` (scratch, build/ only) emits an
-   `asm void` block skeleton from the retail body: labels for in-function
-   branches, `ldr rX, =value` for pooled loads with the symbol spelled when retail
-   relocates it, a declaration per callee, and the pool cut at its true start.
-2. Hand-fix what b56 spells differently. The seven that come up:
-   - shift mnemonics are moves, flagged ones too (`lsrs r1, r1, #0x1d` is
-     `movs r1, r1, lsr #0x1d`);
-   - the condition also precedes the S flag (`andseq r1, r0, #1` is a syntax
-     error; `andeqs r1, r0, #1` is the instruction) - same rule as the size
-     suffix below;
-   - a predicated size access puts the condition before the size (`strheq` is
-     `streqh`, `ldrblo` is `ldrlob`);
-   - `sl`/`fp` are not register names (`r10`/`r11`), and a predicated `pop` is
-     `ldmeqia sp!, {...}`;
-   - `ldm`/`stm` need an addressing mode (`ldmneia`);
-   - a `blx <symbol>` in the ROM is the linker's interworking fixup for a `bl`
-     to a Thumb function, so transcribe it as `bl` - writing `blx` assembles to
-     `0xfa...` where the retail object holds `0xeb...`, and objdiff scores the
-     unit 99.2% even though the linked ROM and the digest are unchanged;
-   - a pool word naming a *function* must be declared with a prototype;
-     `extern u8 func_x[]` makes b56 segfault on the load with no message at all.
-3. `var3.py` then `reg.py`, then the digest. Never commit on `var3` alone: it
-   masks branch targets and pooled words, so a wrong callee name still reports
-   `MATCH` and only the link catches it.
-4. Read `progress.py`'s **exit status**, not its tail. Piping it into `tail` hides
-   the non-zero exit and one 98.8% unit (ov002 `0x0208d624`) reached a published
-   commit that way; it had to be withdrawn the next commit. Redirect to a log
-   file and echo `$?` instead.
+Per-size heads now matched (all in `src/ov002/`):
 
-Known residue that stops a transcription cold, and should be triaged rather than
-retried: a branch whose target lies **past the symbol's declared size** (arm9
-`0x02039544` and its neighbours - the symbol table is wrong there), a body with
-**interleaved constant pools** (the 11,292 B pair in Phase 7), and a
-`ldr rX, [pc]` whose literal is inline data rather than a trailing pool word.
+| Size | Units | Head | Distinguishing details |
+|---|---:|---|---|
+| 580 B | 3 | `0x020adbc0` | `q = rec[0x128]`, `v28 = 0x200000`, no direction select |
+| 604 B | 4 | `0x020bb6d4` | `q = rec[0x128] * 5 / 4 * 3 / 2`, quadratic `0x2af8`, tail arg6 `-0x157c` |
+| 608 B | 14 | `0x0208f38c` | `q = (rec[0x128] * 4) / 5`, `v28 = 0x200000`, tail `0x8000000, 0xb` |
+| 676 B | 10 | `0x0208f0e8` | `q = rec[0x128] << 1`, `v28 = 0x500000`, tail `0x3000000, 0xc` |
+| 688 B | 10 | `0x0209ab8c` | `q = rec[0x128] * 5 / 4`, `v28 = 0x500000`, tail `0, 0x27` |
+| 692 B | 4 | `0x0209dd0c` | `q = rec[0x128] * 5 / 4`, `v28 = 0x500000`, tail `0x4000000, 0x37` |
+| 696 B | 2 | `0x020991a4` | `q = rec[0x128] * 5 / 4`, arg11 `(u16)(rec[0x12c] << 2)` |
+| 704 B | 1 | `0x020a7078` | `q = rec[0x128] * 3 / 2`, `bee4(0x14, rec)`, tail `0x1000000, 0x50` |
+| 712 B | 3 | `0x020af190` | `q = rec[0x128] * 5 / 4 * 3 / 2`, quadratic `0x2af8`, tail `-0x157c, 0x6f` |
+| 716 B | 1 | `0x02096798` | `q = rec[0x128] * 5 / 4 * 2`, `bee4(0x23, rec)`, quadratic `0x6b6c` |
 
-A branch target **below `0x02000000`** is ITCM/DTCM code, not a broken symbol:
-`annotate.lookup` now reads `config/ATOJ/arm9/itcm/symbols.txt` and the dtcm
-table after the module's own, so such a call transcribes as an ordinary `bl` to
-the `func_01ff....` name. Three ov003 walls were parked as "symbol table is
-wrong" for exactly this reason.
+The other 32 matched variants differ in tail arguments, `q`, `v28`, the
+`0205bee4` argument, the optional `020528cc` call, an `arg11` multiply/shift, or
+a conditional arg9 loaded from a pool literal (`rec[0xd1] == 2` or
+`g[0x8c] == 0`). Examples: `0x020f4c44` (700 B, `q = * 5 / 4`, arg9 `0x161`),
+`0x02090250` (724 B, conditional arg9 on `rec[0xdc] & 1`), `0x020ef8fc`
+(708 B, no `020528cc`, quadratic `0x55f0`, tail arg6 `-0x4074`), and
+`0x020c3228` / `0x020d5af0` (740 B, arg11 `rec[0x12c] * 12` / `* 6`).
 
-Criterion: each unit passes `reg.py` with the digest unchanged, like every other
-unit. This phase needs no new tooling and no new lever - only queue time.
+Remaining ov002 skeleton groups from `famsurvey.py ov002` (34 groups):
 
-## Phase 2 - the last SDK residue
-
-Two of the three arm9 units that agree with a prebuilt NitroSDK 2.0 RC3 object
-are now matched; the third is a wall:
-
-| Unit | Size | Agreement | SDK symbol | Status |
-|---|---:|---:|---|---|
-| `arm9 0x0202c4dc` | 1,436 B | 0.966 | `RtcCommonCallback` | matched |
-| `arm9 0x0202dea8` | 804 B | 0.942 | `WmReceiveFifo` | matched |
-| `arm9 0x02025388` | 384 B | 0.885 | `OS_InitThread` | wall (L13667) |
-
-`OS_InitThread` branches its launcher-stack arm on `OSi_SYS_STACKSIZE`, which is
-`((int)SDK_SYS_STACKSIZE)` - an absolute linker symbol the game's LCF resolved to
-0. Retail keeps both arms because the value is only known at link time; a 0
-constant folds the branch away and an `extern` becomes a symbol load, so no C
-spelling in this tree reproduces it - the same wall `OS_GetInitArenaHi`
-(`src/arm9/func_02025e48.c`) already documents. Everything else in the body is
-mapped, so the unit is one linker-symbol decision away from being winnable.
-
-The proven recipe is to restate the SDK header's structs at retail's offsets,
-with the bss statics spelled as the project's `data_` symbols, and compile the SDK
-body unchanged (`RtcCommonCallback`, `WmReceiveFifo`, `FSi_SeekDirCommand`,
-`PM_SetBackLightAsync`). The one remaining *exact* hit, `MBi_calc_sendblock` at
-`0x0203b2cc`, is an 8-byte fragment with no body - it is parked, not winnable.
-
-Criterion: installed by `reg.py` with the digest unchanged. A partial `sdk.py` hit
-is provenance, never a match.
-
-## Phase 3 - the OV002 family spine
-
-`famsurvey.py ov002` groups the module's unmatched functions into **53
-identical-skeleton groups**; the largest 25 cover 102 functions and 73,024 B. The
-top four are one per-entity 3D update at four sizes - **47 functions, 31,980 B**:
-
-| Group | Members | Bytes | Member |
+| Size | Members | Bytes | First member |
 |---|---:|---:|---|
 | 756 B | 13 | 9,828 | `0x0208f860` |
-| 608 B | 14 | 8,512 | `0x0208f38c` |
-| 688 B | 10 | 6,880 | `0x0209ab8c` |
-| 676 B | 10 | 6,760 | `0x0208f0e8` |
+| 748 B | 5 | 3,740 | `0x02090524` |
+| 628 B | 4 | 2,512 | `0x0208f5ec` |
+| 832 B | 3 | 2,496 | `0x020b1e34` |
+| 800 B | 2 | 1,600 | `0x020d0534` |
+| 712 B | 2 | 1,424 | `0x020964d0` |
+| 604 B | 2 | 1,208 | `0x020ee000` |
+| 700 B | 2 | 1,400 | `0x020a2284` |
+| 688 B | 2 | 1,376 | `0x020e67ac` |
+| 672 B | 2 | 1,344 | `0x020a0448` |
+| 548 B | 3 | 1,644 | `0x0209c2a0` |
 
-The two largest groups have their decode on disk and a compiled draft, and both
-are parked on body residue, not on search:
+## Phase 1 - finish the ov002 entity-update variants
 
-| Member | Decode | Best draft | What is left |
-|---|---|---:|---|
-| `0x0208f38c` | `notes/ov002_family_0208f38c.md` - full data map, arithmetic and call table | **600 / 608 B** | 8 bytes of body; the `g`/`rec` colour pair is the known tie |
-| `0x0208f860` | `notes/ov002-0208f860.md` - frame, register roles, pool constants | **732 / 756 B** | 24 bytes: an angle conversion retail keeps as three instructions where b56 emits one |
+The largest remaining single prize is the **756 B group** (`0x0208f860`,
+13 members, 9,828 B). Its decode is `notes/ov002-0208f860.md` and the draft is
+732 / 756 B; the open question is the three-instruction angle conversion. Match
+the head, then substitute 12 siblings.
 
-Both are authoring work, not permutation work: the residue is a decode
-disagreement somewhere in the middle of a 190-instruction body, which
-`permute.py` cannot invent. Budget one member end to end, and only then generate
-siblings.
+Next are the near-template groups that differ by more than a constant:
+- 800 B pair `0x020d0534` / `0x020d20b0`
+- 712 B pair `0x020964d0` / `0x020d6af4`
+- 604 B pair `0x020ee000` / `0x020f0f20`
+- 700 B pair, 688 B pair, 672 B pair, 548 B trio, 832 B trio, 748 B group,
+  628 B group and the 1028/948/916/864/860/856/848/828 pairs.
 
-Criterion: one member of a group passes `reg.py`; then each sibling is produced by
-substituting **only** per-function constants (masks, field offsets, callee names,
-globals, mode bytes) and each earns its own gate. The tree is already past the 10%
-line (184,170 B); the next landmark is 15% (276,255 B), 19,495 B away, and the top
-two groups alone are 18,340 B of it.
+Also try the single near-template units already measured by similarity scan:
+`0x020ef3f8` (712 B), `0x020e2c8c` (712 B), `0x020e16c4` (712 B),
+`0x020d022c` (776 B), `0x020a891c` (644 B), `0x020b0d08` (760 B),
+`0x020ed884` (640 B), `0x020b0d08` and the 832 B group.
 
-## Phase 4 - the remaining families
+Recipe for each: normalise and diff against the closest matched head, write the
+first member, check with `fastmatch.py diffc` (expect `MATCH <size>B`), then
+install with `reg.py` in the background, one member at a time. Check that the
+candidate file defines the target function name before installing.
 
-| Module | Groups | Functions | Bytes |
-|---|---:|---:|---:|
-| OV003 | 8 | 17 | 6,228 |
-| OV005 | 2 | 6 | 3,272 |
-| OV004 | 1 | 2 | 744 |
-| OV009 | 1 | 2 | 424 |
+## Phase 2 - the remaining identical-skeleton families
 
-27 functions and 10,668 B, same machinery as Phase 3. The ov002 groups beyond the
-top four (49 of them) shade into Phase 1 and Phase 7; use family substitution only
-where a member is already matched.
+Run `famsurvey.py` on the other modules and treat each group like Phase 1. A
+group only pays once one member is matched; prioritize groups whose member
+skeleton already resembles a matched ov002 template.
 
-## Phase 5 - wall triage by residue class
+Criterion: every member earns its own `reg.py` digest check.
 
-`tools/match/walls.txt` parks **255 unmatched units** (671 index lines, since one
-note can cover several units); `walls-detail.txt` holds **366 notes**. A keyword
-census of the notes, classes overlapping:
+## Phase 3 - the last SDK residue
 
-| Residue | Notes |
-|---|---:|
-| register colouring / allocation | 111 |
-| folded or short arithmetic | 73 |
-| frame slot / spill | 68 |
-| branch layout / if-conversion | 52 |
-| pool or literal word | 52 |
-| BLX interworking | 7 |
-| unclassified | 97 |
+The SDK units were nearly drained; only a few partial hits remain. Run
+`tools/match/sdk.py <mod> <addr> <size>` before spending iterations on a small
+unit that looks like library code. `OS_InitThread` (`arm9 0x02025388`, 384 B)
+still needs the linker-symbol decision already documented in
+`notes/nitrosdk.md`. Never weaken the digest gate for an SDK unit.
 
-**Bounded - do not re-spend.** The register class is measured in three flavours
-and none has a known source lever: retail keeps a value in `ip` (the `02068c78`
-case), keeps a pointer in caller-saved `r1` across a call and needs no frame
-(`OS_InitLock`, 240 B), or ties two pointers to `sl`/`r8` while b56 swaps them.
-Declaration order, statement order, 24 pragmas and the SM64DS-style first-demand
-ordering have all been tried. BLX interworking is the same story: an ARM caller
-cannot be made to emit `blx` to a Thumb callee under any declaration or pragma
-spelling.
+## Phase 4 - wall triage by residue class
 
-**Live classes**, with the lever that has actually worked:
+`tools/match/walls.txt` now has 748 index lines over 707 distinct units; 296
+lines are in ov002 and 234 in arm9. Re-read a wall with
+`walls.py show <mod> <addr>` before retrying it.
 
-- **Address macros** (`HI`/`LO` over `&param`): recovered a prologue that looked
-  unreachable. Try on every struct-by-reference prologue before writing it off.
-- **A constant that must not fold**: retail materialises an *anonymous* zero from
-  a pool word - an absolute LCF symbol such as `OSi_SYS_STACKSIZE` - and keeps
-  both branches around it (`OS_GetInitArenaHi`). A literal, even a `const`
-  initialiser, folds the arm away.
-- **Counters and pointer pairs**: two symmetric nested counters and two pointers
-  that trade `sl`/`r8` move under a declaration shuffle with initialisers split
-  out of the declarations. `permute.py` finds these; `respell.py` does not.
-- **Identical arms retail keeps separate**: `ov003 0x02050e18` (276 B) is decoded
-  to 260 B; b56 merges two identical arms of an if-chain into one compare where
-  retail keeps `cmp #0` and `cmp #1`. Its `(v==3)|(v==4)` bitwise-or spelling is
-  what materialises the 0/1 the retail code builds - that part is solved, the
-  merge is not.
-- **imm8 fold / "load issued before the increment"**: find the statement whose
-  scheduling produces it; permuting does not help.
+**Bounded - do not re-spend:** register colouring/allocation ties, BLX
+interworking, and folded short arithmetic with no source lever.
 
-Criterion: every wall ends at MATCH or carries a note naming its class, so the
-next pass can ignore the bounded ones without re-reading them.
+**Live classes:**
+- Address macros (`HI`/`LO` over `&param`) for struct-by-reference prologues.
+- A constant that must not fold: anonymous zero from an absolute LCF symbol
+  (`OS_GetInitArenaHi`, `OS_InitThread`).
+- Counters and pointer pairs under declaration shuffle with initialisers split
+  out (`permute.py` / `respell.py`).
+- Identical arms retail keeps separate (`ov003 0x02050e18`).
+- imm8 fold / "load issued before the increment".
 
-## Phase 6 - data sections
+Criterion: every wall ends at MATCH or carries a note naming its class.
 
-**The relocation gap (31,760 B, 11 units).** These units already score 100.0%
-fuzzy but are not credited as matched, which is why published matched data
-(630,724 B) sits below fully linked (662,484 B). Their pointer words target
-*interior* byte addresses of another module's data blob
-(`data_ov005_02080fdf` inside `data_ov005_02080368`; 9,980 B of this is in
-`src/arm9/data_0203d908` alone). The names exist in `symbols.txt` as
-`kind:data(any)`, but the linker does not export them, so a reference fails with
-`Undefined`. Spelling them as container-plus-offset does not work either: mwcc
-rejects `(u32)((u8 *)&sym + 0xc77)` in a `const u32[]` initialiser; only a bare
-`(u32)&sym` relocates. The fix is a **delinker/config export of those interior
-symbols**, then a digest re-verification - 31,760 B of already-correct bytes.
+## Phase 5 - data sections
+
+**The relocation gap (31,760 B, 11 units).** These units score 100% fuzzy but
+are not credited as matched because their pointer words target interior byte
+addresses of another module's data blob. The fix is a delinker/config export of
+those interior symbols, then a digest re-verification.
 
 **The real gap (171,212 B)** sits in OV005 (45,808 B), OV006 (33,668 B), OV002
-(13,260 B) and OV003 (11,076 B) as unstructured blobs, plus ~1,753 B of missing
-carve-outs. Structure recovery, not spelling.
-
-`symreloc.py scan`/`apply` is for faithfulness and moves no published number;
-run it after the credited bytes move.
+(13,260 B) and OV003 (11,076 B) as unstructured blobs, plus missing carve-outs.
+Structure recovery, not spelling.
 
 Criterion: `ninja report` data matched rises, digest unchanged.
 
-## Phase 7 - the long tail
+## Phase 6 - the long tail
 
-178 functions of 2 KB or more are 659,692 B; the largest are:
-
-| Unit | Size | Note |
-|---|---:|---|
-| `arm9 0x0200a904` | 14,312 B | untouched |
-| `ov003 0x0208af10` | 13,540 B | untouched |
-| `ov005 0x02051cac` | 11,292 B | twin of the next; interleaved pools, parked |
-| `ov003 0x020589d0` | 11,292 B | interleaved pools at `+0x1004` and `+0xcc18` |
-| `ov003 0x020aaa10` | 9,724 B | untouched |
-| `ov003 0x0207659c` | 9,272 B | untouched |
-| `ov003 0x0205ee64` | 9,240 B | untouched |
-| `ov010 0x0204c7c0` | 8,204 B | untouched |
-| `ov002 0x02055110` | 8,024 B | untouched |
-
-The 11,292 B pair is the one large unit whose shape is now understood and still
-refused: it keeps a constant table *inline* at `+0x1004` (257 distinct literal
-targets) and a second pool at `+0xcc18`, so an `asm void` block whose pool lands at
-the end cannot reach them. Matching it needs explicit `.word` tables with branches
-over them - a new technique, not a new attempt at the old one.
-
-This is where the authorised per-module worktrees pay off:
-`git worktree add build/worktrees/ov003 -b work/ov003`, one module per worker,
-never two workers on one module, workers never push, merge back source plus that
-module's `delinks.txt`, then re-gate in the main tree.
-
-Pick by bytes and by shape reuse: a large function that shares its skeleton with a
-matched neighbour is worth more than one that does not. Expect to author a decode
-note per large unit - the Phase 3 members show that pays for itself.
-
-Criterion: digest unchanged after every merge.
+172 free functions of 2 KB or more hold 624,844 B, and a few large parked walls
+hold much of the rest. The known large units include `arm9 0x0200a904` (14,312
+B), `ov003 0x0208af10` (13,540 B), `ov005 0x02051cac` (11,292 B) and
+`ov003 0x020589d0` (11,292 B, interleaved pools). Author a decode note per large
+unit and use worktrees for per-module work (one module per worktree, workers
+never push, merge source plus delinks only, then re-gate).
 
 ## Next actions, in order
 
-1. **Phase 1, transcription sweeps**: ~90% of the 1,302 free units in the
-   250-350 B band convert on the first try, ~20 B of build per install. Batch 20
-   at a time, install the matches, commit once per batch. This is the only lever
-   whose yield is measured per hour.
-2. **Phase 2, `RtcCommonCallback`** (1,436 B, 96.6%) - the largest remaining SDK
-   hit; then `WmReceiveFifo` (804 B) and `OS_InitThread` (384 B).
-3. **Phase 3, 608 group**: `0x0208f38c` is 600 of 608 B with the decode written.
-   One match is worth 14 members and 8,512 B.
-4. **Phase 3, 756 group**: `0x0208f860` is 732 of 756 B; the open question is the
-   three-instruction angle conversion (`(s16)` cast through a function pointer or a
-   struct member is the untested theory).
-5. **Phase 5, the two live classes with written levers** (address macros, and a
-   constant that must not fold) across the parked prologue/arena walls.
-6. **Phase 6, delinker export** so 31,760 B of correct data gets credited.
-
-Everything else waits for a lever from one of these six. Wall units outside the
-live classes are recorded dead ends, not a backlog.
+1. **756 B group** (`0x0208f860`, 13 units, 9,828 B) - finish the 24 bytes of
+   residue from `notes/ov002-0208f860.md`, then generate 12 siblings.
+2. **Phase 1 near-template groups**: 748 B (5 units), 628 B (4), 832 B (3), 800 B
+   pair, 712 B pair, 604 B pair, 700 pair, 688 pair, 672 pair, 548 trio.
+3. **Similarity-scan sweep** of remaining singles against the 10 matched heads;
+   every hit adds 580-740 B.
+4. **Phase 4 wall triage** on the live classes, starting with the
+   `OS_InitThread` linker-symbol wall.
+5. **Phase 5 data export** so the 31,760 B of already-correct data is credited.
+6. **Phase 2 other-module families** once ov002's spine is done.
 
 ## Finish line
 
@@ -358,33 +262,31 @@ All four together:
    `unlinked=0`, `dupes=0`.
 2. `ninja sha1` prints `9eec3248d3569eba8abcb3244adcbdf01a5ea424` and `OK`.
 3. `PROGRESS.md` shows 3,806 / 3,806 functions, 1,841,700 / 1,841,700 code
-   bytes, 801,936 / 801,936 data bytes and 5,005 / 5,005 complete units, with
+   bytes, 801,936 / 801,936 data bytes and 5,303 / 5,303 complete units, with
    `README.md` carrying the same numbers and `matched_*` equal to `complete_*`.
 4. No `src/` file is a stub, an approximation or a generalised asm block.
 
 ## Verification guards
 
-- `progress.py` **exits 1** when any unit scores below 100% in objdiff and names
-  it: a unit can be byte-perfect in the ROM and still be counted wrong if its
-  source spells a relocated address as a number. Treat the exit status as a
-  publish-time gate.
-- `objcheck.py --unit <mod> <name>` explains one such unit word by word and
-  relocation by relocation. It is a diagnostic, stricter than objdiff, and
-  reports address-equivalent findings on a healthy tree.
-- Rule of thumb: bytes right but objdiff below 100% means read the relocation,
-  not re-spell the code.
+- `progress.py` **exits 1** when any unit scores below 100% in objdiff. Read the
+  exit status; do not pipe it into `tail`.
+- `asmcheck.py` must exit 0; transcribed `asm void` blocks fail it.
+- `objcheck.py --unit <mod> <name>` explains a unit whose bytes match but whose
+  relocations do not.
+- Use an interpreter that has `capstone` and `ninja` for `fastmatch.py`,
+  `t10.py` and `progress.py`; a missing module is not a match failure.
 
 ## Traps worth restating
 
-- `var3` alone lies: relocations are masked, so a `bl` to a name missing from
-  `symbols.txt`, a wrong pooled literal or a numeric address all report `MATCH`.
-  `reg.py` and the digest decide.
+- **The candidate file must define the target function name.** A generator that
+  renames the first `void func_ov002_...` occurrence can rename an `extern void`
+  callee instead; the link then fails with `Multiply-defined`. Match the
+  definition at line start (`^void func_ov002_<addr>(`) and check for duplicate
+  symbols before a batch install.
+- `var3`/`diffc` alone is not the gate: `reg.py` and `ninja sha1` decide.
 - A stale `true_fresh.txt` makes matched work look new. Refresh, then check
   `git ls-tree HEAD src/<mod>/<name>.c`.
-- `reg.py` costs a full rebuild (~20 s); 15 units in one shell call will outlive a
-  tool timeout mid-install. Install in batches of ten and confirm with `ninja
-  sha1` before committing.
-- A residue is not a licence: never weaken `t10.py`, the expected digest, the
-  flags or `configure.py` defaults to close a gap.
-- Do not commit the ROM, BIOS or a save; `*.nds`, `arm7_bios.bin` and `extract/`
-  are gitignored and untracked.
+- `reg.py` costs a full rebuild; install batches in the background and poll the
+  log / exit file. Never run two build jobs in one tree.
+- Never weaken `t10.py`, the expected digest, the flags or `configure.py`.
+- Do not commit the ROM, BIOS or a save.

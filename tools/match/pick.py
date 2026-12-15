@@ -41,6 +41,7 @@ def main():
 
     rows = []
     for mod in args.modules:
+        fm.auto.set_module(mod)
         for _mod, addr, size, name in fresh.unmatched(mod):
             if not (args.min <= size <= args.max):
                 continue

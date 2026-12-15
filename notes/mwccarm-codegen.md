@@ -890,6 +890,62 @@ instead of `func_0203b0c0`, so `%` in a unit links. Two consequences:
   while r0 is overwritten by the next load; do not try to spell that with a
   struct return or a function-pointer call, which changes the frame.
 
+## A divide call site is a formula, not a helper: `mov r1,r0` before the muls
+
+When `bl _s32_div_f` (0x0203b0c0) follows a pool constant and two `mul`s, it is a
+C division by a run-time value, not a one-argument helper: r1 is the divisor.
+The 604 B, 608 B, 580 B, 676 B, 688 B, 692 B and 696 B ov002 entity-update
+families all read
+
+```c
+out[2] = _s32_div_f(0x30000 - *(s32 *)(sb + 8) + y * 0x157c * y / 2, y);
+```
+
+and compile to `ldr r2,[pc]; mov r1,r0; mul r0,r1,r2; mul r0,r1,r0;
+ldr r2,[sb,#8]; add r0,r0,r0,lsr #31; rsb r2,r2,#0x30000;
+add r0,r2,r0,asr #1; bl _s32_div_f`. The `mov r1,r0` is the divisor setup. A
+draft that calls a one-argument `func_0203b0c0(numerator)` loses that instruction
+and never matches. Check every `bl 0x0203b0c0` for a live r1; the per-member
+coefficient is the pool literal (0x157c, 0x2af8, 0x6b6c, ...).
+
+## `(s16)(f() + z)` with a local zero gives `add rX,rX,#0`
+
+`(s16)f()`, `(s16)(u16)f()` and `& 0xffff` give `lsl #16`/`lsr #16` or only an
+`asr`. Retail's `add rX,rX,#0; lsl #16; asr #16` comes from adding a local the
+compiler knows is zero:
+
+```c
+{ u16 z = 0; y = (s16)(func_ov002_02053468() + z); }
+```
+
+Keep the block scope so `z` does not add a stack slot.
+
+## The entity-update template (ov002, 580..740 B)
+
+84 matched ov002 functions (580..740 B) share one source shape: `0x158`-stride record,
+`g = *(u8 **)data_ov002_02102070`, `rec = g + 0x2e4 + off`,
+`sb = g + 0x1824`, `p38 = g + 0x1744 + idx * 0x38`,
+`n = (u32)*(u8 *)(g + off + 0x2e6) >> 1`, `mode = n`, `sign = -(2 * n - 1)`,
+`x = (func_ov002_0205bf64() - 0x14) << 16`,
+`y = (s16)(func_ov002_02053468() + z)`,
+`m = func_ov002_0205bee4(arg, rec)`, direction bits on `rec + 0x4c` (bit 2)
+and `rec + 0x50` (0x10/0x20), `func_ov002_0204f770`, an optional direction
+select (p38[9] == 0/2 or `rec + 0x50` bits 0x40/0x80), `y = func_ov002_020532e4(x, v28, out, q)`,
+the divide formula above, optional `func_ov002_020528cc(out, 0x320000, arg)`,
+the 12-argument `func_ov002_02057068`, a final call (`func_ov002_020780f8`,
+`func_ov002_020780b0` or `func_ov002_0204f898`) and `g[0x38] &= ~1`. Members
+differ only in: `q` (`rec[0x128]`, `/ 2`, `* 3 / 2`, `* 2 / 2`, `<< 1`,
+`* 2`, `* 5 / 4`, `* 5 / 4 * 2`, `* 5 / 4 * 3`, `* 5 / 4 * 3 / 2`,
+`(x * 4) / 5`, `(x * 7) / 10`, `(x * 2) / 3`), `v28` (`0x200000`..`0x8c0000`),
+the `0205bee4` argument, tail arguments 6..9 (including conditional arg9 on
+`rec[0xd1]`, `g[0x8c]` or `rec[0xdc]`), the divide coefficient, arg11
+(`(u16)(rec[0x12c] * k)` or a shift), the 020528cc third argument, the final
+call, and whether the direction select is present. Some arg9 values exceed
+255 and load from the pool, which changes the instruction count. When one
+member matches, diff the retail instructions of each sibling operand by
+operand (immediates, pool literals, `bl` targets), substitute only those values
+in the source, and install every sibling.
+
 ## `((u32 *)p)[i >> 2]` keeps the shift, `*(u32 *)(p + (i >> 2) * 4)` folds it
 
 Retail often shows `asr rX, rY, #2` followed by `ldr rX, [rBase, rX, lsl #2]`.

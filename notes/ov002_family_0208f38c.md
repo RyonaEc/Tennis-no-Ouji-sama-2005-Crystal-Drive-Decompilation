@@ -251,3 +251,33 @@ slots: mwcc hoists the pooled pointer load above the `mul` and the 0x2e6 byte
 load above the `rec` add, as in the 608 sibling. Swapping the `x`/`y`
 declarations (y first) fixes their colours on the 608 shape (108 -> 95 slots)
 but not here.
+
+## Family solved: `bl 0x0203b0c0` is `_s32_div_f`, and `/ y` supplies `mov r1,r0` (2026-12-15)
+
+The residual nine slots of both heads were the divide call. Retail's
+`out[2]` formula is not a helper call; it is a C division whose divisor is `y`,
+which mwcc compiles through the signed divmod helper at 0x0203b0c0:
+
+```c
+out[2] = _s32_div_f(0x30000 - *(s32 *)(sb + 8) + y * C * y / 2, y);
+```
+
+`C` is 0x157c in the 608 B family and 0x2af8 in the 604 B family. The `mov r1,r0`
+retail keeps before the two `mul`s is the divisor setup; a one-argument
+`func_0203b0c0(...)` cannot produce it. The `(s16)(func_ov002_02053468() + z)`
+idiom with `{ u16 z = 0; }` gives the `add r0,r0,#0; lsl #16; asr #16` cast,
+and `extern u8 data_ov002_02102070[];` (array, not pointer) keeps the global
+relocation right.
+
+With those, the 604 B head `0x020bb6d4` and the 608 B head `0x0208f38c` matched
+byte-exact on the first compile. Every sibling was then derived by diffing the
+sibling's retail instructions against the head's operand by operand and
+substituting only the changed immediates/pool literals: 13 siblings of 608
+(`0205bee4` arg 0x1e/0x28, arg 8 0xa000000/0xc000000, arg 9 per member) and
+3 siblings of 604 (`0205bee4` arg, quadratic coefficient 0x6b6c, arg 6
+-0x55f0, arg 9, trailing call 020780f8). All link and pass the digest.
+
+The same template then gave the 676 B, 688 B, 580 B, 692 B, 696 B, 704 B,
+712 B and 716 B groups and 32 tail/constant variants. This pass matched 84
+units in the family, 54,896 B, from 580 B to 740 B. The per-size constants and
+the similarity-scan workflow are in `notes/mwccarm-codegen-log.md` (2026-12-15).
