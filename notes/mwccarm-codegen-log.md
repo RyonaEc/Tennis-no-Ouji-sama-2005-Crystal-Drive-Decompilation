@@ -8495,3 +8495,14 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   their retail body addresses. Keep `case k: break;` entries so the jump-table
   size matches. Evidence: the switch bodies and jump tables in the merged
   dispatch units.
+
+## ov002 0x020dbfd0 match (2026-12-15)
+
+- Matched `func_ov002_020dbfd0` (192 B) from the accessor seed, installed with
+  the shared `include/ov002/accessors.h` getters (`Base`, `Ent`, `Tbl34`).
+  The last scheduling residue was `add r4, r4, idx` being emitted after the
+  conditional offset select. Naming `u8 *ep = e + idx;` before the select and
+  using `ep` in both calls made mwcc emit the add before `moveq`/`movne` and
+  reuse `ip` for the offset. It passes objdiff 100%, `t10 --check ov002` and
+  `ninja sha1`; the compiled `.o` relocation symbols match `relocs.txt`
+  (`02057c4c`, `02057a9c`, `02102070`, `020fb544`).

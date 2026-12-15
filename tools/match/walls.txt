@@ -205,7 +205,6 @@ ov002 0x020b5088 192B func_ov002_020b5088 0x158-stride entry with a 0x34 table: 
 
 ov003 0x0205e2f8 200B func_ov003_0205e2f8 two masked copies from a 16-byte table (0x020dc714/718/71c/720); exact 200 B but retail keeps the index in callee-saved r6 and the first length in r8 while mwcc puts the index in r4, spills 4 bytes and never uses r8; 4 spellings (explicit index copy, base-only, split loads), 50 slots swept: accessor, inline_wrap, scope L12679
 
-ov002 0x020dbfd0 192B func_ov002_020dbfd0 sibling of 0x020b5088 (0x25555/0x60000): exact 192 B, mwcc folds both entry reads onto one p+idx base where retail keeps p+0x2e4 with an indexed load and p+idx separately; 3 spellings swept: accessor, inline_wrap, scope L12682
 
 arm9 0x0200800c 196B func_0200800c bitfield flag (1-bit field gives retail's lsl/lsr) plus a 4x2-byte loop; exact 196 B, 11 slots, only the loop's addressing form differs (retail post-increments src and dst, mwcc uses base+index and an extra add); 7 spellings including descending count and parameter-as-destination L12685
 

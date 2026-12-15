@@ -18,6 +18,7 @@ diffs, bodies tried, verdicts - is in
 | Residue signature | Proven levers | Measured hits | Log |
 |---|---|---|---|
 | Record pointer and global base swap registers; `mul`/`mla` prologue exchange; record pointer in the "wrong" callee-saved register | `accessor`: read the record through a `static inline` getter that reads the global itself and takes the index (`Ent(i)`) | 6 walls matched in handoff (1,172 B); first all-wall sweep: 30 improved seeds / 562 walls, 0 new matches; weak-model 210 walls: 3 improvements | 2026-12-15 accessor lever |
+| Record-pointer add schedules after a conditional offset select | compute `ep = e + idx;` before the select and use `ep` in the calls, so the add runs early and `ip` is free for the offset | 1 wall matched (`0x020dbfd0`, 192 B) | 2026-12-15 dbfd0 |
 | Side-effect-free initialiser temp coloured too early or too late (clamp, direction, fixed-point multiply, address) | `inline_wrap`: wrap the initialiser in a `static inline` taking its free variables | 13 improved seeds / 562 walls, 0 new matches | 2026-12-15 leverscan |
 | Local declared at the top but used in one inner block or loop body | `scope`: move the no-init declaration into the block that uses it | 4 improved seeds / 562 walls, 0 new matches | 2026-12-15 leverscan |
 | Identical final `if`/`else` arms merge into one block | spell the `else` arm through a different lvalue (`((Info *)out)->f1` instead of `out[1]`) | 18-unit dispatch merge | 2026-12-15 dispatch merge |
