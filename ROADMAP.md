@@ -41,7 +41,7 @@ What changed in this revision, and why:
 - **Bookkeeping fixed.** `tools/match/pick.py` now calls
   `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
   longer all zeroes. `walls.py prune --write` dropped matched units.
-  `true_fresh.txt` is refreshed: 1,455 entries, of which 889 are not parked.
+  `true_fresh.txt` is refreshed: 1,454 entries, of which 889 are not parked.
 - **Inline-getter lever solved six register-role walls.** Fetching the record
   through `static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070
   + 0x2e4 + i * 0x158; }` instead of a raw local gave byte-exact matches for
@@ -57,23 +57,27 @@ What changed in this revision, and why:
   improved seeds are being re-swept with the new `mut_inline_accessor` /
   `mut_inline_wrap` mutations in `permute.py`. Canonical inline accessors live
   in `include/ov002/accessors.h` for all new ov002 units.
-- **Landmarks passed.** Code is now 17.22% (317,132 B), functions 61.46%
-  (2,339), complete units 4,628 / 5,311. The 15% code landmark (276,255 B) was
+- **Leverscan plus one hoist closed a wall.** The accessor transform improved
+  `0x020f4490` (128 B) from 16 to 11 differing slots; hoisting
+  `u8 v = *(u8 *)(q + 0x2e6);` above the flag test closed the match. It is
+  installed with the new `include/ov002/accessors.h` header.
+- **Landmarks passed.** Code is now 17.23% (317,260 B), functions 61.48%
+  (2,340), complete units 4,629 / 5,312. The 15% code landmark (276,255 B) was
   passed in this pass.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,339 | 3,806 | **1,467** |
-| Code | 317,132 B | 1,841,700 B | **1,524,568 B** |
+| Functions | 2,340 | 3,806 | **1,466** |
+| Code | 317,260 B | 1,841,700 B | **1,524,440 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,628 | 5,311 | **683** |
+| Complete units | 4,629 | 5,312 | **683** |
 
-**61.46% of functions but 17.22% of code bytes.**
+**61.48% of functions but 17.23% of code bytes.**
 
-`true_fresh.txt` has 1,455 unmatched entries; `walls.txt` parks 736 index lines
-over 700 distinct units (281 lines in ov002, 210 in arm9). The 889 entries that
+`true_fresh.txt` has 1,454 unmatched entries; `walls.txt` parks 735 index lines
+over 699 distinct units (280 lines in ov002, 210 in arm9). The 889 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -86,12 +90,12 @@ are not parked have this size shape:
 | **free total** | **889** | **1,306,476** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-218,092 B.
+217,964 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 47.88% (107,548 / 224,616 B) | 179 | 132 | 13.20% |
-| OV002 | 18.70% (133,844 / 715,724 B) | 694 | 292 | 61.19% |
+| OV002 | 18.72% (133,972 / 715,724 B) | 693 | 292 | 61.19% |
 | OV003 | 5.70% (33,456 / 586,712 B) | 351 | 112 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 10.68% (15,268 / 142,964 B) | 86 | 44 | 87.59% |
@@ -216,7 +220,7 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 736 index lines over 700 distinct units; 281
+`tools/match/walls.txt` now has 735 index lines over 699 distinct units; 280
 lines are in ov002 and 210 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 

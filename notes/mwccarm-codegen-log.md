@@ -8460,3 +8460,9 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `perm`; run it with `--jobs 1` (or fix the worker module name).
 - `include/ov002/accessors.h` now holds the canonical inline accessors
   (`Base`, `Ent`, `P38`, `Sb`, `Tbl34`, `Tbl20`) for new ov002 units.
+- Follow-up on an improved seed: `0x020f4490` (128 B) dropped from 16 to 11
+  slots with the accessor form, then adding the hoisted local
+  `u8 v = *(u8 *)(q + 0x2e6);` before the flag test closed the match. It is
+  installed and passes objdiff 100% and `ninja sha1`. `reg.py` was fixed to
+  strip only a leading `#include "types.h"` and keep other leading includes,
+  so the installed unit can include `ov002/accessors.h`.

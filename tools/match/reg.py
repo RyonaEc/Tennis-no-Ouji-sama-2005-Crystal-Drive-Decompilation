@@ -15,8 +15,14 @@ if version:
     mpath.write_text("\n".join(lines)+"\n",encoding="utf-8")
     subprocess.run([sys.executable,"tools/configure.py","ATOJ"],check=True,capture_output=True)
 lines=pathlib.Path(src).read_text().splitlines()
+# t10.try_unit prepends types.h itself, but keep other leading headers
+# (for example the shared module accessor headers) so the installed unit
+# compiles from its header rather than a stale copy.
 while lines and lines[0].lstrip().startswith('#include'):
-    lines.pop(0)
+    if lines[0].strip().replace("'", '"') == '#include "types.h"':
+        lines.pop(0)
+    else:
+        break
 body='\n'.join(lines).strip('\n')
 # The delinks entry names a symbol, so a body that defines something else - a
 # scratch `f` left over from testing spellings - installs nothing and reads as a
