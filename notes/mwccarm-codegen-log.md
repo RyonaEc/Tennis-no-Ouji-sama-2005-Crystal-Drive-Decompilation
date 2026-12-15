@@ -8568,3 +8568,15 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `.o` relocation symbols match `relocs.txt` (`0200e6bc`/`0200e718`
   `func_02004e08`, `0200e720` `_s32_div_f`, `0200e768` `data_0203d06c`);
   objdiff 100%, `t10 --check arm9` and `ninja sha1` pass.
+
+## arm9 0x0201f9e8 match (2026-12-15)
+
+- Matched `func_0201f9e8` (220 B). Only the prologue order differed: b56
+  loaded the callback address `func_0201f0d0` beside `data_02048760` before
+  `mov sl, r0` and `mov sb, #0`, while retail loaded it after both moves.
+  Changing the `func_0201da30` third parameter from `u32` to `void (*)(void)`
+  and passing `func_0201f0d0` without the `(u32)` cast moved the literal-pool
+  load after the moves. The compiled `.o` relocation symbols match
+  `relocs.txt` (`0201fa0c` `func_0201d2fc`, `0201fa74` `func_0201da30`,
+  `0201fa90` `func_0201f38c`, `0201fabc` `data_02048760`, `0201fac0`
+  `func_0201f0d0`); objdiff 100%, `t10 --check arm9` and `ninja sha1` pass.
