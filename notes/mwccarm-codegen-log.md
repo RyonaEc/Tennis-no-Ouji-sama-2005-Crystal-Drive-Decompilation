@@ -8556,3 +8556,15 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `func_02026b88`, `020132a8` `func_02014670`, `02013300`/`02013348`
   `func_02014d34`, `02013380` `data_02042a68`); objdiff 100%,
   `t10 --check arm9` and `ninja sha1` pass.
+
+## arm9 0x0200e660 match (2026-12-15)
+
+- Matched `func_0200e660` (268 B). Removing the local
+  `u8 *t = data_0203d06c;` and using `data_0203d06c` directly in
+  `p = data_0203d06c + i * 0x18;` stopped mwcc from hoisting the pool load
+  above the argument save and store, closing the three prologue slots. The
+  list modulo used unsigned operands and relocated to `_u32_div_f`; casting
+  the operands with `(s32)` emitted `_s32_div_f`, matching retail. The compiled
+  `.o` relocation symbols match `relocs.txt` (`0200e6bc`/`0200e718`
+  `func_02004e08`, `0200e720` `_s32_div_f`, `0200e768` `data_0203d06c`);
+  objdiff 100%, `t10 --check arm9` and `ninja sha1` pass.

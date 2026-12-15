@@ -41,7 +41,7 @@ What changed in this revision, and why:
 - **Bookkeeping fixed.** `tools/match/pick.py` now calls
   `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
   longer all zeroes. `walls.py prune --write` dropped matched units.
-  `true_fresh.txt` is refreshed: 1,431 entries, of which 872 are not parked.
+  `true_fresh.txt` is refreshed: 1,430 entries, of which 872 are not parked.
 - **Inline-getter lever solved six register-role walls.** Fetching the record
   through `static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070
   + 0x2e4 + i * 0x158; }` instead of a raw local gave byte-exact matches for
@@ -94,23 +94,30 @@ What changed in this revision, and why:
   leaves the separate offset accumulator in `r5` for the copy destination;
   byte-pointer `i * 4` made b56 reuse `r5` for both. Relocation symbols match
   `relocs.txt`; objdiff 100%, `t10 --check arm9` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 20.87% (384,372 B), functions 62.09%
-  (2,363), complete units 4,652 / 5,336. The 20% code landmark (368,340 B) was
+- **Direct extern use sinks a hoisted pool load.** `arm9 0x0200e660` (268 B)
+  matched after removing the local `u8 *t = data_0203d06c;` and using
+  `data_0203d06c` directly in `p = data_0203d06c + i * 0x18;`. This placed the
+  literal-pool load after the argument save and store. The list modulo needed
+  signed operands to emit `_s32_div_f` instead of `_u32_div_f`. Relocation
+  symbols match `relocs.txt`; objdiff 100%, `t10 --check arm9` and
+  `ninja sha1` pass.
+- **Landmarks passed.** Code is now 20.89% (384,640 B), functions 62.11%
+  (2,364), complete units 4,653 / 5,337. The 20% code landmark (368,340 B) was
   passed with the merged branch.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,363 | 3,806 | **1,443** |
-| Code | 384,372 B | 1,841,700 B | **1,457,328 B** |
+| Functions | 2,364 | 3,806 | **1,442** |
+| Code | 384,640 B | 1,841,700 B | **1,457,060 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,652 | 5,336 | **684** |
+| Complete units | 4,653 | 5,337 | **684** |
 
-**62.09% of functions but 20.87% of code bytes.**
+**62.11% of functions but 20.89% of code bytes.**
 
-`true_fresh.txt` has 1,431 unmatched entries; `walls.txt` parks 729 index lines
-over 693 distinct units (278 lines in ov002, 208 in arm9). The 872 entries that
+`true_fresh.txt` has 1,430 unmatched entries; `walls.txt` parks 728 index lines
+over 692 distinct units (278 lines in ov002, 207 in arm9). The 872 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -123,11 +130,11 @@ are not parked have this size shape:
 | **free total** | **872** | **1,251,756** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-206,004 B.
+205,736 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
-| ARM9 main | 48.06% (107,948 / 224,616 B) | 177 | 132 | 13.20% |
+| ARM9 main | 48.18% (108,216 / 224,616 B) | 176 | 132 | 13.20% |
 | OV002 | 20.53% (146,904 / 715,724 B) | 688 | 294 | 61.19% |
 | OV003 | 11.54% (67,728 / 586,712 B) | 340 | 113 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
@@ -253,8 +260,8 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 729 index lines over 693 distinct units; 278
-lines are in ov002 and 208 in arm9. Re-read a wall with
+`tools/match/walls.txt` now has 728 index lines over 692 distinct units; 278
+lines are in ov002 and 207 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 
 **Bounded - do not re-spend:** register colouring/allocation ties, BLX
