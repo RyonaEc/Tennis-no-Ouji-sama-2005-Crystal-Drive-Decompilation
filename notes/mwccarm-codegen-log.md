@@ -8466,3 +8466,32 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   installed and passes objdiff 100% and `ninja sha1`. `reg.py` was fixed to
   strip only a leading `#include "types.h"` and keep other leading includes,
   so the installed unit can include `ov002/accessors.h`.
+
+## work/claude-big merge and dispatch lessons (2026-12-15)
+
+- Merged branch `work/claude-big` (`b8d1b766`) with a fast-forward: 18 units,
+  66,012 B (3 ov002, 10 ov003, 5 ov005). `configure.py ATOJ`,
+  `t10.py --check ov002 ov003 ov005`, `asmcheck.py`, `ninja sha1` and
+  `progress.py` all passed. Totals: 2,358 / 3,806 functions (61.95%),
+  383,272 / 1,841,700 code bytes (20.81%), 4,647 / 5,328 units (87.22%).
+- Identical final `if`/`else` arms are merged by mwcc. Spelling the `else` arm
+  through a different lvalue keeps them separate: `((Info *)out)->f1` instead
+  of `out[1]`. Evidence: the model/update dispatch units in this branch.
+- A callee takes an argument that is still live in `r0` from earlier code.
+  Evidence: `func_ov002_0207c6b0(a0)` at line 302 of
+  `src/ov002/func_ov002_0207d5b4.c` keeps `a0` in `r0`; adding a source
+  argument would move it to another register.
+- A `u32` parameter changes `bgt`/`bge` in a sparse-switch tree to `bhi`/`bhs`.
+  Evidence: the sparse switches in ov002 `0x02051548` and `0x0204fe78`.
+- A two-case `switch` emits `cmp/beq/cmp/beq/b`; an `if`/`else if` chain does
+  not. Evidence: the two-case switch tables in the dispatch units.
+- Two stack locals get frame slots in declaration order. Evidence: the frame
+  layouts in the merged table/dispatch units.
+- `var3` masks relocations, so a call to the wrong callee passes `var3` and
+  fails only the ROM check. Before `reg.py`, compare the compiled `.o`
+  relocation symbols with `relocs.txt`. Evidence: the `var3` trap in this
+  branch's verification and the `ninja sha1` gate.
+- Switch bodies are laid out in source order. Write cases in the order of
+  their retail body addresses. Keep `case k: break;` entries so the jump-table
+  size matches. Evidence: the switch bodies and jump tables in the merged
+  dispatch units.

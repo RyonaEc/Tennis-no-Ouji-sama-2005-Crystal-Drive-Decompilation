@@ -41,7 +41,7 @@ What changed in this revision, and why:
 - **Bookkeeping fixed.** `tools/match/pick.py` now calls
   `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
   longer all zeroes. `walls.py prune --write` dropped matched units.
-  `true_fresh.txt` is refreshed: 1,454 entries, of which 889 are not parked.
+  `true_fresh.txt` is refreshed: 1,436 entries, of which 872 are not parked.
 - **Inline-getter lever solved six register-role walls.** Fetching the record
   through `static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070
   + 0x2e4 + i * 0x158; }` instead of a raw local gave byte-exact matches for
@@ -61,44 +61,49 @@ What changed in this revision, and why:
   `0x020f4490` (128 B) from 16 to 11 differing slots; hoisting
   `u8 v = *(u8 *)(q + 0x2e6);` above the flag test closed the match. It is
   installed with the new `include/ov002/accessors.h` header.
-- **Landmarks passed.** Code is now 17.23% (317,260 B), functions 61.48%
-  (2,340), complete units 4,629 / 5,312. The 15% code landmark (276,255 B) was
-  passed in this pass.
+- **Merged 18 large table/dispatch units from `work/claude-big`.** Commit
+  `b8d1b766` added 66,012 B across 3 ov002, 10 ov003 and 5 ov005 units,
+  including `0x0207d5b4` (7,468 B) and the 11,292 B table lookups `0x020589d0`
+  and `0x02051cac`. The fast-forward merge passed configure,
+  `t10.py --check ov002 ov003 ov005`, asmcheck, `ninja sha1` and progress.
+- **Landmarks passed.** Code is now 20.81% (383,272 B), functions 61.95%
+  (2,358), complete units 4,647 / 5,328. The 20% code landmark (368,340 B) was
+  passed with the merged branch.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,340 | 3,806 | **1,466** |
-| Code | 317,260 B | 1,841,700 B | **1,524,440 B** |
+| Functions | 2,358 | 3,806 | **1,448** |
+| Code | 383,272 B | 1,841,700 B | **1,458,428 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,629 | 5,312 | **683** |
+| Complete units | 4,647 | 5,328 | **681** |
 
-**61.48% of functions but 17.23% of code bytes.**
+**61.95% of functions but 20.81% of code bytes.**
 
-`true_fresh.txt` has 1,454 unmatched entries; `walls.txt` parks 735 index lines
-over 699 distinct units (280 lines in ov002, 210 in arm9). The 889 entries that
+`true_fresh.txt` has 1,436 unmatched entries; `walls.txt` parks 734 index lines
+over 698 distinct units (280 lines in ov002, 210 in arm9). The 872 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 37 | 18,084 |
-| 512-1023 B | 444 | 324,360 |
-| 1024-2047 B | 236 | 339,188 |
-| 2048 B + | 172 | **624,844** |
-| **free total** | **889** | **1,306,476** |
+| 512-1023 B | 442 | 322,320 |
+| 1024-2047 B | 232 | 332,160 |
+| 2048 B + | 161 | **579,192** |
+| **free total** | **872** | **1,251,756** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-217,964 B.
+206,672 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 47.88% (107,548 / 224,616 B) | 179 | 132 | 13.20% |
-| OV002 | 18.72% (133,972 / 715,724 B) | 693 | 292 | 61.19% |
-| OV003 | 5.70% (33,456 / 586,712 B) | 351 | 112 | 82.87% |
+| OV002 | 20.47% (146,480 / 715,724 B) | 690 | 292 | 61.19% |
+| OV003 | 11.50% (67,452 / 586,712 B) | 341 | 112 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
-| OV005 | 10.68% (15,268 / 142,964 B) | 86 | 44 | 87.59% |
+| OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
 | OV008 | 43.77% (4,788 / 10,940 B) | 12 | 8 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
@@ -220,7 +225,7 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 735 index lines over 699 distinct units; 280
+`tools/match/walls.txt` now has 734 index lines over 698 distinct units; 280
 lines are in ov002 and 210 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 
@@ -253,10 +258,9 @@ Criterion: `ninja report` data matched rises, digest unchanged.
 
 ## Phase 6 - the long tail
 
-172 free functions of 2 KB or more hold 624,844 B, and a few large parked walls
-hold much of the rest. The known large units include `arm9 0x0200a904` (14,312
-B), `ov003 0x0208af10` (13,540 B), `ov005 0x02051cac` (11,292 B) and
-`ov003 0x020589d0` (11,292 B, interleaved pools). Author a decode note per large
+161 free functions of 2 KB or more hold 579,192 B, and a few large parked walls
+hold much of the rest. The known large unmatched units include `arm9
+0x0200a904` (14,312 B) and `ov003 0x0208af10` (13,540 B). Author a decode note per large
 unit and use worktrees for per-module work (one module per worktree, workers
 never push, merge source plus delinks only, then re-gate).
 
