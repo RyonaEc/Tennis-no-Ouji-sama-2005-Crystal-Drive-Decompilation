@@ -93,6 +93,7 @@ def load(path, name):
 fm = load("tools/match/fastmatch.py", "fm")
 resp = load("tools/match/respell.py", "resp")
 t10 = load("tools/match/t10.py", "t10")
+lever = load("tools/match/leverscan.py", "lever")
 
 MARK = "// P"
 TYPE_WORDS = {"u8", "u16", "u32", "s8", "s16", "s32", "u64", "s64", "int", "char",
@@ -609,13 +610,70 @@ def mut_temp(state, rng):
     return "temp %s" % name, (prefix, new_decls, new_groups, suffix)
 
 
+def _func_symbol(prefix):
+    for line in prefix:
+        s = line.strip()
+        if not s or s.startswith(("extern", "static", "typedef", "#")) or s.endswith(";"):
+            continue
+        m = re.search(r"\b(func_(?:ov\d+_)?\w+)\s*\(", s)
+        if m:
+            return m.group(1)
+    return None
+
+
+def mut_inline_accessor(state, rng):
+    """Wrap a global-derived record pointer in a static inline getter."""
+    prefix, decls, groups, suffix = state
+    text = render(state)
+    if "static inline" in "\n".join(prefix):
+        return None
+    sym = _func_symbol(prefix)
+    if not sym:
+        return None
+    try:
+        variants = lever.transform_accessor(text, sym)
+    except Exception:
+        return None
+    if not variants:
+        return None
+    label, src = rng.choice(variants)
+    try:
+        return label, read_state(src)
+    except Exception:
+        return None
+
+
+def mut_inline_wrap(state, rng):
+    """Wrap a side-effect-free initialiser in a static inline helper."""
+    prefix, decls, groups, suffix = state
+    text = render(state)
+    if "static inline" in "\n".join(prefix):
+        return None
+    sym = _func_symbol(prefix)
+    if not sym:
+        return None
+    try:
+        variants = lever.transform_inline_wrap(text, sym)
+    except Exception:
+        return None
+    if not variants:
+        return None
+    label, src = rng.choice(variants)
+    try:
+        return label, read_state(src)
+    except Exception:
+        return None
+
+
 MUTATIONS = {mut_swap_stmt: "swap stmt", mut_move_stmt: "move stmt",
              mut_swap_decl: "decl swap",
              mut_rotate_decl: "decl rot", mut_shuffle_decl: "decl shuffle",
              mut_addchain: "chain order",
              mut_split_init: "split init", mut_join_init: "join init",
              mut_compound: "compound", mut_signed: "signed",
-             mut_ternary: "ternary", mut_sameline: "line"}
+             mut_ternary: "ternary", mut_sameline: "line",
+             mut_inline_accessor: "inline accessor",
+             mut_inline_wrap: "inline wrap"}
 
 
 # --------------------------------------------------------------------------

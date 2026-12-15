@@ -8420,3 +8420,43 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
 - 692 B: like 688 with bee4(0x1e) and tail `0x4000000, 0x37`.
 - 696 B: like 688 with bee4(0x1e), tail arg 9 `0x21` and
   `(u16)(*(u16 *)(rec + 0x12c) << 2)` as arg 11.
+
+## Inline accessor lever and leverscan sweep (2026-12-15)
+
+- The six handoff accessor sources were normalised to the matched-unit style
+  (`extern u8 data_ov002_02102070[];` plus `*(u8 **)data_ov002_02102070`) and
+  installed with `reg.py`: `0x020c9ac4` (292 B), `0x02099d50` (232 B),
+  `0x020da96c` (184 B), `0x020f466c` (188 B), `0x020c82d4` (148 B),
+  `0x020c0c70` (128 B). All six pass `t10.py --check ov002`, objdiff 100%
+  and `ninja sha1`.
+- The lever: `static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070
+  + 0x2e4 + i * 0x158; }` and `u8 *e = Ent(a0);` instead of a raw local
+  derivation. The helper must read the global itself and take the index; a
+  helper passed the already-loaded base does not move the register tie.
+- `tools/match/leverscan.py` was added for batch sweeps. It loads up to six
+  newest `build/cand/*.c` seeds per wall whose filename contains the address
+  and whose text names the symbol, scores the seed and each lever variant with
+  `fastmatch.diff_summary`, writes improved sources to
+  `build/cand/lever_<symbol>_<lever>.c`, journals to `build/leverscan.jsonl`,
+  and appends `swept: <levers>` to wall lines. On Windows the script drops
+  `tools/match` from `sys.path` before importing `concurrent.futures`, because
+  `tools/match/queue.py` shadows the stdlib `queue` module.
+- First sweeps (all walls with seeds, 562 wall lines, 1458-1479 seeds):
+  `accessor` 30 improved seeds (e.g. `0x020bb3a0` 23->18 slots, `0x020d5328`
+  35->31, `0x020b5088` 17->10, `0x020dbfd0` 17->8, `0x020f4490` 16->11),
+  `inline_wrap` 13 improved (e.g. `0x020c4a3c` 23->11,
+  `0x020aee9c` 137->122, `0x02067370` 53->46), `scope` 4 improved
+  (e.g. `0x0209bbb4` 21->15). None reached a full match yet; the improved
+  seeds are kept for the next lever or `permusweep` pass. The weak-model
+  range `c4bb37b3^..ba91078c` has 210 current wall lines; the accessor
+  re-run found the same 3 improvements and no new matches.
+- `tools/match/permute.py` gained `mut_inline_accessor` and `mut_inline_wrap`
+  mutations (state is rendered, transformed with the leverscan source
+  transforms and re-read with `respell.split_unit`); `permusweep.py` was
+  re-launched on the 42 unique improved seeds via
+  `build/permusweep_lever.tsv` and finished all 42 (34 in the first budget plus
+  the last 8 in a second run), with no new complete match. On Windows
+  `permusweep --jobs >1` fails to pickle `perm.eval_batch` loaded by spec name
+  `perm`; run it with `--jobs 1` (or fix the worker module name).
+- `include/ov002/accessors.h` now holds the canonical inline accessors
+  (`Base`, `Ent`, `P38`, `Sb`, `Tbl34`, `Tbl20`) for new ov002 units.

@@ -48,6 +48,15 @@ What changed in this revision, and why:
   `0x020c9ac4` (292 B), `0x02099d50` (232 B), `0x020da96c` (184 B),
   `0x020f466c` (188 B), `0x020c82d4` (148 B) and `0x020c0c70` (128 B), 1,172 B
   total. Every one also passes objdiff at 100%.
+- **Batch levers scan every wall.** `tools/match/leverscan.py` applies
+  `accessor`, `inline_wrap` and `scope` transforms to up to six newest seeds
+  per wall, writes improved seeds back to `build/cand/lever_*.c`, and tags
+  each wall line with `swept: ...`. First sweeps over 562 wall lines gave 30
+  accessor improvements (plus 3 on the 210 weak-model walls), 13 inline-wrap
+  improvements and 4 scope improvements. No new complete match yet; the
+  improved seeds are being re-swept with the new `mut_inline_accessor` /
+  `mut_inline_wrap` mutations in `permute.py`. Canonical inline accessors live
+  in `include/ov002/accessors.h` for all new ov002 units.
 - **Landmarks passed.** Code is now 17.22% (317,132 B), functions 61.46%
   (2,339), complete units 4,628 / 5,311. The 15% code landmark (276,255 B) was
   passed in this pass.

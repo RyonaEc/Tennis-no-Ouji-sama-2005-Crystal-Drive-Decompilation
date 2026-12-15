@@ -13,6 +13,17 @@ diffs, bodies tried, verdicts - is in
 [`mwccarm-codegen-log.md`](mwccarm-codegen-log.md); section numbers in
 `tools/match/walls.txt` and commit messages point there.
 
+## Residue-signature table (maintained by `tools/match/leverscan.py`)
+
+| Residue signature | Proven levers | Measured hits | Log |
+|---|---|---|---|
+| Record pointer and global base swap registers; `mul`/`mla` prologue exchange; record pointer in the "wrong" callee-saved register | `accessor`: read the record through a `static inline` getter that reads the global itself and takes the index (`Ent(i)`) | 6 walls matched in handoff (1,172 B); first all-wall sweep: 30 improved seeds / 562 walls, 0 new matches; weak-model 210 walls: 3 improvements | 2026-12-15 accessor lever |
+| Side-effect-free initialiser temp coloured too early or too late (clamp, direction, fixed-point multiply, address) | `inline_wrap`: wrap the initialiser in a `static inline` taking its free variables | 13 improved seeds / 562 walls, 0 new matches | 2026-12-15 leverscan |
+| Local declared at the top but used in one inner block or loop body | `scope`: move the no-init declaration into the block that uses it | 4 improved seeds / 562 walls, 0 new matches | 2026-12-15 leverscan |
+| Missing `mov r1, r0` before `bl 0x0203b0c0` | `_s32_div_f(numerator, divisor)`; restore the divisor argument | 86 family units | entity-update family |
+| Constants, tail arguments, optional call differ only | normalise disasm, rank against matched heads, substitute only operands, `fastmatch.py diffc` | 86 family units | 2026-12-15 |
+| `base + offset` kept or remade differently | `u32` base and cast at dereference (older table below) | 11.25-base | Symptom -> lever |
+
 Toolchain: CodeWarrior `mwccarm` 1.2/**b56** - build 56, `Runtime Built: Sep 16
 2004`, NITRO V1.0 - with `-O4,p`, ARM mode, struct alignment 4. That single
 build compiles the whole ROM; `config/ATOJ/mwcc_versions.txt` is empty.
