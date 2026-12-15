@@ -41,24 +41,30 @@ What changed in this revision, and why:
 - **Bookkeeping fixed.** `tools/match/pick.py` now calls
   `fm.auto.set_module(mod)` before `fresh.unmatched(mod)`, so ranking is no
   longer all zeroes. `walls.py prune --write` dropped matched units.
-  `true_fresh.txt` is refreshed: 1,461 entries, of which 889 are not parked.
-- **Landmarks passed.** Code is now 17.16% (315,960 B), functions 61.30%
-  (2,333), complete units 4,622 / 5,303. The 15% code landmark (276,255 B) was
+  `true_fresh.txt` is refreshed: 1,455 entries, of which 889 are not parked.
+- **Inline-getter lever solved six register-role walls.** Fetching the record
+  through `static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070
+  + 0x2e4 + i * 0x158; }` instead of a raw local gave byte-exact matches for
+  `0x020c9ac4` (292 B), `0x02099d50` (232 B), `0x020da96c` (184 B),
+  `0x020f466c` (188 B), `0x020c82d4` (148 B) and `0x020c0c70` (128 B), 1,172 B
+  total. Every one also passes objdiff at 100%.
+- **Landmarks passed.** Code is now 17.22% (317,132 B), functions 61.46%
+  (2,339), complete units 4,628 / 5,311. The 15% code landmark (276,255 B) was
   passed in this pass.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,333 | 3,806 | **1,473** |
-| Code | 315,960 B | 1,841,700 B | **1,525,740 B** |
+| Functions | 2,339 | 3,806 | **1,467** |
+| Code | 317,132 B | 1,841,700 B | **1,524,568 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,622 | 5,303 | **681** |
+| Complete units | 4,628 | 5,311 | **683** |
 
-**61.30% of functions but 17.16% of code bytes.**
+**61.46% of functions but 17.22% of code bytes.**
 
-`true_fresh.txt` has 1,461 unmatched entries; `walls.txt` parks 742 index lines
-over 706 distinct units (287 lines in ov002, 210 in arm9). The 889 entries that
+`true_fresh.txt` has 1,455 unmatched entries; `walls.txt` parks 736 index lines
+over 700 distinct units (281 lines in ov002, 210 in arm9). The 889 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -71,12 +77,12 @@ are not parked have this size shape:
 | **free total** | **889** | **1,306,476** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-219,264 B.
+218,092 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 47.88% (107,548 / 224,616 B) | 179 | 132 | 13.20% |
-| OV002 | 18.54% (132,672 / 715,724 B) | 700 | 293 | 61.19% |
+| OV002 | 18.70% (133,844 / 715,724 B) | 694 | 292 | 61.19% |
 | OV003 | 5.70% (33,456 / 586,712 B) | 351 | 112 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 10.68% (15,268 / 142,964 B) | 86 | 44 | 87.59% |
@@ -201,7 +207,7 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 742 index lines over 706 distinct units; 287
+`tools/match/walls.txt` now has 736 index lines over 700 distinct units; 281
 lines are in ov002 and 210 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 

@@ -209,7 +209,15 @@ Volatile used for a stack spill is a match-shape hack, not the original source. 
 ## Classes that are not reachable from C (park them)
 
 * **Register-role ties**: the instruction stream is identical but two registers
-  are swapped and every spelling keeps the swap.
+  are swapped and every spelling keeps the swap. **Corrected 2026-12-15:** this
+  is not unreachable. On game code the original was C, so a C spelling exists.
+  Fetch the record through an inline getter that reads the global itself
+  (`static inline u8 *Ent(s32 i) { return *(u8 **)data_ov002_02102070 + 0x2e4
+  + i * 0x158; }`). The inline result is a compiler temporary coloured in a
+  different order from any declared local. This solved six parked ov002 walls
+  (1,172 B): `0x020c9ac4`, `0x02099d50`, `0x020da96c`, `0x020f466c`,
+  `0x020c82d4`, `0x020c0c70`. Use `tools/match/leverscan.py`; see the
+  residue-signature table at the top of the notes.
 * **Address materialisation**: retail keeps or remakes `base + offset` where
   mwcc folds it, or the reverse.
 * **`ldm`/`stm` block copies**: retail's frameless `ldm r0!`/`stm r1!` pairs are
