@@ -124,20 +124,31 @@ What changed in this revision, and why:
   splitting `y = v * 0x168; y = (s16)(y / 0x10000);`. Its twin `0x020cc878`
   differs only in the call constant `0x6d` to `0xca`. Relocation symbols match
   `relocs.txt`; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 21.01% (386,892 B), functions 62.24%
-  (2,369), complete units 4,658 / 5,342. The 20% code landmark (368,340 B) was
+- **Eleven entity-family variants match in one batch.** `ov002 0x020ef3f8`
+  (712 B), `0x020bdf38` (696 B), `0x020ed884` (640 B), `0x020a891c` (644 B),
+  `0x020964d0` (712 B), `0x020d6af4` (712 B), `0x020aa44c` (644 B),
+  `0x020cc098` (632 B), `0x020e9920` (632 B), `0x020b0d08` (760 B), and
+  `0x020ab57c` (680 B) were adapted from matched family sources by changing
+  constants, q formulas, optional `0205bee4` blocks, extra `02063720` and
+  `0204f898` calls, tail arg9 selection, and the shared `p = g + 0x274 +
+  raw_byte * 0x1c` pointer. Moving `v28` before `q`, ordering assignments as
+  `p`, `sb`, `p38`, `n`, and reordering local declarations (`x`/`m`, `g`/`p38`)
+  fixed the register colour and scheduling residue. Relocation symbols match
+  `relocs.txt`; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 21.41% (394,356 B), functions 62.53%
+  (2,380), complete units 4,669 / 5,357. The 20% code landmark (368,340 B) was
   passed with the merged branch.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,369 | 3,806 | **1,437** |
-| Code | 386,892 B | 1,841,700 B | **1,454,808 B** |
+| Functions | 2,380 | 3,806 | **1,426** |
+| Code | 394,356 B | 1,841,700 B | **1,447,344 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,658 | 5,342 | **684** |
+| Complete units | 4,669 | 5,357 | **688** |
 
-**62.24% of functions but 21.01% of code bytes.**
+**62.53% of functions but 21.41% of code bytes.**
 
 `true_fresh.txt` has 1,425 unmatched entries; `walls.txt` parks 727 index lines
 over 691 distinct units (278 lines in ov002, 206 in arm9). The 868 entries that

@@ -954,9 +954,9 @@ compiler knows is zero:
 
 Keep the block scope so `z` does not add a stack slot.
 
-## The entity-update template (ov002, 580..740 B)
+## The entity-update template (ov002, 580..760 B)
 
-84 matched ov002 functions (580..740 B) share one source shape: `0x158`-stride record,
+97 matched ov002 functions (580..760 B) share one source shape: `0x158`-stride record,
 `g = *(u8 **)data_ov002_02102070`, `rec = g + 0x2e4 + off`,
 `sb = g + 0x1824`, `p38 = g + 0x1744 + idx * 0x38`,
 `n = (u32)*(u8 *)(g + off + 0x2e6) >> 1`, `mode = n`, `sign = -(2 * n - 1)`,
@@ -975,10 +975,16 @@ the `0205bee4` argument, tail arguments 6..9 (including conditional arg9 on
 `rec[0xd1]`, `g[0x8c]` or `rec[0xdc]`), the divide coefficient, arg11
 (`(u16)(rec[0x12c] * k)` or a shift), the 020528cc third argument, the final
 call, and whether the direction select is present. Some arg9 values exceed
-255 and load from the pool, which changes the instruction count. When one
-member matches, diff the retail instructions of each sibling operand by
-operand (immediates, pool literals, `bl` targets), substitute only those values
-in the source, and install every sibling.
+255 and load from the pool, which changes the instruction count. Larger
+variants omit the `0205bee4` block and select arg9 from the direction flags,
+call `02063720(idx, mode)` inside the `rec + 0x4c & 4` arm and `0204f898()`
+before the final call, or add `p = g + 0x274 + (*(u8 *)(g + off + 0x2e6)) *
+0x1c` and a tail arg9 that depends on `p[2]` and `mode`. For register and
+schedule ties, try moving `v28` before `q`, ordering the pointer assignments
+as `p`, `sb`, `p38`, `n`, and swapping declaration order of symmetric locals
+(`x`/`m`, `g`/`p38`). When one member matches, diff the retail instructions of
+each sibling operand by operand (immediates, pool literals, `bl` targets),
+substitute only those values in the source, and install every sibling.
 
 ## `((u32 *)p)[i >> 2]` keeps the shift, `*(u32 *)(p + (i >> 2) * 4)` folds it
 

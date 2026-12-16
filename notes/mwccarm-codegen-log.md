@@ -8613,3 +8613,29 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   The twin differs only in the `func_ov002_02057068` mode constant (`0x6d` vs
   `0xca`). The compiled `.o` relocation symbols match `relocs.txt` for both
   units; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
+
+## ov002 entity-family batch (2026-12-16)
+
+- Matched eleven free entity-family functions from matched templates: `0x020ef3f8`
+  (712 B), `0x020bdf38` (696 B), `0x020ed884` (640 B), `0x020a891c` (644 B),
+  `0x020964d0` (712 B), `0x020d6af4` (712 B), `0x020aa44c` (644 B),
+  `0x020cc098` (632 B), `0x020e9920` (632 B), `0x020b0d08` (760 B), and
+  `0x020ab57c` (680 B). `0x020ef3f8` needed only the `/3` q formula, `0x1e`
+  call argument, `0x3e8` divide coefficient, `0x1194` tail arguments, and
+  `0x150` arg9 from `0x020af190`. `0x020bdf38` used a `*4/3` q formula, `0x157c`
+  divide, zero `020528cc` argument, and tail args `0`, `0x1000000`, `0xa1`.
+  `0x020ed884, 0x020a891c, 0x020964d0, 0x020d6af4` add
+  `func_ov002_02063720(idx, mode)` inside the `rec + 0x4c & 4` arm and call
+  `func_ov002_0204f898()` before `func_ov002_020780f8()`; the two 712 B units
+  differ only in arg9 (`0x1e` vs `0xf5`).
+- `0x020aa44c` and `0x020cc098` drop the `0205bee4` m-adjust block and select
+  arg9 from the same direction flags (`0x5a..0x5c` and `0xd0..0xd2`).
+  `0x020e9920`, `0x020b0d08`, and `0x020ab57c` add the shared pointer
+  `p = g + 0x274 + raw_byte * 0x1c` and a tail arg9 based on `p[2]` and
+  `mode` (plus arg11 `(u16)(*(u16 *)(rec + 0x12c) * 3)`).
+- Residue cleanups were scheduling and declaration ties: putting `v28` before
+  `q` in `0x020ab57c`, ordering pointer assignments as `p`, `sb`, `p38`, `n` in
+  `0x020b0d08`, and swapping declaration order of `x`/`m` (the 640/644/712 B
+  extra-call units) or `g`/`p38` (`0x020aa44c`, `0x020cc098`). Each compiled
+  `.o` relocation symbol set matches `relocs.txt`; objdiff 100%,
+  `t10 --check ov002` and `ninja sha1` pass.
