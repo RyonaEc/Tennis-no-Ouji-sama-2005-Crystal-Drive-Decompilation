@@ -4415,3 +4415,95 @@ src/ov002/func_ov002_020b0d08.c:
 src/ov002/func_ov002_020ab57c.c:
     complete
     .text       start:0x020ab57c end:0x020ab824
+
+src/ov002/func_ov002_020cecc0.c:
+    complete
+    .text       start:0x020cecc0 end:0x020cefa4
+
+src/ov002/func_ov002_0209c2a0.c:
+    complete
+    .text       start:0x0209c2a0 end:0x0209c4c4
+
+src/ov002/func_ov002_02090524.c:
+    complete
+    .text       start:0x02090524 end:0x02090810
+
+src/ov002/func_ov002_020ad8d4.c:
+    complete
+    .text       start:0x020ad8d4 end:0x020adbc0
+
+src/ov002/func_ov002_020bc108.c:
+    complete
+    .text       start:0x020bc108 end:0x020bc3f4
+
+src/ov002/func_ov002_020ce9d4.c:
+    complete
+    .text       start:0x020ce9d4 end:0x020cecc0
+
+src/ov002/func_ov002_020f36bc.c:
+    complete
+    .text       start:0x020f36bc end:0x020f39a8
+
+src/ov002/func_ov002_0208f860.c:
+    complete
+    .text       start:0x0208f860 end:0x0208fb54
+
+src/ov002/func_ov002_0209a5f4.c:
+    complete
+    .text       start:0x0209a5f4 end:0x0209a8e8
+
+src/ov002/func_ov002_0209c728.c:
+    complete
+    .text       start:0x0209c728 end:0x0209ca1c
+
+src/ov002/func_ov002_0209eb18.c:
+    complete
+    .text       start:0x0209eb18 end:0x0209ee0c
+
+src/ov002/func_ov002_020a8ba0.c:
+    complete
+    .text       start:0x020a8ba0 end:0x020a8e94
+
+src/ov002/func_ov002_020ad2b0.c:
+    complete
+    .text       start:0x020ad2b0 end:0x020ad5a4
+
+src/ov002/func_ov002_020aee9c.c:
+    complete
+    .text       start:0x020aee9c end:0x020af190
+
+src/ov002/func_ov002_020b66c8.c:
+    complete
+    .text       start:0x020b66c8 end:0x020b69bc
+
+src/ov002/func_ov002_020b6cb8.c:
+    complete
+    .text       start:0x020b6cb8 end:0x020b6fac
+
+src/ov002/func_ov002_020c5fbc.c:
+    complete
+    .text       start:0x020c5fbc end:0x020c62b0
+
+src/ov002/func_ov002_020d6dbc.c:
+    complete
+    .text       start:0x020d6dbc end:0x020d70b0
+
+src/ov002/func_ov002_020d8940.c:
+    complete
+    .text       start:0x020d8940 end:0x020d8c34
+
+src/ov002/func_ov002_020f7948.c:
+    complete
+    .text       start:0x020f7948 end:0x020f7c3c
+
+src/ov002/func_ov002_020e4e60.c:
+    complete
+    .text       start:0x020e4e60 end:0x020e5150
+
+src/ov002/func_ov002_020e632c.c:
+    complete
+    .text       start:0x020e632c end:0x020e6624
+
+src/ov002/func_ov002_020a7338.c:
+    complete
+    .text       start:0x020a7338 end:0x020a7634

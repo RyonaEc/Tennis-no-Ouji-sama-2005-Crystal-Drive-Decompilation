@@ -8639,3 +8639,32 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   extra-call units) or `g`/`p38` (`0x020aa44c`, `0x020cc098`). Each compiled
   `.o` relocation symbol set matches `relocs.txt`; objdiff 100%,
   `t10 --check ov002` and `ninja sha1` pass.
+
+## ov002 solver-family batch (2026-12-16)
+
+- Matched `func_ov002_020cecc0` (740 B) and `func_ov002_0209c2a0` (548 B).
+  `0x020cecc0` needed direct tail reads (`p38[9]` and `*(u16 *)(rec + 0x50)`
+  twice) so mwcc did not cache the flag in a register, the declaration order
+  `p38`/`g` swapped, and the initial `*(u16 *)(sb + 0x10a) = 1;` before the
+  tail condition; an early return was not required. `0x0209c2a0` uses the
+  `q = *(s32 *)(rec + 0x128) * 5 / 4` formula, `v28 = 0x400000`, the stack
+  pair `d[2]` with `(s16)(*(u8 *)...)` reads, and the split
+  `y = v * 0x168; y = (s16)(y / 0x10000);` before the `0x2e` tail.
+- Reconstructed the 748–764 B solver family from one source template and
+  matched 21 variants: five 748 B (`0x02090524`, `0x020ad8d4`, `0x020bc108`,
+  `0x020ce9d4`, `0x020f36bc`), thirteen 756 B (`0x0208f860`, `0x0209a5f4`,
+  `0x0209c728`, `0x0209eb18`, `0x020a8ba0`, `0x020ad2b0`, `0x020aee9c`,
+  `0x020b66c8`, `0x020b6cb8`, `0x020c5fbc`, `0x020d6dbc`, `0x020d8940`,
+  `0x020f7948`), `0x020e4e60` (752 B), `0x020e632c` (760 B), and
+  `0x020a7338` (764 B). Variants change the `func_02034148` argument
+  (`0`, `-0x157c`, `-0x2af8`, `-0x4074`), the tail arg5 (same negative
+  constant), `func_ov002_0205bee4` arg (`0x1e`, `0x28`, `0x2d`, `0x32`,
+  `0x3c`), `v28`, the height constant, arg7 and arg8. The exact loop trick is
+  `z = k * v + k * (k * d) / -2 + *(s32 *)(sb + 8);`, which keeps retail's
+  `asr`/`rsb`/`add` operand order where `- ... / 2` did not. The 764 B unit
+  also needed `(u16)(*(u16 *)(rec + 0x12c) << 1)` for the two extra
+  instructions.
+- The whole batch is 23 functions, 17,132 B. Every compiled `.o` has 13
+  relocations that match `relocs.txt`; objcheck, objdiff 100%,
+  `t10 --check ov002` and `ninja sha1` pass. Totals are now 2,403 / 3,806
+  functions and 411,488 / 1,841,700 bytes.
