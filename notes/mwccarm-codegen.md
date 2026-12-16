@@ -2768,3 +2768,5 @@ The same function also shows the widening pair: `(u16)(*(u32 *)(a0 - 4) & 0xff)`
 gives retail's `ldr / and #0xff / lsl #16 / lsr #16 / ands #1`.  Writing the
 load as `*(u8 *)` gives a single `ldrb` and loses 8 bytes, and writing
 `(u8)(*(u32 *)...)` in a `u16` local folds the widening away.
+
+| A local pair pun with `*(s16 *)((u8 *)d + 2)` keeps the pair in memory and loads high halves with `ldrsh`; splitting `y = v * 0x168; y = (s16)(y / 0x10000);` breaks the `r3`/`ip` scratch tie | 2 units matched (`ov002 0x020af6b8` and `0x020cc878`, 548 B each) | 2026-12-16 af6b8 |

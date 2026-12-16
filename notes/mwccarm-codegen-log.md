@@ -8602,3 +8602,14 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   `020c2608` `func_ov002_020759d4`, `020c261c` `data_ov002_02102070`,
   `020c2620` `data_ov002_020fb544`); objdiff 100%, `t10 --check ov002` and
   `ninja sha1` pass.
+
+## ov002 0x020af6b8 and 0x020cc878 matches (2026-12-16)
+
+- Matched `func_ov002_020af6b8` (548 B) and its twin `func_ov002_020cc878`
+  (548 B). A local `s32 d[2]` with reads through `*(s16 *)((u8 *)d + 6)` and
+  `*(s16 *)((u8 *)d + 2)` kept the pair on the stack and produced the retail
+  high-half `ldrsh` loads. Splitting the angle variant into
+  `y = v * 0x168; y = (s16)(y / 0x10000);` broke the `r3`/`ip` scratch tie.
+  The twin differs only in the `func_ov002_02057068` mode constant (`0x6d` vs
+  `0xca`). The compiled `.o` relocation symbols match `relocs.txt` for both
+  units; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
