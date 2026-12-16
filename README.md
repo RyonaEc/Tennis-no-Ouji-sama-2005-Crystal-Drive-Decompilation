@@ -36,13 +36,13 @@ tennis_ATOJ.nds: OK
 
 | | Matching C | Total | Share |
 |---|---:|---:|---:|
-| Functions | 2,403 | 3,806 | 63.14% |
-| Code | 411,488 B | 1,841,700 B | 22.34% |
+| Functions | 2,410 | 3,806 | 63.32% |
+| Code | 416,496 B | 1,841,700 B | 22.61% |
 | Data | 630,724 B | 801,936 B | 78.65% |
-| Units | 4,692 | 5,374 | 87.31% |
+| Units | 4,699 | 5,385 | 87.26% |
 
 The badges above use objdiff's stricter pair, `matched_functions` and `matched_code`, which
-now agree with the complete counts exactly: every one of the 4,692 units scores 100%, so a
+now agree with the complete counts exactly: every one of the 4,699 units scores 100%, so a
 complete unit and a matched unit are the same thing today.
 
 Data is now matched through the same pipeline as code: a delinks entry with a `.data`

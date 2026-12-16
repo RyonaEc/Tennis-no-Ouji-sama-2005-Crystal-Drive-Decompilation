@@ -8668,3 +8668,23 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
   relocations that match `relocs.txt`; objcheck, objdiff 100%,
   `t10 --check ov002` and `ninja sha1` pass. Totals are now 2,403 / 3,806
   functions and 411,488 / 1,841,700 bytes.
+
+## ov002 628 B and 832 B batch (2026-12-16)
+
+- Matched the four 628 B functions `0x0208f5ec`, `0x02094864`, `0x02094cf8`
+  and `0x020e2f54`. The exact early sequence needs `b = a + 0x180000;` assigned
+  after the mode swap, so mwcc emits the second rematerialised `add`/`rsb` and
+  the `lim`/`other` block stays byte-exact. Top initialisation order
+  `raw`, `rec`, `p`, `mode`, `state` fixes the prologue colours and scheduling;
+  tail order `d`, `dir`, `coef`, `v28 -= *(s32 *)(state + 4)`, `h`, the two
+  clamps, then `0204f6ac` fixes the remaining scheduling. The three siblings
+  change `v28` (`0x200000`), the angle offset (`0x300000`), `p[2]` (`0x2d` or
+  `0x2e`), `h = 0x100000`, direction fallback (`-0xbb8`) and tail arg9
+  (`0x10`, `0xe`, `0x11c`).
+- Matched the three 832 B functions `0x020b1e34`, `0x020b476c`, `0x020c8a4c`
+  from the solver template; the 832 B family changes tail arg9 (`0x78`, `0x81`,
+  `0xbf`), and `0x020c8a4c` also uses `0205bee4` arg `0x14`, coefficient
+  `0x4074`, `020528cc` arg `-0x2af8` and tail arg6 `-0x2af8`.
+- All seven pass objcheck (7 or 10 relocations), objdiff 100%,
+  `t10 --check ov002` and `ninja sha1`. Totals are now 2,410 / 3,806
+  functions and 416,496 / 1,841,700 bytes.

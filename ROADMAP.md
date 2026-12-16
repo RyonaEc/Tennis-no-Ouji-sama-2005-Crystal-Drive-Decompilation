@@ -146,22 +146,22 @@ What changed in this revision, and why:
   `asr`/`rsb`/`add` order; the 764 B unit also narrows
   `*(u16 *)(rec + 0x12c) << 1` through `(u16)`. All 23 pass objcheck,
   objdiff 100%, `t10 --check ov002` and `ninja sha1`.
-- **Landmarks passed.** Code is now 22.34% (411,488 B), functions 63.14%
-  (2,403), complete units 4,692 / 5,374.
+- **Landmarks passed.** Code is now 22.61% (416,496 B), functions 63.32%
+  (2,410), complete units 4,699 / 5,385.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,403 | 3,806 | **1,403** |
-| Code | 411,488 B | 1,841,700 B | **1,430,212 B** |
+| Functions | 2,410 | 3,806 | **1,396** |
+| Code | 416,496 B | 1,841,700 B | **1,425,204 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,692 | 5,374 | **682** |
+| Complete units | 4,699 | 5,385 | **686** |
 
-**63.14% of functions but 22.34% of code bytes.**
+**63.32% of functions but 22.61% of code bytes.**
 
-`true_fresh.txt` has 1,391 unmatched entries; `walls.txt` parks 716 index lines
-over 684 distinct units (276 lines in ov002, 230 in arm9). The 842 entries that
+`true_fresh.txt` has 1,384 unmatched entries; `walls.txt` parks 716 index lines
+over 684 distinct units (276 lines in ov002, 230 in arm9). The 668 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
