@@ -4,7 +4,7 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-12-16** with
+Every figure below was measured against this tree on **2026-12-17** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
 `tools/match/famsurvey.py ov002`, `tools/match/walls.py` and a count of
 `tools/match/true_fresh.txt`. Re-measure before trusting a number that decides
@@ -146,32 +146,32 @@ What changed in this revision, and why:
   `asr`/`rsb`/`add` order; the 764 B unit also narrows
   `*(u16 *)(rec + 0x12c) << 1` through `(u16)`. All 23 pass objcheck,
   objdiff 100%, `t10 --check ov002` and `ninja sha1`.
-- **Landmarks passed.** Code is now 22.61% (416,496 B), functions 63.32%
-  (2,410), complete units 4,699 / 5,385.
+- **Landmarks passed.** Code is now 22.73% (418,552 B), functions 63.37%
+  (2,412), complete units 4,701 / 5,387.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,410 | 3,806 | **1,396** |
-| Code | 416,496 B | 1,841,700 B | **1,425,204 B** |
+| Functions | 2,412 | 3,806 | **1,394** |
+| Code | 418,552 B | 1,841,700 B | **1,423,148 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,699 | 5,385 | **686** |
+| Complete units | 4,701 | 5,387 | **686** |
 
-**63.32% of functions but 22.61% of code bytes.**
+**63.37% of functions but 22.73% of code bytes.**
 
-`true_fresh.txt` has 1,384 unmatched entries; `walls.txt` parks 716 index lines
-over 684 distinct units (276 lines in ov002, 230 in arm9). The 668 entries that
+`true_fresh.txt` has 1,382 unmatched entries; `walls.txt` parks 716 index lines
+over 684 distinct units (276 lines in ov002, 230 in arm9). The 833 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 35 | 17,148 |
-| 512-1023 B | 414 | 302,468 |
-| 1024-2047 B | 232 | 332,160 |
+| 512-1023 B | 407 | 297,460 |
+| 1024-2047 B | 230 | 330,104 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **842** | **1,230,968** |
+| **free total** | **833** | **1,223,904** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.

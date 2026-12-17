@@ -8688,3 +8688,23 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
 - All seven pass objcheck (7 or 10 relocations), objdiff 100%,
   `t10 --check ov002` and `ninja sha1`. Totals are now 2,410 / 3,806
   functions and 416,496 / 1,841,700 bytes.
+
+## ov002 1028 B pair (2026-12-17)
+
+- Matched `func_ov002_020b1a30` and `func_ov002_020cdf90` (1028 B each,
+  11 relocations each; the sibling differs only in tail arg9 `0x79` -> `0xda`).
+- The loop uses a second global load after the `func_0205bf64()` call in `g2`
+  and an explicit `V3 *pp;` with `pp = pts;` in the loop initializer
+  (`for (i = 0, pp = pts; i < 4; i++, cur += 0x158)`). Declaring `pp` before
+  `pts` and putting the assignment in the initializer after `i = 0` gave
+  retail's `g2` in `r3`, `pts` pointer in `ip`, and preheader `ldr` order.
+- The distance check needs `dy` first and multiplication order `dy * dy + dx * dx`:
+  `s32 dy = *(s16 *)(rec + 6) - *(s16 *)(cur + 6);`,
+  `s32 dx = *(s16 *)(rec + 0xa) - *(s16 *)(cur + 0xa);`.
+- Splitting the angle scale after `q *= sign` as `y = (y << 8) / 360;`
+  before `func_ov002_0204f770(q, ((s16)(sign * y)) & 0xff, out);` closed the
+  tail: `y` stayed in `r0`, `q * sign` in `r1`, the 360 magic in `r5` and the
+  angle temp in `r7`.
+- Both pass objcheck, objdiff 100%, `t10 --check ov002`, `asmcheck.py` and
+  `ninja sha1`. Totals are now 2,412 / 3,806 functions and
+  418,552 / 1,841,700 bytes.
