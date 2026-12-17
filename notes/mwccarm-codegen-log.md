@@ -8708,3 +8708,21 @@ Python 3.15 interpreter that has both for `reg.py`, `fastmatch.py` and
 - Both pass objcheck, objdiff 100%, `t10 --check ov002`, `asmcheck.py` and
   `ninja sha1`. Totals are now 2,412 / 3,806 functions and
   418,552 / 1,841,700 bytes.
+
+## ov002 948 B pair (2026-12-17)
+
+- Matched `func_ov002_020c9e6c` and `func_ov002_020cfe78` (948 B each,
+  11 relocations each; the sibling differs only in tail arg9 `0xc8` -> `0xe0`).
+- This is the shorter form of the 1028 B template: drop the `g2` second global
+  load and threshold test, copy each valid point and count it unconditionally,
+  use `v28 = 0x760000`, and replace the `switch (count)` with `if (count == 1)`
+  followed by the direction select and `if (sel == 3)` / `else if (sel == 0)` /
+  `else` comparisons. The tail calls `0204f898` and `020780f8` with arg6
+  `-0x157c`; there is no optional `020528cc` call.
+- The only colour residue was `sb`/`rec` (`r6`/`r7`) plus `g` (`fp`). Moving
+  `rec` to the early `sb` declaration slot and declaring `sb` just before `g`
+  (order `rec`, `sb`, `g`) restored all three registers; putting `sb` after `g`
+  moved `g` into `r6` and `sb` into `fp`.
+- Both pass objcheck, objdiff 100%, `t10 --check ov002`, `asmcheck.py` and
+  `ninja sha1`. Totals are now 2,414 / 3,806 functions and
+  420,448 / 1,841,700 bytes.
