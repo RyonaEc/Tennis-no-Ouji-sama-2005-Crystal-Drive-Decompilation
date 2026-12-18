@@ -4,7 +4,7 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-12-17** with
+Every figure below was measured against this tree on **2026-12-18** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
 `tools/match/famsurvey.py ov002`, `tools/match/walls.py` and a count of
 `tools/match/true_fresh.txt`. Re-measure before trusting a number that decides
@@ -176,32 +176,39 @@ What changed in this revision, and why:
   radius selection and direct `sb` fields; `0x020ba74c` (564 B) uses the
   direct `d[]` angle setup with `0205bf64` radius and per-index tail
   truncation `rec[0x12c] * 3`.
-- **Landmarks passed.** Code is now 23.10% (425,516 B), functions 63.66%
-  (2,423), complete units 4,712 / 5,402.
+- **Solver and physics siblings add five functions, 3,304 B.** `ov002
+  0x020e9424` (564 B), `0x020ecd6c` (952 B), `0x020945e4` (640 B),
+  `0x020ca7ac` (576 B), and `0x020df260` (572 B) match the existing solver
+  and physics templates with new constants, field offsets, and tail arguments.
+  `0x020df260` takes a second argument that selects the sign of `d[0]`.
+  Relocation symbols match `relocs.txt`; objdiff 100%, `t10 --check ov002`
+  and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 23.28% (428,820 B), functions 63.79%
+  (2,428), complete units 4,717 / 5,410.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,423 | 3,806 | **1,383** |
-| Code | 425,516 B | 1,841,700 B | **1,416,184 B** |
+| Functions | 2,428 | 3,806 | **1,378** |
+| Code | 428,820 B | 1,841,700 B | **1,412,880 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,712 | 5,402 | **690** |
+| Complete units | 4,717 | 5,410 | **693** |
 
-**63.66% of functions but 23.10% of code bytes.**
+**63.79% of functions but 23.28% of code bytes.**
 
-`true_fresh.txt` has 1,371 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 822 entries that
+`true_fresh.txt` has 1,366 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 817 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 33 | 16,164 |
-| 512-1023 B | 398 | 291,480 |
+| 512-1023 B | 393 | 288,176 |
 | 1024-2047 B | 230 | 330,104 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **822** | **1,216,940** |
+| **free total** | **817** | **1,213,636** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -209,7 +216,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
-| OV002 | 26.21% (187,560 / 715,724 B) | 630 | 300 | 61.19% |
+| OV002 | 26.67% (190,864 / 715,724 B) | 625 | 303 | 61.19% |
 | OV003 | 11.54% (67,728 / 586,712 B) | 340 | 113 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
