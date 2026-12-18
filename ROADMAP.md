@@ -159,32 +159,38 @@ What changed in this revision, and why:
   `q`) and locals (`off`, `sign`, `r`, `q`, `p9c`, `mode`, `g`, `rec`, `n`)
   closes the schedule. Relocation symbols match `relocs.txt`; objdiff 100%,
   `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 22.86% (420,924 B), functions 63.45%
-  (2,415), complete units 4,704 / 5,391.
+- **Entity-family pair matches without the angle helper.** `ov002 0x020b4e88`
+  (512 B) and `0x020ba980` (528 B) reuse the entity template with
+  `q = rec[0x128] * 6 / 2`, `v28 = ±0x2c0000`, direct `d[]` setup, and radius
+  `0x510000`; the 528 B sibling also truncates `rec[0x12c] * 3` to u16.
+  Relocation symbols match `relocs.txt`; objdiff 100%, `t10 --check ov002`
+  and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 22.91% (421,964 B), functions 63.50%
+  (2,417), complete units 4,706 / 5,394.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,415 | 3,806 | **1,391** |
-| Code | 420,924 B | 1,841,700 B | **1,420,776 B** |
+| Functions | 2,417 | 3,806 | **1,389** |
+| Code | 421,964 B | 1,841,700 B | **1,419,736 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,704 | 5,391 | **687** |
+| Complete units | 4,706 | 5,394 | **688** |
 
-**63.45% of functions but 22.86% of code bytes.**
+**63.50% of functions but 22.91% of code bytes.**
 
-`true_fresh.txt` has 1,379 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 830 entries that
+`true_fresh.txt` has 1,377 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 828 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 34 | 16,672 |
-| 512-1023 B | 405 | 295,564 |
+| 512-1023 B | 403 | 294,524 |
 | 1024-2047 B | 230 | 330,104 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **830** | **1,221,532** |
+| **free total** | **828** | **1,220,492** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -192,7 +198,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
-| OV002 | 25.56% (182,968 / 715,724 B) | 638 | 297 | 61.19% |
+| OV002 | 25.71% (184,008 / 715,724 B) | 636 | 298 | 61.19% |
 | OV003 | 11.54% (67,728 / 586,712 B) | 340 | 113 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
