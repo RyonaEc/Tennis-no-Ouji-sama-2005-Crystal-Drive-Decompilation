@@ -4562,3 +4562,15 @@ src/ov002/func_ov002_020b4e88.c:
 src/ov002/func_ov002_020ba980.c:
     complete
     .text       start:0x020ba980 end:0x020bab90
+
+src/ov002/func_ov002_020bdb14.c:
+    complete
+    .text       start:0x020bdb14 end:0x020bdd80
+
+src/ov002/func_ov002_020be1f0.c:
+    complete
+    .text       start:0x020be1f0 end:0x020be490
+
+src/ov002/func_ov002_020be9e0.c:
+    complete
+    .text       start:0x020be9e0 end:0x020bec84
