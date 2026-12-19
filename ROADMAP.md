@@ -183,32 +183,39 @@ What changed in this revision, and why:
   `0x020df260` takes a second argument that selects the sign of `d[0]`.
   Relocation symbols match `relocs.txt`; objdiff 100%, `t10 --check ov002`
   and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 23.28% (428,820 B), functions 63.79%
-  (2,428), complete units 4,717 / 5,410.
+- **Four entity/solver-base variants match, 2,980 B.** `ov002 0x020df01c`
+  (580 B), `0x020c8738` (788 B), `0x020f1ddc` (792 B), and `0x020f0bec`
+  (820 B) reuse the 580–820 B templates: `0x020df01c` uses the
+  `0x2af8` formula and tail `0x10b`; `0x020c8738` and `0x020f1ddc` needed
+  `s32 m` declared before `s32 x`; `0x020f0bec` selects tail arg9 `0x155`
+  instead of `0x154` on its direction conditions. Relocation symbols match
+  `relocs.txt`; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 23.45% (431,800 B), functions 63.90%
+  (2,432), complete units 4,721 / 5,415.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,428 | 3,806 | **1,378** |
-| Code | 428,820 B | 1,841,700 B | **1,412,880 B** |
+| Functions | 2,432 | 3,806 | **1,374** |
+| Code | 431,800 B | 1,841,700 B | **1,409,900 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,717 | 5,410 | **693** |
+| Complete units | 4,721 | 5,415 | **694** |
 
-**63.79% of functions but 23.28% of code bytes.**
+**63.90% of functions but 23.45% of code bytes.**
 
-`true_fresh.txt` has 1,366 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 817 entries that
+`true_fresh.txt` has 1,362 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 813 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 33 | 16,164 |
-| 512-1023 B | 393 | 288,176 |
+| 512-1023 B | 389 | 285,196 |
 | 1024-2047 B | 230 | 330,104 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **817** | **1,213,636** |
+| **free total** | **813** | **1,210,656** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -216,7 +223,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
-| OV002 | 26.67% (190,864 / 715,724 B) | 625 | 303 | 61.19% |
+| OV002 | 27.08% (193,844 / 715,724 B) | 621 | 304 | 61.19% |
 | OV003 | 11.54% (67,728 / 586,712 B) | 340 | 113 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
@@ -340,8 +347,8 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 727 index lines over 691 distinct units; 278
-lines are in ov002 and 206 in arm9. Re-read a wall with
+`tools/match/walls.txt` now has 722 index lines over 685 distinct units; 276
+lines are in ov002 and 230 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 
 **Bounded - do not re-spend:** register colouring/allocation ties, BLX
