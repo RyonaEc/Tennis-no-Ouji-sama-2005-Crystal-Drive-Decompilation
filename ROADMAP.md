@@ -250,21 +250,29 @@ What changed in this revision, and why:
   (476 B) is an if/else-if chain on a flag word; writing the flag test as
   `== 0` puts the else body first and shares the tail stores. Objdiff 100%,
   `t10 --check` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.14% (444,568 B), functions 64.45%
-  (2,453), complete units 4,742 / 5,430.
+- **One more ov004 loop match, 100 B.** `ov004 0x02050068` walks a data
+table: it reads an entry count from the object, loads each pointer at `+0x20`,
+compares the object word at `+0xc` with the pointer's word at `+0x98`, and on
+an equal value calls the function pointer at `+8`, stores `-1` at `+0x18` and
+returns 1. Declaring the loop counter `u32 i` and writing the bound test as
+`(s32)i < (s32)n` gives retail's signed branches and keeps the count in r2 and
+the compared field in r3. Objdiff 100%, `t10 --check ov004` and `ninja sha1`
+pass.
+- **Landmarks passed.** Code is now 24.14% (444,668 B), functions 64.48%
+  (2,454), complete units 4,743 / 5,431.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,453 | 3,806 | **1,353** |
-| Code | 444,568 B | 1,841,700 B | **1,397,132 B** |
+| Functions | 2,454 | 3,806 | **1,352** |
+| Code | 444,668 B | 1,841,700 B | **1,397,032 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,742 | 5,430 | **688** |
+| Complete units | 4,743 | 5,431 | **687** |
 
-**64.45% of functions but 24.14% of code bytes.**
+**64.48% of functions but 24.14% of code bytes.**
 
-`true_fresh.txt` has 1,341 unmatched entries; `walls.txt` parks 722 index lines
+`true_fresh.txt` has 1,340 unmatched entries; `walls.txt` parks 722 index lines
 over 685 distinct units (276 lines in ov002, 230 in arm9). The 796 entries that
 are not parked have this size shape:
 
@@ -285,7 +293,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
 | OV002 | 28.64% (204,988 / 715,724 B) | 602 | 298 | 61.19% |
 | OV003 | 11.82% (69,352 / 586,712 B) | 338 | 113 | 82.87% |
-| OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
+| OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
 | OV008 | 43.77% (4,788 / 10,940 B) | 12 | 8 | 93.33% |
