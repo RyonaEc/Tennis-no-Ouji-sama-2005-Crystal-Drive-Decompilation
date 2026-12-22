@@ -4,7 +4,7 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-12-19** with
+Every figure below was measured against this tree on **2026-12-22** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
 `tools/match/famsurvey.py ov002`, `tools/match/walls.py` and a count of
 `tools/match/true_fresh.txt`. Re-measure before trusting a number that decides
@@ -258,32 +258,37 @@ returns 1. Declaring the loop counter `u32 i` and writing the bound test as
 `(s32)i < (s32)n` gives retail's signed branches and keeps the count in r2 and
 the compared field in r3. Objdiff 100%, `t10 --check ov004` and `ninja sha1`
 pass.
-- **Landmarks passed.** Code is now 24.14% (444,668 B), functions 64.48%
-  (2,454), complete units 4,743 / 5,431.
+- **Pointer-to-array indexing closes an ov010 loop, 472 B.** `ov010 0x02052534`
+  reads a loop value through `((u16 *)((u8 *)a4 + 2))[i]` and increments a
+  per-index counter. Writing the counter as a one-element array index,
+  `((u32 (*)[1])(...))[idx][0x7f1] += 1`, gives retail's pre-indexed RMW without
+  hoisting `idx * 4`. Objdiff 100%, `t10 --check ov010` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.17% (445,140 B), functions 64.50%
+  (2,455), complete units 4,744 / 5,432.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,454 | 3,806 | **1,352** |
-| Code | 444,668 B | 1,841,700 B | **1,397,032 B** |
+| Functions | 2,455 | 3,806 | **1,351** |
+| Code | 445,140 B | 1,841,700 B | **1,396,560 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,743 | 5,431 | **687** |
+| Complete units | 4,744 | 5,432 | **688** |
 
-**64.48% of functions but 24.14% of code bytes.**
+**64.50% of functions but 24.17% of code bytes.**
 
-`true_fresh.txt` has 1,340 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 796 entries that
+`true_fresh.txt` has 1,339 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 795 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 31 | 15,212 |
+| 256-511 B | 30 | 14,740 |
 | 512-1023 B | 375 | 275,376 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **796** | **1,198,736** |
+| **free total** | **795** | **1,198,264** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -299,7 +304,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV008 | 43.77% (4,788 / 10,940 B) | 12 | 8 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
 | OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
-| OV010 | 5.09% (1,280 / 25,144 B) | 23 | 8 | 99.92% |
+| OV010 | 6.97% (1,752 / 25,144 B) | 22 | 8 | 99.92% |
 
 OV002 and OV003 together hold 74% of the remaining code.
 
