@@ -13,18 +13,18 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 | Metric | Matched | Total | Progress |
 |---|---:|---:|---|
-| Code | 437,736 B | 1,841,700 B | 23.77% `██████░░░░░░░░░░░░░░░░░░` |
-| Functions | 2,441 | 3,806 | 64.14% `███████████████░░░░░░░░░` |
-| Fuzzy match | 23.77% | n/a | `██████░░░░░░░░░░░░░░░░░░` |
+| Code | 438,372 B | 1,841,700 B | 23.80% `██████░░░░░░░░░░░░░░░░░░` |
+| Functions | 2,442 | 3,806 | 64.16% `███████████████░░░░░░░░░` |
+| Fuzzy match | 23.80% | n/a | `██████░░░░░░░░░░░░░░░░░░` |
 | Data | 630,724 B | 801,936 B | 78.65% `███████████████████░░░░░` |
-| Complete units | 4,730 | 5,420 | 87.27% `█████████████████████░░░` |
+| Complete units | 4,731 | 5,422 | 87.26% `█████████████████████░░░` |
 
 ## By module
 
 | Module | Code | Functions | Fuzzy | Data | Complete units |
 |---|---:|---:|---:|---:|---:|
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 1,202 / 1,377 (87.3%) | 48.28% | 13.20% (9,224 / 69,856 B) | 1,333 / 1,465 |
-| OV002 | 27.91% (199,780 / 715,724 B) | 748 / 1,360 (55.0%) | 27.91% | 61.19% (20,904 / 34,164 B) | 1,304 / 1,604 |
+| OV002 | 28.00% (200,416 / 715,724 B) | 749 / 1,360 (55.1%) | 28.00% | 61.19% (20,904 / 34,164 B) | 1,305 / 1,606 |
 | OV003 | 11.54% (67,728 / 586,712 B) | 207 / 547 (37.8%) | 11.54% | 82.87% (53,572 / 64,648 B) | 714 / 827 |
 | OV004 | 13.07% (11,712 / 89,584 B) | 93 / 170 (54.7%) | 13.07% | 86.66% (23,748 / 27,404 B) | 706 / 760 |
 | OV005 | 24.33% (34,776 / 142,964 B) | 85 / 166 (51.2%) | 24.33% | 87.59% (323,324 / 369,132 B) | 341 / 383 |
@@ -36,6 +36,6 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 ## Against the whole ROM
 
-2,441 of 3,806 functions (64.14%) and 437,736 of 1,841,700 code bytes (23.77%) are matching C; the rest are still delinked assembly.
+2,442 of 3,806 functions (64.16%) and 438,372 of 1,841,700 code bytes (23.80%) are matching C; the rest are still delinked assembly.
 
 630,724 bytes of `.data` are matching C definitions; the rest of the data sections are still raw bytes in the delinked image.
