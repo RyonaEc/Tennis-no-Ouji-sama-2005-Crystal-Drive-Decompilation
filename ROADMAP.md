@@ -219,21 +219,27 @@ What changed in this revision, and why:
   formula and tail arg6 `-0x4074`; local geometry temporaries in `a,c,b,d`
   load order reproduce the `r2`/`r3` allocation. Relocation symbols match
   `relocs.txt`; objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 23.80% (438,372 B), functions 64.16%
-  (2,442), complete units 4,731 / 5,422.
+- **Four parked variant functions match, 848 B.** `ov002 0x0204f320` and
+  `0x0204f3cc` (172 B each) reuse the `0204f478` record-slot template;
+  `0x020959a8` and `0x020f6258` (252 B each) use a local `ret` and separate
+  `dir` with call order `02078858`, `02078208`, `0204d270` to match the
+  branch and register allocation. Relocation symbols match `relocs.txt`;
+  objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 23.85% (439,220 B), functions 64.27%
+  (2,446), complete units 4,735 / 5,426.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,442 | 3,806 | **1,364** |
-| Code | 438,372 B | 1,841,700 B | **1,403,328 B** |
+| Functions | 2,446 | 3,806 | **1,360** |
+| Code | 439,220 B | 1,841,700 B | **1,402,480 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,731 | 5,422 | **691** |
+| Complete units | 4,735 | 5,426 | **691** |
 
-**64.16% of functions but 23.80% of code bytes.**
+**64.27% of functions but 23.85% of code bytes.**
 
-`true_fresh.txt` has 1,352 unmatched entries; `walls.txt` parks 722 index lines
+`true_fresh.txt` has 1,348 unmatched entries; `walls.txt` parks 722 index lines
 over 685 distinct units (276 lines in ov002, 230 in arm9). The 803 entries that
 are not parked have this size shape:
 
@@ -252,7 +258,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
-| OV002 | 28.00% (200,416 / 715,724 B) | 611 | 301 | 61.19% |
+| OV002 | 28.12% (201,264 / 715,724 B) | 607 | 301 | 61.19% |
 | OV003 | 11.54% (67,728 / 586,712 B) | 340 | 113 | 82.87% |
 | OV004 | 13.07% (11,712 / 89,584 B) | 77 | 54 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
