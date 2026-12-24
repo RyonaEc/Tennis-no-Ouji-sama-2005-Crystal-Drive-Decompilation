@@ -292,21 +292,26 @@ pass.
   the first record mode set to `3`, and the second record's byte at `0x27`
   set to `0x3f` with the two trailing halfword stores removed. Objdiff 100%,
   `t10 --check ov008` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.31% (447,744 B), functions 64.63%
-  (2,460), complete units 4,749 / 5,437.
+- **Bitfield half-word record and source order close an ov008 unit.**
+  `ov008 0x0204da58` (628 B) matches with a `u16` bitfield struct for the
+  record's 10/2/4-bit fields and the branch statement order that gives
+  retail's scheduling. Objdiff 100%, `t10 --check ov008` and `ninja sha1`
+  pass.
+- **Landmarks passed.** Code is now 24.35% (448,372 B), functions 64.66%
+  (2,461), complete units 4,750 / 5,437.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,460 | 3,806 | **1,346** |
-| Code | 447,744 B | 1,841,700 B | **1,393,956 B** |
+| Functions | 2,461 | 3,806 | **1,345** |
+| Code | 448,372 B | 1,841,700 B | **1,393,328 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,749 | 5,437 | **688** |
+| Complete units | 4,750 | 5,437 | **687** |
 
-**64.63% of functions but 24.31% of code bytes.**
+**64.66% of functions but 24.35% of code bytes.**
 
-`true_fresh.txt` has 1,334 unmatched entries; `walls.txt` parks 722 index lines
+`true_fresh.txt` has 1,333 unmatched entries; `walls.txt` parks 722 index lines
 over 685 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
 are not parked have this size shape:
 
@@ -330,7 +335,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
-| OV008 | 57.81% (6,324 / 10,940 B) | 9 | 7 | 93.33% |
+| OV008 | 63.55% (6,952 / 10,940 B) | 8 | 6 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
 | OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
 | OV010 | 8.92% (2,244 / 25,144 B) | 21 | 9 | 99.92% |
