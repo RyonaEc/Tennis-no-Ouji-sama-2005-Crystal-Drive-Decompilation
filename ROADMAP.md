@@ -297,21 +297,25 @@ pass.
   record's 10/2/4-bit fields and the branch statement order that gives
   retail's scheduling. Objdiff 100%, `t10 --check ov008` and `ninja sha1`
   pass.
-- **Landmarks passed.** Code is now 24.35% (448,372 B), functions 64.66%
-  (2,461), complete units 4,750 / 5,437.
+- **Slot setup loop closes an arm9 unit.** `arm9 0x0201cbe4` (468 B)
+  matches after extracting the multiply result into a local variable and using
+  a pointer local for the flag RMW. Objdiff 100%, `t10 --check arm9` and
+  `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.37% (448,840 B), functions 64.69%
+  (2,462), complete units 4,751 / 5,437.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,461 | 3,806 | **1,345** |
-| Code | 448,372 B | 1,841,700 B | **1,393,328 B** |
+| Functions | 2,462 | 3,806 | **1,344** |
+| Code | 448,840 B | 1,841,700 B | **1,392,860 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,750 | 5,437 | **687** |
+| Complete units | 4,751 | 5,437 | **686** |
 
-**64.66% of functions but 24.35% of code bytes.**
+**64.69% of functions but 24.37% of code bytes.**
 
-`true_fresh.txt` has 1,333 unmatched entries; `walls.txt` parks 722 index lines
+`true_fresh.txt` has 1,332 unmatched entries; `walls.txt` parks 722 index lines
 over 685 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
 are not parked have this size shape:
 
@@ -329,7 +333,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
-| ARM9 main | 48.28% (108,436 / 224,616 B) | 175 | 132 | 13.20% |
+| ARM9 main | 48.48% (108,904 / 224,616 B) | 174 | 131 | 13.20% |
 | OV002 | 28.72% (205,564 / 715,724 B) | 601 | 298 | 61.19% |
 | OV003 | 11.82% (69,352 / 586,712 B) | 338 | 113 | 82.87% |
 | OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
