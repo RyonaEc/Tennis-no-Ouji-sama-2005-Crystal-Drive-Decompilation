@@ -286,32 +286,38 @@ pass.
   three ring-drain loops then needed plain `slot`, `slot2` and `slot3` locals
   in declaration order `n, i, slot, h` to keep `r6`/`r7`/`r8` in retail order.
   Objdiff 100%, `t10 --check ov008` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.28% (447,196 B), functions 64.61%
-  (2,459), complete units 4,748 / 5,436.
+- **Sibling constants close an ov008 unit, 548 B.** `ov008 0x0204ed64`
+  matched by reusing the `ov002 0x020848e8` shape with the overlay base at
+  `g + 0x40`, the two record words changed to `0x08111118` and `0x00211010`,
+  the first record mode set to `3`, and the second record's byte at `0x27`
+  set to `0x3f` with the two trailing halfword stores removed. Objdiff 100%,
+  `t10 --check ov008` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.31% (447,744 B), functions 64.63%
+  (2,460), complete units 4,749 / 5,437.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,459 | 3,806 | **1,347** |
-| Code | 447,196 B | 1,841,700 B | **1,394,504 B** |
+| Functions | 2,460 | 3,806 | **1,346** |
+| Code | 447,744 B | 1,841,700 B | **1,393,956 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,748 | 5,436 | **688** |
+| Complete units | 4,749 | 5,437 | **688** |
 
-**64.61% of functions but 24.28% of code bytes.**
+**64.63% of functions but 24.31% of code bytes.**
 
-`true_fresh.txt` has 1,335 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 791 entries that
+`true_fresh.txt` has 1,334 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
 | 256-511 B | 27 | 13,260 |
-| 512-1023 B | 374 | 274,800 |
+| 512-1023 B | 373 | 274,252 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **791** | **1,196,208** |
+| **free total** | **790** | **1,195,660** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -324,7 +330,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
-| OV008 | 52.80% (5,776 / 10,940 B) | 10 | 7 | 93.33% |
+| OV008 | 57.81% (6,324 / 10,940 B) | 9 | 7 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
 | OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
 | OV010 | 8.92% (2,244 / 25,144 B) | 21 | 9 | 99.92% |
