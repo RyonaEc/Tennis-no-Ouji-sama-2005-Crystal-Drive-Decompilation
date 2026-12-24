@@ -268,32 +268,38 @@ pass.
   `p + i * 8 + 6` to `p + 6 + i * 8`. The second change moves the temporary
   base pointer from `r3` to `r2`, matching retail. Objdiff 100%,
   `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.20% (445,716 B), functions 64.53%
-  (2,456), complete units 4,745 / 5,433.
+- **Pointer alias sets callee-saved colours, 492 B.** `ov010 0x02051ae4`
+  matched after casting the loop offset shift as `((s32)ip >> 5)` so `asr`
+  stays folded into `orr`, and adding a local `u8 **pp =
+  &data_ov010_0205e500;` alias used by the body. The alias rotates `r4`/`r5`/`r6`
+  to retail's base, counter and data registers. Objdiff 100%,
+  `t10 --check ov010` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.23% (446,208 B), functions 64.56%
+  (2,457), complete units 4,746 / 5,435.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,456 | 3,806 | **1,350** |
-| Code | 445,716 B | 1,841,700 B | **1,395,984 B** |
+| Functions | 2,457 | 3,806 | **1,349** |
+| Code | 446,208 B | 1,841,700 B | **1,395,492 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,745 | 5,433 | **688** |
+| Complete units | 4,746 | 5,435 | **689** |
 
-**64.53% of functions but 24.20% of code bytes.**
+**64.56% of functions but 24.23% of code bytes.**
 
-`true_fresh.txt` has 1,338 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 794 entries that
+`true_fresh.txt` has 1,337 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 793 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 30 | 14,740 |
+| 256-511 B | 29 | 14,248 |
 | 512-1023 B | 374 | 274,800 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **794** | **1,197,688** |
+| **free total** | **793** | **1,197,196** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -309,7 +315,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV008 | 43.77% (4,788 / 10,940 B) | 12 | 8 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
 | OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
-| OV010 | 6.97% (1,752 / 25,144 B) | 22 | 8 | 99.92% |
+| OV010 | 8.92% (2,244 / 25,144 B) | 21 | 9 | 99.92% |
 
 OV002 and OV003 together hold 74% of the remaining code.
 
