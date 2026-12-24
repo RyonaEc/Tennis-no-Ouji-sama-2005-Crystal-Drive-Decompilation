@@ -280,32 +280,38 @@ pass.
   the `q = p + 4` assignment after the byte update so `r0`/`r1` land in retail
   order. Moving the `b` constant to the end of each branch fixes the remaining
   branch schedule. Objdiff 100%, `t10 --check ov008` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.25% (446,704 B), functions 64.58%
-  (2,458), complete units 4,747 / 5,435.
+- **Volatile queue toggle and slot pointers, 492 B.** `ov008 0x0204caa8`
+  matched after spelling the shared toggle byte as `volatile u8 *cnt` so each
+  queue index reads the byte again, matching the sibling queue helpers. The
+  three ring-drain loops then needed plain `slot`, `slot2` and `slot3` locals
+  in declaration order `n, i, slot, h` to keep `r6`/`r7`/`r8` in retail order.
+  Objdiff 100%, `t10 --check ov008` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.28% (447,196 B), functions 64.61%
+  (2,459), complete units 4,748 / 5,436.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,458 | 3,806 | **1,348** |
-| Code | 446,704 B | 1,841,700 B | **1,394,996 B** |
+| Functions | 2,459 | 3,806 | **1,347** |
+| Code | 447,196 B | 1,841,700 B | **1,394,504 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,747 | 5,435 | **688** |
+| Complete units | 4,748 | 5,436 | **688** |
 
-**64.58% of functions but 24.25% of code bytes.**
+**64.61% of functions but 24.28% of code bytes.**
 
-`true_fresh.txt` has 1,336 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 792 entries that
+`true_fresh.txt` has 1,335 unmatched entries; `walls.txt` parks 722 index lines
+over 685 distinct units (276 lines in ov002, 230 in arm9). The 791 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 28 | 13,752 |
+| 256-511 B | 27 | 13,260 |
 | 512-1023 B | 374 | 274,800 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **792** | **1,196,700** |
+| **free total** | **791** | **1,196,208** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 199,676 B.
@@ -318,7 +324,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
-| OV008 | 48.30% (5,284 / 10,940 B) | 11 | 7 | 93.33% |
+| OV008 | 52.80% (5,776 / 10,940 B) | 10 | 7 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
 | OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
 | OV010 | 8.92% (2,244 / 25,144 B) | 21 | 9 | 99.92% |

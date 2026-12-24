@@ -13,11 +13,11 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 
 | Metric | Matched | Total | Progress |
 |---|---:|---:|---|
-| Code | 446,704 B | 1,841,700 B | 24.25% `██████░░░░░░░░░░░░░░░░░░` |
-| Functions | 2,458 | 3,806 | 64.58% `███████████████░░░░░░░░░` |
-| Fuzzy match | 24.25% | n/a | `██████░░░░░░░░░░░░░░░░░░` |
+| Code | 447,196 B | 1,841,700 B | 24.28% `██████░░░░░░░░░░░░░░░░░░` |
+| Functions | 2,459 | 3,806 | 64.61% `████████████████░░░░░░░░` |
+| Fuzzy match | 24.28% | n/a | `██████░░░░░░░░░░░░░░░░░░` |
 | Data | 630,724 B | 801,936 B | 78.65% `███████████████████░░░░░` |
-| Complete units | 4,747 | 5,435 | 87.34% `█████████████████████░░░` |
+| Complete units | 4,748 | 5,436 | 87.34% `█████████████████████░░░` |
 
 ## By module
 
@@ -29,13 +29,13 @@ The figures come from `ninja report` (objdiff). A complete unit has its whole bo
 | OV004 | 13.19% (11,812 / 89,584 B) | 94 / 170 (55.3%) | 13.19% | 86.66% (23,748 / 27,404 B) | 707 / 761 |
 | OV005 | 24.33% (34,776 / 142,964 B) | 85 / 166 (51.2%) | 24.33% | 87.59% (323,324 / 369,132 B) | 341 / 383 |
 | OV006 | 9.56% (700 / 7,324 B) | 5 / 16 (31.2%) | 9.56% | 80.25% (136,836 / 170,504 B) | 102 / 114 |
-| OV008 | 48.30% (5,284 / 10,940 B) | 44 / 55 (80.0%) | 48.30% | 93.33% (448 / 480 B) | 64 / 71 |
+| OV008 | 52.80% (5,776 / 10,940 B) | 45 / 55 (81.8%) | 52.80% | 93.33% (448 / 480 B) | 65 / 72 |
 | OV009 | 29.39% (7,284 / 24,788 B) | 41 / 61 (67.2%) | 29.39% | 99.68% (9,940 / 9,972 B) | 78 / 91 |
 | OV001 | 9.00% (1,252 / 13,904 B) | 7 / 21 (33.3%) | 9.00% | 61.79% (4,864 / 7,872 B) | 27 / 35 |
 | OV010 | 8.92% (2,244 / 25,144 B) | 12 / 33 (36.4%) | 8.92% | 99.92% (47,864 / 47,904 B) | 64 / 73 |
 
 ## Against the whole ROM
 
-2,458 of 3,806 functions (64.58%) and 446,704 of 1,841,700 code bytes (24.25%) are matching C; the rest are still delinked assembly.
+2,459 of 3,806 functions (64.61%) and 447,196 of 1,841,700 code bytes (24.28%) are matching C; the rest are still delinked assembly.
 
 630,724 bytes of `.data` are matching C definitions; the rest of the data sections are still raw bytes in the delinked image.
