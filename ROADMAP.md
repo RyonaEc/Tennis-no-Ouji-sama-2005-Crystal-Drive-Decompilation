@@ -301,22 +301,25 @@ pass.
   matches after extracting the multiply result into a local variable and using
   a pointer local for the flag RMW. Objdiff 100%, `t10 --check arm9` and
   `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.37% (448,840 B), functions 64.69%
-  (2,462), complete units 4,751 / 5,437.
+- **VCOUNT status unit closes in ov001.** `ov001 0x0204d8f4` (148 B) matches
+  with a 32-bit local for the VCOUNT read and a volatile display-control slot
+  update. Objdiff 100%, `t10 --check ov001` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.38% (448,988 B), functions 64.71%
+  (2,463), complete units 4,752 / 5,438.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,462 | 3,806 | **1,344** |
-| Code | 448,840 B | 1,841,700 B | **1,392,860 B** |
+| Functions | 2,463 | 3,806 | **1,343** |
+| Code | 448,988 B | 1,841,700 B | **1,392,712 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,751 | 5,437 | **686** |
+| Complete units | 4,752 | 5,438 | **686** |
 
-**64.69% of functions but 24.37% of code bytes.**
+**64.71% of functions but 24.38% of code bytes.**
 
-`true_fresh.txt` has 1,332 unmatched entries; `walls.txt` parks 722 index lines
-over 685 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
+`true_fresh.txt` has 1,331 unmatched entries; `walls.txt` parks 721 index lines
+over 684 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -341,7 +344,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
 | OV008 | 63.55% (6,952 / 10,940 B) | 8 | 6 | 93.33% |
 | OV009 | 29.39% (7,284 / 24,788 B) | 20 | 13 | 99.68% |
-| OV001 | 9.00% (1,252 / 13,904 B) | 14 | 8 | 61.79% |
+| OV001 | 10.07% (1,400 / 13,904 B) | 13 | 8 | 61.79% |
 | OV010 | 8.92% (2,244 / 25,144 B) | 21 | 9 | 99.92% |
 
 OV002 and OV003 together hold 74% of the remaining code.

@@ -1093,7 +1093,6 @@ arm9 0x027ffe58 ?B - which land on the stack). Writing the guard as `if (*(u32 *
 arm9 0x027fff60 ?B - + 0x1c) + 0x8000` L11081
 arm9 0x027fff72 ?B - into p+2 and writes 0x20 to both 0x09fe2ffe and L10915
 arm9 0x027fffb0 ?B - (no symbol). Retail: cmp a0,#0x60 ; addpl/subpl/submi for the two ran... L325
-ov001 0x0204d8f4 148B func_ov001_0204d8f4 -- VCOUNT vs BG scroll setup. Full body: `v = *(volatile u16 *)0... swept: accessor, inline_wrap, scope L5411
 ov001 0x0204eff8 332B func_ov001_0204eff8 ` (332 B x2). File-load routine: the L11492
 ov001 0x0204ff10 ?B - (2,968 B) is blocked: a delinked arm9 rodata object references L11268
 dtcm 0x027c0000 ?B - and 0x3ff8 SEPARATELY L5407
