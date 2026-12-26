@@ -1151,7 +1151,6 @@ ov002 0x02068e2c 276B func_ov002_02068e2c ` (276 B, 9-slice sine-pair writer). D
 ov002 0x020766c4 216B func_ov002_020766c4 -- record creator, 220/216 best (s16 t[2] + s16 u), 216/216 size... L8411
 ov002 0x020780f8 188B func_ov002_020780f8 (188B, 180/188) L667
 ov002 0x02078208 124B func_ov002_02078208 124B: *p|=1 at B+0x1e6c; p[4]=0; p[5]=a0; p[6]=0 swept: accessor, inline_wrap, scope L2441
-ov002 0x0207b494 112B func_ov002_0207b494 -- two-slot cleanup: for i in 0..1, if `*(s32 *)(base + 0x3694 +... swept: accessor, inline_wrap, scope L6689
 ov002 0x0207bc98 140B func_ov002_0207bc98 ) -- clears two 3-byte runs and then reclassifies L11064
 ov002 0x02084b28 128B func_ov002_02084b28 -- per-slot mode byte: for i in 0..3, skip when `*(u8 *)(base +... L6809
 ov002 0x02084e94 220B func_ov002_02084e94 (220B) L619
