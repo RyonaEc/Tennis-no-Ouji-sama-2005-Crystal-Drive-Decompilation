@@ -341,22 +341,28 @@ pass.
   which makes mwcc emit the `add` then `mla` and the `q[1]` load instead of
   folding the offset into the load. Objdiff 100%, `t10 --check ov002` and
   `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.43% (449,872 B), functions 64.95%
-  (2,472), complete units 4,761 / 5,444.
+- **Inverted condition branches the increment arm.** `ov002 0x02065ffc`
+  (132 B) matches after splitting `b = base + 0x1744; b = b + a0 * 0x38;`
+  for retail's `mla`, and writing the counter test as
+  `if (counter < limit) { counter++; return 0; } return 1;` so b56 keeps the
+  increment arm out of line instead of predicating it. Objdiff 100%,
+  `t10 --check ov002` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.43% (450,004 B), functions 64.98%
+  (2,473), complete units 4,762 / 5,445.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,472 | 3,806 | **1,334** |
-| Code | 449,872 B | 1,841,700 B | **1,391,828 B** |
+| Functions | 2,473 | 3,806 | **1,333** |
+| Code | 450,004 B | 1,841,700 B | **1,391,696 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,761 | 5,444 | **683** |
+| Complete units | 4,762 | 5,445 | **683** |
 
-**64.95% of functions but 24.43% of code bytes.**
+**64.98% of functions but 24.43% of code bytes.**
 
-`true_fresh.txt` has 1,322 unmatched entries; `walls.txt` parks 709 index lines
-over 675 distinct units (266 lines in ov002, 205 in arm9). The 788 entries that
+`true_fresh.txt` has 1,321 unmatched entries; `walls.txt` parks 708 index lines
+over 674 distinct units (265 lines in ov002, 205 in arm9). The 788 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -369,12 +375,12 @@ are not parked have this size shape:
 | **free total** | **788** | **1,194,564** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-197,264 B.
+197,132 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.54% (109,020 / 224,616 B) | 173 | 131 | 13.20% |
-| OV002 | 28.79% (206,092 / 715,724 B) | 596 | 296 | 61.19% |
+| OV002 | 28.81% (206,224 / 715,724 B) | 595 | 296 | 61.19% |
 | OV003 | 11.84% (69,488 / 586,712 B) | 336 | 113 | 82.87% |
 | OV004 | 13.30% (11,916 / 89,584 B) | 75 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
@@ -498,7 +504,7 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 709 index lines over 675 distinct units; 266
+`tools/match/walls.txt` now has 708 index lines over 674 distinct units; 265
 lines are in ov002 and 205 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 

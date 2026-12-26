@@ -1145,7 +1145,6 @@ ov002 0x0205fe04 140B func_ov002_0205fe04 (siblings 0x0207bc98, 0x020e9658) -- c
 ov002 0x020604b4 352B func_ov002_020604b4 ` (352 B) compiles to exactly 352 B with 19 differing slots, all swept: accessor, inline_wrap, scope L11790
 ov002 0x02063874 128B func_ov002_02063874 (128B): sibling of 0x020636b4, but retail re-materialises `add r1, r4... swept: accessor, inline_wrap, scope L2911
 ov002 0x02063dc0 152B func_ov002_02063dc0 (152B): ov002 switch/membership test. The switch part matches byte-fo... swept: accessor, inline_wrap, scope L3115
-ov002 0x02065ffc 132B func_ov002_02065ffc -- returns 1 unless bit 0x100000 of `b + 0x24` is set, then 1 ag... L7103
 ov002 0x02068c78 64B func_ov002_02068c78 register-shift cascade: retail base in ip, record in r2, target in r1... swept: accessor, inline_wrap, scope L205
 ov002 0x02068e2c 276B func_ov002_02068e2c ` (276 B, 9-slice sine-pair writer). Decoded: base + swept: accessor, inline_wrap, scope L11630
 ov002 0x020766c4 216B func_ov002_020766c4 -- record creator, 220/216 best (s16 t[2] + s16 u), 216/216 size... L8411
