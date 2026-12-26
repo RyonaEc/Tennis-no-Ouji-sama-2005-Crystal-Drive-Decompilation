@@ -426,7 +426,6 @@ ov002 0x02083060 148B func_ov002_02083060 exact size; the two table indices and 
 
 
 
-ov004 0x0205a7b4 104B func_ov004_0205a7b4 exact size; retail keeps the cleared zero in r0 (mov r0,#0 after the call, reused by the strne) and loads p+4 into r1, mwcc swaps the pair; a u32 z = 0 local does not change it swept: accessor, inline_wrap, scope L13223
 
 ov002 0x0207b35c 148B func_ov002_0207b35c exact size and shape (gate on p[a0+0x52], then the +0x40 slot, the +0x54 byte clear via the 0x50 index table and five callees); retail puts the block base in r4 and a0 in r5 where mwcc uses r5/r6, with and without the index local swept: accessor, inline_wrap, scope L13226
 
