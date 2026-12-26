@@ -4,7 +4,7 @@ Forward-looking only. What is already matched is in [`PROGRESS.md`](PROGRESS.md)
 how to work is in [`AGENTS.md`](AGENTS.md) and
 [`notes/mwccarm-codegen.md`](notes/mwccarm-codegen.md).
 
-Every figure below was measured against this tree on **2026-12-22** with
+Every figure below was measured against this tree on **2026-12-26** with
 `ninja report`, `tools/match/progress.py`, `tools/match/fresh.py --write`,
 `tools/match/famsurvey.py ov002`, `tools/match/walls.py` and a count of
 `tools/match/true_fresh.txt`. Re-measure before trusting a number that decides
@@ -336,22 +336,27 @@ pass.
   (16 B) matches with an unsigned argument and distinct zero-valued arms,
   which keeps retail's `moveq`/`movne` pair instead of folding to one `mov`.
   Objdiff 100%, `t10 --check ov003` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.42% (449,748 B), functions 64.92%
-  (2,471), complete units 4,760 / 5,443.
+- **Separate base add keeps the multiply-accumulate.** `ov002 0x02078208`
+  (124 B) matches after computing `q = base + 0x2e4; q = q + a0 * 0x158;`,
+  which makes mwcc emit the `add` then `mla` and the `q[1]` load instead of
+  folding the offset into the load. Objdiff 100%, `t10 --check ov002` and
+  `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.43% (449,872 B), functions 64.95%
+  (2,472), complete units 4,761 / 5,444.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,471 | 3,806 | **1,335** |
-| Code | 449,748 B | 1,841,700 B | **1,391,952 B** |
+| Functions | 2,472 | 3,806 | **1,334** |
+| Code | 449,872 B | 1,841,700 B | **1,391,828 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,760 | 5,443 | **683** |
+| Complete units | 4,761 | 5,444 | **683** |
 
-**64.92% of functions but 24.42% of code bytes.**
+**64.95% of functions but 24.43% of code bytes.**
 
-`true_fresh.txt` has 1,323 unmatched entries; `walls.txt` parks 710 index lines
-over 676 distinct units (271 lines in ov002, 229 in arm9). The 788 entries that
+`true_fresh.txt` has 1,322 unmatched entries; `walls.txt` parks 709 index lines
+over 675 distinct units (266 lines in ov002, 205 in arm9). The 788 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -364,12 +369,12 @@ are not parked have this size shape:
 | **free total** | **788** | **1,194,564** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-197,388 B.
+197,264 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.54% (109,020 / 224,616 B) | 173 | 131 | 13.20% |
-| OV002 | 28.78% (205,968 / 715,724 B) | 597 | 296 | 61.19% |
+| OV002 | 28.79% (206,092 / 715,724 B) | 596 | 296 | 61.19% |
 | OV003 | 11.84% (69,488 / 586,712 B) | 336 | 113 | 82.87% |
 | OV004 | 13.30% (11,916 / 89,584 B) | 75 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
@@ -493,8 +498,8 @@ still needs the linker-symbol decision already documented in
 
 ## Phase 4 - wall triage by residue class
 
-`tools/match/walls.txt` now has 722 index lines over 685 distinct units; 276
-lines are in ov002 and 230 in arm9. Re-read a wall with
+`tools/match/walls.txt` now has 709 index lines over 675 distinct units; 266
+lines are in ov002 and 205 in arm9. Re-read a wall with
 `walls.py show <mod> <addr>` before retrying it.
 
 **Bounded - do not re-spend:** register colouring/allocation ties, BLX
