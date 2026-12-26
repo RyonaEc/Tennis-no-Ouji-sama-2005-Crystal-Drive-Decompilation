@@ -1160,7 +1160,6 @@ ov002 0x0208a034 128B func_ov002_0208a034 -- two-slot tick: for i in 0..1, decre
 ov002 0x020959a8 252B func_ov002_020959a8 ` / `0x020f6258` (252 B, 2x). Body recovered in full: flag test on swept: accessor, inline_wrap, scope L11357
 ov003 0x020b6b60 ?B - / 0x020b732c (52B each): identical twins that zero six u16 in a stack... L2887
 ov003 0x020b732c ?B - (52B each): identical twins that zero six u16 in a stack buffer. Retail L2887
-ov002 0x020e198c 128B func_ov002_020e198c -- frameless HUD init on a pointer argument: `*(u32 *)(o + 0xb8)... swept: accessor, inline_wrap, scope L7061
 ov002 0x020e9658 140B func_ov002_020e9658 ) -- clears two 3-byte runs and then reclassifies L11064
 ov002 0x020f6258 252B func_ov002_020f6258 ` (252 B, 2x). Body recovered in full: flag test on L11357
 ov002 0x020fc68c ?B - see-detail L9184
