@@ -328,22 +328,26 @@ pass.
   matches after viewing the slot array as a 4-byte struct and casting its field
   to `s32` in the compare. This gives the signed branch without changing the
   register split. Objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.41% (449,612 B), functions 64.87%
-  (2,469), complete units 4,758 / 5,441.
+- **Direct sub-block writes close an ov003 unit.** `ov003 0x020960a4` (120 B)
+  matches when both offsets are written directly from the base pointer instead
+  of through local pointers, which moves the register rotation into retail
+  order. Objdiff 100%, `t10 --check ov003` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.42% (449,732 B), functions 64.90%
+  (2,470), complete units 4,759 / 5,443.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,469 | 3,806 | **1,337** |
-| Code | 449,612 B | 1,841,700 B | **1,392,088 B** |
+| Functions | 2,470 | 3,806 | **1,336** |
+| Code | 449,732 B | 1,841,700 B | **1,391,968 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,758 | 5,441 | **683** |
+| Complete units | 4,759 | 5,443 | **684** |
 
-**64.87% of functions but 24.41% of code bytes.**
+**64.90% of functions but 24.42% of code bytes.**
 
-`true_fresh.txt` has 1,325 unmatched entries; `walls.txt` parks 714 index lines
-over 678 distinct units (271 lines in ov002, 229 in arm9). The 788 entries that
+`true_fresh.txt` has 1,324 unmatched entries; `walls.txt` parks 713 index lines
+over 677 distinct units (271 lines in ov002, 229 in arm9). The 788 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
@@ -356,13 +360,13 @@ are not parked have this size shape:
 | **free total** | **788** | **1,194,564** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-197,524 B.
+197,404 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.54% (109,020 / 224,616 B) | 173 | 131 | 13.20% |
 | OV002 | 28.78% (205,968 / 715,724 B) | 597 | 296 | 61.19% |
-| OV003 | 11.82% (69,352 / 586,712 B) | 338 | 113 | 82.87% |
+| OV003 | 11.84% (69,472 / 586,712 B) | 337 | 114 | 82.87% |
 | OV004 | 13.30% (11,916 / 89,584 B) | 75 | 53 | 86.66% |
 | OV005 | 24.33% (34,776 / 142,964 B) | 81 | 42 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
