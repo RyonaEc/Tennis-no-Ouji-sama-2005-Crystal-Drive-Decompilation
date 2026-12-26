@@ -304,39 +304,43 @@ pass.
 - **VCOUNT status unit closes in ov001.** `ov001 0x0204d8f4` (148 B) matches
   with a 32-bit local for the VCOUNT read and a volatile display-control slot
   update. Objdiff 100%, `t10 --check ov001` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.38% (448,988 B), functions 64.71%
-  (2,463), complete units 4,752 / 5,438.
+- **Index loop closes an arm9 unit.** `arm9 0x020123e0` (116 B) matches after
+  using an 8-byte struct view of the table and keeping the raw index in a
+  callee-saved register. Objdiff 100%, `t10 --check arm9` and `ninja sha1`
+  pass.
+- **Landmarks passed.** Code is now 24.39% (449,104 B), functions 64.74%
+  (2,464), complete units 4,753 / 5,439.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,463 | 3,806 | **1,343** |
-| Code | 448,988 B | 1,841,700 B | **1,392,712 B** |
+| Functions | 2,464 | 3,806 | **1,342** |
+| Code | 449,104 B | 1,841,700 B | **1,392,596 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,752 | 5,438 | **686** |
+| Complete units | 4,753 | 5,439 | **686** |
 
-**64.71% of functions but 24.38% of code bytes.**
+**64.74% of functions but 24.39% of code bytes.**
 
-`true_fresh.txt` has 1,331 unmatched entries; `walls.txt` parks 721 index lines
-over 684 distinct units (276 lines in ov002, 230 in arm9). The 790 entries that
+`true_fresh.txt` has 1,330 unmatched entries; `walls.txt` parks 720 index lines
+over 683 distinct units (276 lines in ov002, 229 in arm9). The 788 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 27 | 13,260 |
-| 512-1023 B | 373 | 274,252 |
+| 256-511 B | 26 | 12,792 |
+| 512-1023 B | 372 | 273,624 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **790** | **1,195,660** |
+| **free total** | **788** | **1,194,564** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
-199,676 B.
+198,032 B.
 
 | Module | Code matched | Functions left | Units left | Data matched |
 |---|---:|---:|---:|---:|
-| ARM9 main | 48.48% (108,904 / 224,616 B) | 174 | 131 | 13.20% |
+| ARM9 main | 48.54% (109,020 / 224,616 B) | 173 | 131 | 13.20% |
 | OV002 | 28.72% (205,564 / 715,724 B) | 601 | 298 | 61.19% |
 | OV003 | 11.82% (69,352 / 586,712 B) | 338 | 113 | 82.87% |
 | OV004 | 13.19% (11,812 / 89,584 B) | 76 | 53 | 86.66% |
