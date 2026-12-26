@@ -1156,7 +1156,6 @@ ov002 0x0208804c 164B rotates three 5-byte rows: for (i = 0; i < 3; i++) { temp 
 ov002 0x02088168 336B func_ov002_02088168 ` (336 B, pair-marking pass). Decoded: zero eight bytes at swept: accessor, inline_wrap, scope L11699
 ov002 0x020882d4 76B func_ov002_020882d4 index loop; C either hoists the element pointer or burns r7/r8, retai... swept: accessor, inline_wrap, scope L3467
 ov002 0x02089f68 204B func_ov002_02089f68 -- two-slot jump-table walk. Table is 14 entries at 0x40: case 0... swept: accessor, inline_wrap, scope L11240
-ov002 0x0208a034 128B func_ov002_0208a034 -- two-slot tick: for i in 0..1, decrement `*(u8 *)(base + 0x4bc... L6881
 ov002 0x020959a8 252B func_ov002_020959a8 ` / `0x020f6258` (252 B, 2x). Body recovered in full: flag test on swept: accessor, inline_wrap, scope L11357
 ov003 0x020b6b60 ?B - / 0x020b732c (52B each): identical twins that zero six u16 in a stack... L2887
 ov003 0x020b732c ?B - (52B each): identical twins that zero six u16 in a stack buffer. Retail L2887
