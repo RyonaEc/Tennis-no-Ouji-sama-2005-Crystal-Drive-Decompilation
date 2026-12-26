@@ -394,7 +394,6 @@ ov005 0x0204f340 140B func_ov005_0204f340 packed halfword lerp (also ov009 0x020
 
 ov002 0x02062dbc 124B func_ov002_02062dbc RNG-with-modulo sibling of the matched 0x0204f3cc/0x0205293c pair; exact 124/124 shape (seed at +8, counter at +0xc, wrap at >4, result % n). Residue is register colour only: retail keeps base in r2 and the seed in lr, mwcc picks lr/ip. swept: accessor, inline_wrap, scope L13166
 
-ov002 0x0207c630 128B func_ov002_0207c630 128/128 with one instruction left: retail's second guard 'ands r2, r2, r1' writes the mask register itself, mwcc picks r0 or ip in every spelling tried (|| form, split ifs, in-place a2 &= a1, loop testing (a2 & a1) & bit), and that choice also decides whether the loop reuses the masked value. swept: accessor, inline_wrap, scope L13169
 
 ov002 0x0207064c 148B func_ov002_0207064c 148/148 with one scratch register left: retail does ldrh r1,[r4,#4] then strh r1,[r2]; mwcc loads into r0 in all three spellings (direct, via a u16 local, via the materialised p+0x10 pointer). swept: accessor, inline_wrap, scope L13172
 
