@@ -366,22 +366,27 @@ pass.
   (76 B) matches after calling `func_02006504(i, v)` with the slot value
   `v`. The value stays in `r1`, so the load and compare use `r1` as retail
   does. Objdiff 100%, `t10 --check ov002` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.46% (450,464 B), functions 65.08%
-  (2,477), complete units 4,766 / 5,450.
+- **Switch prevents predication on a per-slot mode byte.** `ov002 0x02084b28`
+  (128 B) matches after writing the two arms as a `switch` on the slot byte.
+  This keeps two separate address adds and branches, and inline pointer
+  declarations give the retail registers. Objdiff 100%, `t10 --check ov002`
+  and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.47% (450,592 B), functions 65.11%
+  (2,478), complete units 4,767 / 5,451.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,477 | 3,806 | **1,329** |
-| Code | 450,464 B | 1,841,700 B | **1,391,236 B** |
+| Functions | 2,478 | 3,806 | **1,328** |
+| Code | 450,592 B | 1,841,700 B | **1,391,108 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,766 | 5,450 | **684** |
+| Complete units | 4,767 | 5,451 | **684** |
 
-**65.08% of functions but 24.46% of code bytes.**
+**65.11% of functions but 24.47% of code bytes.**
 
-`true_fresh.txt` has 1,317 unmatched entries; `walls.txt` parks 703 index lines
-over 670 distinct units (261 lines in ov002, 205 in arm9). The 788 entries that
+`true_fresh.txt` has 1,316 unmatched entries; `walls.txt` parks 702 index lines
+over 669 distinct units (263 lines in ov002, 229 in arm9). The 788 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
