@@ -1111,3 +1111,7 @@ src/ov005/func_ov005_0205ac90.c:
 src/ov005/func_ov005_02050ca8.c:
     complete
     .text       start:0x02050ca8 end:0x02051698
+
+src/ov005/func_ov005_02060318.c:
+    complete
+    .text       start:0x02060318 end:0x020604f8

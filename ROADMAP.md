@@ -380,32 +380,36 @@ pass.
   (480 B) matches after moving the 32x32 table pointers out of the loop and
   writing the condition as `if (i < 3)` with the `else` zero arm.
   Objdiff 100%, `t10 --check ov003` and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.52% (451,544 B), functions 65.16%
-  (2,480), complete units 4,769 / 5,454.
+- **Signed remainder and one table read.** `ov005 0x02060318` (480 B)
+  matches after using a signed remainder of the `u16` field and reading the
+  table entry into a local before the calls.
+  Objdiff 100%, `t10 --check ov005` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.54% (452,024 B), functions 65.19%
+  (2,481), complete units 4,770 / 5,456.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,480 | 3,806 | **1,326** |
-| Code | 451,544 B | 1,841,700 B | **1,390,156 B** |
+| Functions | 2,481 | 3,806 | **1,325** |
+| Code | 452,024 B | 1,841,700 B | **1,389,676 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,769 | 5,454 | **685** |
+| Complete units | 4,770 | 5,456 | **686** |
 
-**65.16% of functions but 24.52% of code bytes.**
+**65.19% of functions but 24.54% of code bytes.**
 
-`true_fresh.txt` has 1,314 unmatched entries; `walls.txt` parks 702 index lines
-over 669 distinct units (263 lines in ov002, 229 in arm9). The 786 entries that
+`true_fresh.txt` has 1,313 unmatched entries; `walls.txt` parks 702 index lines
+over 669 distinct units (263 lines in ov002, 229 in arm9). The 785 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 24 | 11,840 |
+| 256-511 B | 23 | 11,360 |
 | 512-1023 B | 372 | 273,624 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **786** | **1,193,612** |
+| **free total** | **785** | **1,193,132** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 196,672 B.
