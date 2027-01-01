@@ -388,32 +388,37 @@ pass.
   matches after using a local packet struct and staged pointer expressions for
   the `g + 0x89e8 + 0x3e0` ring addresses. Objdiff 100%, `t10 --check ov003`
   and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.57% (452,512 B), functions 65.21%
-  (2,482), complete units 4,771 / 5,457.
+- **Packet switch keeps the local buffer in the stack frame.** `ov003
+  0x020a3390` (484 B) matches after removing the buffer pointer local so each
+  call recomputes `sp`, and declaring `val` before the loop index gives the
+  retail loop registers. Objdiff 100%, `t10 --check ov003` and `ninja sha1`
+  pass.
+- **Landmarks passed.** Code is now 24.60% (452,996 B), functions 65.24%
+  (2,483), complete units 4,772 / 5,458.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,482 | 3,806 | **1,324** |
-| Code | 452,512 B | 1,841,700 B | **1,389,188 B** |
+| Functions | 2,483 | 3,806 | **1,323** |
+| Code | 452,996 B | 1,841,700 B | **1,388,704 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,771 | 5,457 | **686** |
+| Complete units | 4,772 | 5,458 | **686** |
 
-**65.21% of functions but 24.57% of code bytes.**
+**65.24% of functions but 24.60% of code bytes.**
 
-`true_fresh.txt` has 1,312 unmatched entries; `walls.txt` parks 702 index lines
-over 669 distinct units (263 lines in ov002, 229 in arm9). The 784 entries that
+`true_fresh.txt` has 1,311 unmatched entries; `walls.txt` parks 702 index lines
+over 669 distinct units (263 lines in ov002, 229 in arm9). The 783 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 22 | 10,872 |
+| 256-511 B | 21 | 10,388 |
 | 512-1023 B | 372 | 273,624 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **784** | **1,192,644** |
+| **free total** | **783** | **1,192,160** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 196,672 B.
@@ -422,7 +427,7 @@ No unmatched function is smaller than 256 B. The parked walls hold the other
 |---|---:|---:|---:|---:|
 | ARM9 main | 48.54% (109,020 / 224,616 B) | 173 | 131 | 13.20% |
 | OV002 | 28.90% (206,812 / 715,724 B) | 590 | 297 | 61.19% |
-| OV003 | 12.01% (70,456 / 586,712 B) | 334 | 114 | 82.87% |
+| OV003 | 12.09% (70,940 / 586,712 B) | 333 | 114 | 82.87% |
 | OV004 | 13.83% (12,388 / 89,584 B) | 74 | 53 | 86.66% |
 | OV005 | 24.66% (35,256 / 142,964 B) | 80 | 43 | 87.59% |
 | OV006 | 9.56% (700 / 7,324 B) | 11 | 12 | 80.25% |
