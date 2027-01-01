@@ -371,32 +371,37 @@ pass.
   This keeps two separate address adds and branches, and inline pointer
   declarations give the retail registers. Objdiff 100%, `t10 --check ov002`
   and `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.47% (450,592 B), functions 65.11%
-  (2,478), complete units 4,767 / 5,451.
+- **Move the per-iteration loads into the loop.** `ov004 0x02052a00` (472 B)
+  matches after reading the two struct pointers inside the loop. The offset
+  and destination variables get the retail registers after declaring `i`,
+  `dst`, `doff`, `off` in that order. Objdiff 100%, `t10 --check ov004` and
+  `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.49% (451,064 B), functions 65.13%
+  (2,479), complete units 4,768 / 5,452.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,478 | 3,806 | **1,328** |
-| Code | 450,592 B | 1,841,700 B | **1,391,108 B** |
+| Functions | 2,479 | 3,806 | **1,327** |
+| Code | 451,064 B | 1,841,700 B | **1,390,636 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,767 | 5,451 | **684** |
+| Complete units | 4,768 | 5,452 | **684** |
 
-**65.11% of functions but 24.47% of code bytes.**
+**65.13% of functions but 24.49% of code bytes.**
 
-`true_fresh.txt` has 1,316 unmatched entries; `walls.txt` parks 702 index lines
-over 669 distinct units (263 lines in ov002, 229 in arm9). The 788 entries that
+`true_fresh.txt` has 1,315 unmatched entries; `walls.txt` parks 702 index lines
+over 669 distinct units (263 lines in ov002, 229 in arm9). The 787 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 26 | 12,792 |
+| 256-511 B | 25 | 12,320 |
 | 512-1023 B | 372 | 273,624 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **788** | **1,194,564** |
+| **free total** | **787** | **1,194,092** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 196,672 B.
