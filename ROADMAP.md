@@ -376,32 +376,36 @@ pass.
   and destination variables get the retail registers after declaring `i`,
   `dst`, `doff`, `off` in that order. Objdiff 100%, `t10 --check ov004` and
   `ninja sha1` pass.
-- **Landmarks passed.** Code is now 24.49% (451,064 B), functions 65.13%
-  (2,479), complete units 4,768 / 5,452.
+- **Precompute the two source and table pointers.** `ov003 0x020b1c28`
+  (480 B) matches after moving the 32x32 table pointers out of the loop and
+  writing the condition as `if (i < 3)` with the `else` zero arm.
+  Objdiff 100%, `t10 --check ov003` and `ninja sha1` pass.
+- **Landmarks passed.** Code is now 24.52% (451,544 B), functions 65.16%
+  (2,480), complete units 4,769 / 5,454.
 
 ## Where the work is
 
 | Metric | Matched | Total | Left |
 |---|---:|---:|---:|
-| Functions | 2,479 | 3,806 | **1,327** |
-| Code | 451,064 B | 1,841,700 B | **1,390,636 B** |
+| Functions | 2,480 | 3,806 | **1,326** |
+| Code | 451,544 B | 1,841,700 B | **1,390,156 B** |
 | Data | 630,724 B | 801,936 B | **171,212 B** |
-| Complete units | 4,768 | 5,452 | **684** |
+| Complete units | 4,769 | 5,454 | **685** |
 
-**65.13% of functions but 24.49% of code bytes.**
+**65.16% of functions but 24.52% of code bytes.**
 
-`true_fresh.txt` has 1,315 unmatched entries; `walls.txt` parks 702 index lines
-over 669 distinct units (263 lines in ov002, 229 in arm9). The 787 entries that
+`true_fresh.txt` has 1,314 unmatched entries; `walls.txt` parks 702 index lines
+over 669 distinct units (263 lines in ov002, 229 in arm9). The 786 entries that
 are not parked have this size shape:
 
 | Size | Functions | Bytes |
 |---|---:|---:|
 | 0-255 B | 0 | 0 |
-| 256-511 B | 25 | 12,320 |
+| 256-511 B | 24 | 11,840 |
 | 512-1023 B | 372 | 273,624 |
 | 1024-2047 B | 229 | 328,956 |
 | 2048 B + | 161 | **579,192** |
-| **free total** | **787** | **1,194,092** |
+| **free total** | **786** | **1,193,612** |
 
 No unmatched function is smaller than 256 B. The parked walls hold the other
 196,672 B.
